@@ -45,8 +45,8 @@ router.post('/login', (req, res) => {
     // Also check core members (if not in lockdown/blocked)
     if (!adminUser) {
         const coreMembers = coreMembersUtil.getCoreMembers();
-        const member = coreMembers.find(m => 
-            (m.loginId && m.loginId.toLowerCase() === cleanId) || 
+        const member = coreMembers.find(m =>
+            (m.loginId && m.loginId.toLowerCase() === cleanId) ||
             (m.email && m.email.toLowerCase() === cleanId) ||
             (m.sisId && m.sisId.toLowerCase() === cleanId)
         );
@@ -170,11 +170,11 @@ router.post('/core-members/upload', (req, res) => {
 
     if (parsedMembers.length > 0) {
         coreMembersUtil.saveCoreMembers(parsedMembers);
-        return res.json({ 
-            success: true, 
-            message: `Successfully loaded ${parsedMembers.length} core members`, 
-            count: parsedMembers.length, 
-            entries: parsedMembers 
+        return res.json({
+            success: true,
+            message: `Successfully loaded ${parsedMembers.length} core members`,
+            count: parsedMembers.length,
+            entries: parsedMembers
         });
     } else {
         return res.status(400).json({ error: 'No valid member rows found in upload' });
@@ -196,8 +196,8 @@ router.post('/shift-to-2026', async (req, res) => {
     try {
         const result = await Registration.updateMany({}, { $set: { edition: '2026' } });
         console.log(`✅ Successfully shifted ${result.modifiedCount} teams to Navonmesh 2026`);
-        res.json({ 
-            success: true, 
+        res.json({
+            success: true,
             message: `Successfully shifted ${result.modifiedCount} teams to Navonmesh 2026`,
             matched: result.matchedCount,
             modified: result.modifiedCount
@@ -627,18 +627,18 @@ function formatEmailBodyHtml(rawText) {
               </div>
               <table width="100%" cellpadding="0" cellspacing="0" border="0">
                 ${scheduleItems.map(item => {
-                    const cleaned = item.replace(/^[📍⏰🎯🏛️📋\s]+/, '');
-                    const parts = cleaned.split(/[:：](.*)/s);
-                    const label = parts[0] ? parts[0].trim() : cleaned;
-                    const value = parts[1] ? parts[1].trim() : '';
-                    return `
+            const cleaned = item.replace(/^[📍⏰🎯🏛️📋\s]+/, '');
+            const parts = cleaned.split(/[:：](.*)/s);
+            const label = parts[0] ? parts[0].trim() : cleaned;
+            const value = parts[1] ? parts[1].trim() : '';
+            return `
                     <tr>
                       <td style="padding:6px 0; font-family:Georgia,serif; font-size:14px; vertical-align:top;">
                         <span style="color:#f5df9e; font-weight:bold; letter-spacing:1px; text-transform:uppercase;">&#10022; ${label}${value ? ':' : ''}</span>
                         ${value ? `<span style="color:#FFFDF5; margin-left:8px; font-weight:600; font-size:14.5px;">${value}</span>` : ''}
                       </td>
                     </tr>`;
-                }).join('')}
+        }).join('')}
               </table>
             </td>
           </tr>

@@ -51,7 +51,7 @@ const IPLAuction = () => {
     const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
     const [auctionHistory, setAuctionHistory] = useState([]);
 
-    const API_URL = 'http://localhost:5000/api/auction';
+    const API_URL = 'https://navonmesh2026.onrender.com/api/auction';
 
     // Fetch State from Server
     const fetchState = async () => {

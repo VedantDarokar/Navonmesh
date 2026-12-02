@@ -22,7 +22,7 @@ const TeamLogin = () => {
     const [forgotSuccess, setForgotSuccess] = useState('');
     const [maskedEmail, setMaskedEmail] = useState('');
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
 
     const handleLogin = async (e) => {
         e.preventDefault();

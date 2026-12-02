@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import '../Styles/admin.css';
 import bgVideo from '../assets/bg.mp4';
-import { FaMusic, FaUsers, FaHotel, FaProjectDiagram, FaDesktop, FaChartPie, FaTable, FaSync, FaDownload, FaEye, FaTimes, FaCheckCircle, FaUtensils, FaQrcode } from 'react-icons/fa';
+import { FaMusic, FaUsers, FaHotel, FaProjectDiagram, FaDesktop, FaChartPie, FaTable, FaSync, FaDownload, FaEye, FaTimes, FaCheckCircle, FaUtensils, FaQrcode, FaMicrophone } from 'react-icons/fa';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import navonmeshLogo from '../assets/navonmesh_tricolor.png';
 import ssgmceLogo from '../assets/SSGMCE-Colour-Logomark-01 2.png';
 import AdminQRScanner from '../Components/AdminQRScanner';
+import AdminAnchoring from '../Components/AdminAnchoring';
 import authStorage from '../utils/authStorage';
 
 const Admin = () => {
@@ -105,7 +106,7 @@ const Admin = () => {
         setAuthLoading(true);
 
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/admin/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -217,7 +218,7 @@ const Admin = () => {
 
     const fetchAccessControl = async (token) => {
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const t = token || sessionStorage.getItem('adminToken');
             const aid = (adminId || sessionStorage.getItem('adminId') || '').toLowerCase().trim();
             if (aid !== 'nihal.navonmesh') return;
@@ -247,7 +248,7 @@ const Admin = () => {
 
         setAccessLoading(true);
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/admin/access-control/toggle-lockdown`, {
                 method: 'POST',
                 headers: {
@@ -281,7 +282,7 @@ const Admin = () => {
         if (!window.confirm(confirmMsg)) return;
 
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/admin/access-control/block-id`, {
                 method: 'POST',
                 headers: {
@@ -313,7 +314,7 @@ const Admin = () => {
     const fetchData = async (token) => {
         setLoading(true);
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/admin/data`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -335,7 +336,7 @@ const Admin = () => {
 
     const fetchRecruitment = async (token) => {
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const t = token || sessionStorage.getItem('adminToken');
             const res = await fetch(`${API_URL}/api/recruitment`, {
                 headers: { 'Authorization': `Bearer ${t}` }
@@ -351,7 +352,7 @@ const Admin = () => {
 
     const fetchCoreMembers = async (token) => {
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const t = token || sessionStorage.getItem('adminToken');
             const aid = adminId || sessionStorage.getItem('adminId') || '';
             const res = await fetch(`${API_URL}/api/admin/core-members`, {
@@ -418,7 +419,7 @@ const Admin = () => {
                     return;
                 }
 
-                const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+                const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
                 const res = await fetch(`${API_URL}/api/admin/core-members/upload`, {
                     method: 'POST',
                     headers: {
@@ -444,7 +445,7 @@ const Admin = () => {
 
     const handleClearCoreMembers = async () => {
         if (!window.confirm('Are you sure you want to reset and clear the core members roster?')) return;
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
         try {
             const res = await fetch(`${API_URL}/api/admin/core-members/clear`, {
                 method: 'DELETE',
@@ -535,7 +536,7 @@ const Admin = () => {
         if (!window.confirm('Remove this application?')) return;
         const token = sessionStorage.getItem('adminToken');
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/recruitment/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -548,7 +549,7 @@ const Admin = () => {
         if (!window.confirm(`Send acknowledgment email to ${name} (${email})?`)) return;
         const token = sessionStorage.getItem('adminToken');
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/recruitment/${id}/send-mail`, {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -580,7 +581,7 @@ const Admin = () => {
         }
         if (!window.confirm(`Send acknowledgment emails to all ${unsent.length} unsent applicant(s)?`)) return;
         const token = sessionStorage.getItem('adminToken');
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
         let successIds = [];
         let failCount = 0;
         for (const entry of unsent) {
@@ -622,7 +623,7 @@ const Admin = () => {
 
         const token = sessionStorage.getItem('adminToken');
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/recruitment/${id}/attendance`, {
                 method: 'PATCH',
                 headers: {
@@ -834,7 +835,7 @@ const Admin = () => {
 
     const fetchCommittee = async () => {
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/admin/committee`);
             const data = await res.json();
             if (res.ok) setCommitteeMembers(data);
@@ -847,7 +848,7 @@ const Admin = () => {
         e.preventDefault();
         if (!newMember.name || !newMember.phone) return;
         const token = sessionStorage.getItem('adminToken');
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
         try {
             const res = await fetch(`${API_URL}/api/admin/committee/add`, {
                 method: 'POST',
@@ -873,7 +874,7 @@ const Admin = () => {
     const handleDeleteMember = async (id) => {
         if (!window.confirm('Remove from committee?')) return;
         const token = sessionStorage.getItem('adminToken');
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
         try {
             const res = await fetch(`${API_URL}/api/admin/committee/${id}`, {
                 method: 'DELETE',
@@ -910,7 +911,7 @@ const Admin = () => {
 
         setBroadcasting(true);
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
 
             // Map selected IDs back to their details for the backend
             // Or just send the IDs and let backend handle it? 
@@ -1044,7 +1045,7 @@ const Admin = () => {
         if (!window.confirm('Send confirmation email to this participant/team?')) return;
 
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const endpoint = eventType === 'cultural'
                 ? `${API_URL}/api/admin/cultural/send-confirmation/${teamId}`
                 : eventType === 'accommodation'
@@ -1073,7 +1074,7 @@ const Admin = () => {
     const handleSendMealPasses = async (teamId) => {
         if (!teamId) return;
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/food/email-passes/${teamId}`, {
                 method: 'POST'
             });
@@ -1092,7 +1093,7 @@ const Admin = () => {
         if (!teamMongoId) return;
         if (!window.confirm("Send team credentials email with Team ID & Password to the team leader and members?")) return;
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const res = await fetch(`${API_URL}/api/team/resend-credentials/${teamMongoId}`, {
                 method: 'POST'
             });
@@ -1154,7 +1155,7 @@ const Admin = () => {
 
         setLoading(true);
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const token = sessionStorage.getItem('adminToken');
 
             // We'll process them one by one or in parallel
@@ -1193,7 +1194,7 @@ const Admin = () => {
         if (!editingPS || !editingPS.value) return;
         setUpdatingPS(true);
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const token = sessionStorage.getItem('adminToken');
             const res = await fetch(`${API_URL}/api/admin/update-registration/${id}`, {
                 method: 'PUT',
@@ -1223,7 +1224,7 @@ const Admin = () => {
 
     const handlePSStatusToggle = async (id, currentStatus) => {
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const token = sessionStorage.getItem('adminToken');
             const res = await fetch(`${API_URL}/api/admin/update-registration/${id}`, {
                 method: 'PUT',
@@ -1377,6 +1378,13 @@ const Admin = () => {
                             style={activeTab === 'qr-scanner' ? { borderColor: '#10b981', color: '#10b981', background: 'rgba(16, 185, 129, 0.15)' } : {}}
                         >
                             <FaQrcode style={{ marginRight: '6px' }} /> QR SCANNER (MESS)
+                        </button>
+                        <button
+                            className={`nav-mode-btn ${activeTab === 'anchoring' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('anchoring')}
+                            style={activeTab === 'anchoring' ? { borderColor: '#ec4899', color: '#ec4899', background: 'rgba(236, 72, 153, 0.15)' } : {}}
+                        >
+                            <FaMicrophone style={{ marginRight: '6px' }} /> ANCHORING
                         </button>
                     </div>
                     <div className="admin-quick-actions">
@@ -1744,6 +1752,8 @@ const Admin = () => {
                             );
                         })()}
                     </div>
+                ) : activeTab === 'anchoring' ? (
+                    <AdminAnchoring />
                 ) : activeTab === 'qr-scanner' ? (
                     <div className="admin-content" style={{ maxWidth: '1400px', margin: '0 auto', padding: '20px' }}>
                         <div style={{ marginBottom: '20px' }}>

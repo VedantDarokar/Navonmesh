@@ -27,7 +27,7 @@ const AdminMaintenance = () => {
 
     const boxes = Array.from({ length: 100 }, (_, i) => i + 1);
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
 
     const fetchData = async () => {
             const token = localStorage.getItem('adminToken') || sessionStorage.getItem('adminToken');

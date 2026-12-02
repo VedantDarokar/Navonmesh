@@ -5,7 +5,7 @@ import '../Styles/admin.css'; // Reusing styles and adding specific ones
 import '../Styles/admin_maintenance.css';
 import bgVideo from '../assets/bg.mp4';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
 
 const EventDayAdmin = () => {
     const [loggedIn, setLoggedIn] = useState(false);

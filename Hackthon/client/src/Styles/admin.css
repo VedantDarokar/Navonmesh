@@ -1446,6 +1446,7 @@
         grid-template-columns: 460px 1fr;
         gap: 25px;
     }
+}
 .broadcast-subtitle {
     color: #94a3b8;
     margin-bottom: 24px;

@@ -1,0 +1,13 @@
+{
+  "name": "navonmesh-root",
+  "version": "1.0.0",
+  "description": "Root workspace proxy for Navonmesh Hackathon",
+  "scripts": {
+    "dev": "npm --prefix Hackthon run dev",
+    "dev:client": "npm --prefix Hackthon/client run dev",
+    "dev:server": "npm --prefix Hackthon/server run dev",
+    "build": "npm --prefix Hackthon/client run build",
+    "install-all": "npm --prefix Hackthon run install-all",
+    "start": "npm --prefix Hackthon run dev"
+  }
+}

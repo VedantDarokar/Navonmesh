@@ -54,7 +54,7 @@ const Register = () => {
     useEffect(() => {
         const fetchCounts = async () => {
             try {
-                const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+                const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
                 const response = await fetch(`${API_URL}/api/register/count`);
                 const data = await response.json();
                 setCounts(data);
@@ -242,7 +242,7 @@ const Register = () => {
         };
 
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
             const response = await fetch(`${API_URL}/api/register`, {
                 method: 'POST',
                 headers: {

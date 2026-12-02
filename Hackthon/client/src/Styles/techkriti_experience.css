@@ -1,0 +1,945 @@
+/* ==========================================================================
+   TECHKRITI / NAVONMESH AETHER CINEMATIC 3D FESTIVAL EXPERIENCE
+   Faithful recreation of refrence_video_01.mp4 for Navonmesh 2026
+   ========================================================================== */
+
+:root {
+  --tk-gold: #FFD700;
+  --tk-gold-light: #FFE566;
+  --tk-gold-dark: #C69500;
+  --tk-gold-glow: rgba(255, 215, 0, 0.25);
+  --tk-gold-subtle: rgba(255, 215, 0, 0.08);
+  --tk-bg-dark: #07080B;
+  --tk-bg-surface: #0E1017;
+  --tk-bg-card: rgba(18, 20, 28, 0.85);
+  --tk-text-white: #FFFFFF;
+  --tk-text-muted: rgba(255, 255, 255, 0.7);
+  --tk-text-dim: rgba(255, 255, 255, 0.4);
+}
+
+/* Master Experience Shell */
+.tk-experience-container {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--tk-bg-dark);
+  color: var(--tk-text-white);
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* Atmospheric Ambient Vignette & Warm Spotlight Glows */
+.tk-ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: 
+    radial-gradient(circle at 75% 45%, rgba(255, 215, 0, 0.06) 0%, transparent 50%),
+    radial-gradient(circle at 20% 70%, rgba(200, 140, 0, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* Space Dust Floating Particles */
+.tk-particles-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(1px 1px at 30px 40px, #FFD700, transparent),
+    radial-gradient(1.5px 1.5px at 160px 120px, #ffffff, transparent),
+    radial-gradient(1px 1px at 280px 220px, #FFA500, transparent),
+    radial-gradient(1.2px 1.2px at 420px 80px, #ffffff, transparent);
+  background-size: 500px 500px;
+  animation: tk-particles-drift 40s linear infinite;
+}
+
+@keyframes tk-particles-drift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-500px); }
+}
+
+/* Stage Viewport (3D Chamber Stage) */
+.tk-stage-viewport {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* Chamber Carousel Track */
+.tk-chapters-slider {
+  display: flex;
+  width: 100%;
+  transition: transform 0.85s cubic-bezier(0.25, 1, 0.35, 1);
+  will-change: transform;
+}
+
+/* Individual 3D Chapter Screen */
+.tk-chapter-screen {
+  flex: 0 0 100%;
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 100px 5vw 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  opacity: 0.2;
+  transform: scale(0.96) translateZ(-50px);
+  transition: opacity 0.7s ease, transform 0.85s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.tk-chapter-screen.active {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+}
+
+/* ==========================================================================
+   0. HERO STAGE (The Circuit Tree of Life)
+   ========================================================================== */
+.tk-hero-content {
+  width: 100%;
+  max-width: 1400px;
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr;
+  align-items: center;
+  gap: 40px;
+  min-height: 75vh;
+}
+
+.tk-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 20;
+}
+
+.tk-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--tk-gold);
+  font-weight: 600;
+}
+
+.tk-hero-title {
+  font-size: clamp(3.2rem, 7vw, 6.2rem);
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin: 0;
+  text-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+}
+
+.tk-hero-marathi {
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  color: var(--tk-gold-light);
+  font-weight: 500;
+  letter-spacing: 1px;
+  margin-top: -6px;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+.tk-hero-desc {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--tk-text-muted);
+  max-width: 520px;
+}
+
+.tk-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 15px;
+}
+
+/* The Iconic Gold Pill CTA Button */
+.tk-btn-gold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background-color: var(--tk-gold);
+  color: #07080B;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 14px 28px;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.35);
+  text-decoration: none;
+}
+
+.tk-btn-gold-pill:hover {
+  background-color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(255, 215, 0, 0.5);
+  color: #000;
+}
+
+.tk-arrow-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #07080B;
+  color: var(--tk-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  transition: transform 0.3s ease;
+}
+
+.tk-btn-gold-pill:hover .tk-arrow-circle {
+  transform: translateX(3px);
+  background: #000;
+  color: #fff;
+}
+
+.tk-btn-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 13px 24px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.tk-btn-outline-pill:hover {
+  border-color: var(--tk-gold);
+  color: var(--tk-gold);
+  background: rgba(255, 215, 0, 0.05);
+}
+
+.tk-hero-tag-footer {
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--tk-text-dim);
+  margin-top: 25px;
+}
+
+/* Right Side: Tree Container */
+.tk-hero-right {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Chapter 1 Slanted Peek Door on Hero Edge */
+.tk-hero-peek {
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(14, 16, 23, 0.9);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-right: none;
+  border-radius: 12px 0 0 12px;
+  padding: 24px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  backdrop-filter: blur(10px);
+  z-index: 25;
+}
+
+.tk-hero-peek:hover {
+  background: rgba(25, 28, 40, 0.95);
+  border-color: var(--tk-gold);
+  transform: translateY(-50%) translateX(-6px);
+}
+
+.tk-peek-chapter {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  color: var(--tk-gold);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.tk-peek-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.tk-peek-cta {
+  font-size: 0.8rem;
+  color: var(--tk-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   1. CHAPTER 1: THE ORIGIN (Born at SSGMCE / Revolution)
+   ========================================================================== */
+.tk-origin-content {
+  width: 100%;
+  max-width: 1300px;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  align-items: center;
+  gap: 50px;
+}
+
+.tk-origin-text-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tk-chapter-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--tk-gold);
+}
+
+.tk-chapter-headline {
+  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.tk-origin-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.tk-origin-col-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--tk-text-muted);
+}
+
+/* Grand Illuminated Golden Art Frame (Matching Video 00:11) */
+.tk-gold-art-frame {
+  position: relative;
+  background: #0B0D13;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 
+    0 0 0 1px rgba(255, 215, 0, 0.4),
+    0 0 40px rgba(0, 0, 0, 0.8),
+    inset 0 0 25px rgba(255, 215, 0, 0.1);
+  overflow: hidden;
+}
+
+.tk-art-frame-inner {
+  position: relative;
+  min-height: 380px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #181922 0%, #0c0e14 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 36px;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.tk-art-frame-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+  mix-blend-mode: luminosity;
+}
+
+.tk-art-frame-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 13, 19, 0.2) 0%, rgba(11, 13, 19, 0.85) 75%, #0B0D13 100%);
+}
+
+.tk-art-frame-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tk-art-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--tk-gold);
+  font-weight: 600;
+}
+
+.tk-art-title {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: #FFFFFF;
+}
+
+.tk-art-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 480px;
+}
+
+/* ==========================================================================
+   2. CHAPTER 2: ASIA'S LARGEST STAGE / SPOTLIGHT ART GALLERY
+   ========================================================================== */
+.tk-gallery-content {
+  width: 100%;
+  max-width: 1400px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.tk-gallery-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+  padding-bottom: 16px;
+}
+
+/* Marquee Industrial Truss with Glowing Bulbs (Video 00:27) */
+.tk-marquee-truss {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: rgba(14, 16, 24, 0.7);
+  border-top: 1px solid rgba(255, 215, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 4px;
+}
+
+.tk-marquee-bulb {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFD700;
+  box-shadow: 0 0 8px #FFD700, 0 0 16px rgba(255, 180, 0, 0.8);
+  animation: tk-bulb-flicker 2s infinite alternate;
+}
+
+@keyframes tk-bulb-flicker {
+  0% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+/* Horizontal Scrolling Spotlight Cards Strip */
+.tk-spotlight-cards-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 26px;
+  width: 100%;
+  padding: 10px 0;
+}
+
+.tk-spotlight-card {
+  position: relative;
+  background: #0E1018;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Overhead Spotlight Light Beam from ceiling */
+.tk-spotlight-card::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+  transition: all 0.4s ease;
+}
+
+.tk-spotlight-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--tk-gold);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 215, 0, 0.2);
+}
+
+.tk-spotlight-card:hover::before {
+  width: 200px;
+  height: 160px;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.35) 0%, transparent 70%);
+}
+
+.tk-card-art-box {
+  width: 100%;
+  height: 200px;
+  position: relative;
+  overflow: hidden;
+  background: #151822;
+}
+
+.tk-card-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.tk-spotlight-card:hover .tk-card-art-img {
+  transform: scale(1.08);
+}
+
+/* High-tech Framed Corner Brackets */
+.tk-card-frame-bracket {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--tk-gold);
+  pointer-events: none;
+  z-index: 3;
+}
+.tk-bracket-tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+.tk-bracket-br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+.tk-card-info {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tk-card-category {
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tk-gold);
+  font-weight: 600;
+}
+
+.tk-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #FFFFFF;
+}
+
+.tk-card-desc {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--tk-text-muted);
+}
+
+.tk-card-action-link {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--tk-gold);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   3. THE GEOMETRIC IRIS APERTURE TUNNEL (Video 00:20 & 00:56)
+   ========================================================================== */
+.tk-aperture-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.tk-aperture-portal {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tk-aperture-blade-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 215, 0, 0.4);
+  animation: tk-aperture-spin 25s linear infinite;
+}
+
+@keyframes tk-aperture-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.tk-aperture-blade {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 140px;
+  border-right: 2px solid var(--tk-gold);
+  border-top: 2px solid rgba(255, 215, 0, 0.3);
+  transform-origin: 0% 0%;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), transparent);
+}
+
+.tk-portal-core {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 30px;
+  background: rgba(10, 12, 18, 0.9);
+  border-radius: 50%;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--tk-gold);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+}
+
+/* ==========================================================================
+   4. CHAPTER 4: THE NETWORK AGE & HOLOGRAPHIC REGISTRATION PANEL (Video 00:58)
+   ========================================================================== */
+.tk-network-content {
+  width: 100%;
+  max-width: 1200px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 50px;
+}
+
+/* Hologram Registration Terminal Card */
+.tk-holo-terminal {
+  position: relative;
+  background: rgba(14, 20, 32, 0.75);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.15), inset 0 0 30px rgba(0, 229, 255, 0.05);
+  border-radius: 16px;
+  padding: 40px;
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tk-holo-terminal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00e5ff, var(--tk-gold), transparent);
+}
+
+.tk-holo-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #FFFFFF;
+}
+
+.tk-holo-desc {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tk-holo-subtext {
+  font-size: 0.85rem;
+  color: var(--tk-gold);
+  letter-spacing: 1px;
+}
+
+/* ==========================================================================
+   5. CHAPTER 5: METRICS & FESTIVAL IMPACT
+   ========================================================================== */
+.tk-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 40px;
+}
+
+.tk-stat-box {
+  background: rgba(14, 16, 24, 0.8);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 14px;
+  padding: 30px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.tk-stat-box:hover {
+  border-color: var(--tk-gold);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(255, 215, 0, 0.15);
+}
+
+.tk-stat-number {
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 800;
+  color: var(--tk-gold);
+  letter-spacing: -1px;
+}
+
+.tk-stat-label {
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tk-text-muted);
+}
+
+/* ==========================================================================
+   6. CHAPTER 6: FAQ ACCORDION (Video 01:11 - 01:14)
+   ========================================================================== */
+.tk-faq-content {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tk-faq-item {
+  background: rgba(14, 16, 24, 0.85);
+  border: 1px solid rgba(255, 215, 0, 0.15);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.tk-faq-item.open {
+  border-color: var(--tk-gold);
+  background: rgba(20, 22, 32, 0.95);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.tk-faq-header {
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tk-faq-q-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.tk-faq-num {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--tk-gold);
+  letter-spacing: 1px;
+}
+
+.tk-faq-question {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.tk-faq-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  color: var(--tk-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.tk-faq-item.open .tk-faq-toggle-btn {
+  transform: rotate(45deg);
+  background: var(--tk-gold);
+  color: #000;
+}
+
+.tk-faq-answer {
+  padding: 0 28px 24px 62px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--tk-text-muted);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 16px;
+}
+
+/* ==========================================================================
+   NAVIGATION HUD CONTROLS (Bottom Chapter Rail)
+   ========================================================================== */
+.tk-navigation-rail {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 12, 18, 0.85);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  padding: 8px 16px;
+  border-radius: 9999px;
+  backdrop-filter: blur(15px);
+  z-index: 100;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.tk-nav-dot {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--tk-text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.tk-nav-dot:hover {
+  color: #FFFFFF;
+}
+
+.tk-nav-dot.active {
+  background: var(--tk-gold);
+  color: #07080B;
+  box-shadow: 0 2px 10px rgba(255, 215, 0, 0.4);
+}
+
+.tk-arrow-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.tk-arrow-nav-btn:hover:not(:disabled) {
+  background: var(--tk-gold);
+  color: #07080B;
+  border-color: var(--tk-gold);
+}
+
+.tk-arrow-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 960px) {
+  .tk-hero-content,
+  .tk-origin-content,
+  .tk-network-content {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .tk-hero-left {
+    align-items: center;
+  }
+
+  .tk-hero-actions {
+    justify-content: center;
+  }
+
+  .tk-hero-peek {
+    display: none;
+  }
+
+  .tk-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tk-navigation-rail {
+    bottom: 12px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .tk-nav-dot span {
+    display: none;
+  }
+}

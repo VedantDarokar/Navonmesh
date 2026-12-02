@@ -2,8 +2,6 @@ import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 
 import MainLayout from "./Layout/MainLayout";
-import Preloader from "./Components/Preloader";
-import PopupPoster from "./Components/PopupPoster";
 
 // Website Pages
 import Home from "./Pages/Home";
@@ -20,6 +18,8 @@ import EventJourney from "./Pages/EventJourney";
 import CulturalRegister from "./Pages/CulturalRegister";
 import Cultural from "./Pages/Cultural";
 import Pursuit from "./Pages/Pursuit";
+import Vayuvega from "./Pages/Vayuvega";
+import Pitching from "./Pages/Pitching";
 import JoinUs from "./Pages/JoinUs";
 import ScrollToTop from "./Components/ScrollToTop";
 import SupportQR from "./Pages/SupportQR";
@@ -34,6 +34,7 @@ import FoodScannerPage from "./Pages/FoodScannerPage";
 import BreakTimer from "./Pages/BreakTimer";
 import EventDayAdmin from "./Pages/EventDayAdmin";
 import AdminMaintenance from "./Pages/AdminMaintenance";
+import AdminAnchoring from "./Components/AdminAnchoring";
 import authStorage from "./utils/authStorage";
 
 // Security Protected Guard: Block unauthorized access without valid session token
@@ -46,9 +47,6 @@ const ProtectedDutyRoute = ({ children }) => {
 };
 
 function App() {
-  const [loading, setLoading] = useState(true);
-  const [showPopup, setShowPopup] = useState(false);
-
   // Sync persistent JWT sessions on application mount
   useEffect(() => {
     authStorage.syncSessions();
@@ -62,16 +60,6 @@ function App() {
     return isCapacitorNative || isAppHash;
   });
 
-  const handleLoaded = () => {
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    if (!loading && !isAppMode) {
-      setShowPopup(true);
-    }
-  }, [loading, isAppMode]);
-
   // Listen for hash changes if user navigates between web and coordinator portal
   useEffect(() => {
     const handleHashChange = () => {
@@ -84,10 +72,6 @@ function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const handleClosePopup = () => {
-    setShowPopup(false);
-  };
-
   // If in Native Android APK Mode: serve the Coordinator App exclusively
   if (isAppMode) {
     return (
@@ -98,15 +82,12 @@ function App() {
     );
   }
 
-  // Otherwise: serve the full, untouched official Navonmesh Website
+  // Serve the Techkriti '27 3D Journey experience directly without preloader/popup interruption
   return (
-    <>
-      {loading && <Preloader onLoaded={handleLoaded} />}
-      {showPopup && <PopupPoster onClose={handleClosePopup} />}
-      <HashRouter>
-        <ScrollToTop />
-        <div style={{ display: loading ? 'none' : 'block' }}>
-          <Routes>
+    <HashRouter>
+      <ScrollToTop />
+      <div>
+        <Routes>
             {/* PUBLIC WEBSITE (WITH Navbar, Video Background, Footer) */}
             <Route element={<MainLayout />}>
               <Route path="/" element={<Home />} />
@@ -116,6 +97,8 @@ function App() {
               <Route path="/projectexpo" element={<ProjectExpo />} />
               <Route path="/conference" element={<Conference />} />
               <Route path="/pursuit" element={<Pursuit />} />
+              <Route path="/vayuvega" element={<Vayuvega />} />
+              <Route path="/pitching" element={<Pitching />} />
               <Route path="/accommodation" element={<Accommodation />} />
               <Route path="/team" element={<Team />} />
               <Route path="/management" element={<Management />} />
@@ -166,10 +149,14 @@ function App() {
                 <AdminMaintenance />
               </ProtectedDutyRoute>
             } />
-          </Routes>
-        </div>
-      </HashRouter>
-    </>
+            <Route path="/admin/anchoring" element={
+              <ProtectedDutyRoute>
+                <AdminAnchoring />
+              </ProtectedDutyRoute>
+            } />
+        </Routes>
+      </div>
+    </HashRouter>
   );
 }
 

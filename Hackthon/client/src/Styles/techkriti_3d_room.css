@@ -1,0 +1,915 @@
+﻿/* ==========================================================================
+   TECHKRITI '27 â€” EXACT 1:1 VISUAL STYLING (Matches refrence_video_01.mp4)
+   - Fullscreen WebGL 5-Room Museum Stage
+   - 76vw Sliding Dark Obsidian Hero Panel with Peeking 3D Room 1 on Right
+   - Copper PCB Micro-traces, IC Chip & Amber Arrow REGISTER NOW Pill
+   - Minimal Bottom-Left Chapter Indicator
+   - Floating Dark REGISTER NOW Pill in Room 4/5
+   - Ultra-Minimal Jet-Black 6-Item FAQ Section
+   ========================================================================== */
+
+/* Master Scroll Track â€” Long cinematic scrub height for smooth walkthrough */
+.tk27-scroll-track {
+  position: relative;
+  width: 100%;
+  height: 1500vh;
+  background: #050507;
+  color: #ffffff;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  user-select: none;
+}
+
+/* ==========================================================================
+   1. FULLSCREEN FIXED 3D WEBGL CANVAS STAGE
+   ========================================================================== */
+.tk27-webgl-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  background: #05060a;
+  overflow: hidden;
+}
+
+.tk27-webgl-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* ==========================================================================
+   2. SLIDING HERO PANEL (Left 76vw, revealing 3D Room 1 on the right 24vw!)
+   ========================================================================== */
+.tk27-hero-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 76.5vw;
+  height: 100vh;
+  z-index: 30;
+  background:
+    radial-gradient(circle at 68% 52%, rgba(168, 92, 34, 0.16) 0%, rgba(44, 21, 8, 0.06) 44%, rgba(4, 4, 6, 0.99) 76%),
+    #040406;
+  box-shadow: 24px 0 65px rgba(0, 0, 0, 0.88);
+  border-right: 1px solid rgba(255, 190, 120, 0.08);
+  will-change: transform;
+  overflow: hidden;
+}
+
+.tk27-hero-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 58px 2vw 24px 5.5vw;
+  box-sizing: border-box;
+  position: relative;
+}
+
+/* Left Copy Column */
+.tk27-hero-left {
+  flex: 0 0 50%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 5;
+  padding-top: 24px;
+}
+
+.tk27-hero-brand-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+
+.tk27-hero-logo {
+  height: clamp(54px, 5.8vw, 80px);
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 6px 20px rgba(255, 255, 255, 0.14));
+}
+
+/* Explicit override against index.css gold gradient h1 rule! */
+.tk27-hero-wordmark {
+  font-family: 'Orbitron', 'Syncopate', 'Bruno Ace SC', sans-serif !important;
+  font-size: clamp(1.95rem, 3.2vw, 3.35rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  line-height: 1.06 !important;
+  color: #ffffff !important;
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: #ffffff !important;
+  animation: none !important;
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.16) !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+.tk27-hero-desc {
+  font-family: 'Lora', Georgia, serif;
+  font-size: clamp(0.92rem, 1.05vw, 1.06rem);
+  line-height: 1.66;
+  color: rgba(226, 219, 210, 0.88);
+  margin: 0 0 24px 0;
+  max-width: 390px;
+  font-weight: 400;
+}
+
+/* Single-Row Hero CTA Buttons Zone */
+.tk27-hero-cta-zone {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.tk27-hero-cta-group {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tk27-hero-register-btn {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 5px 4px 13px;
+  background: rgba(14, 10, 7, 0.92);
+  border: 1px solid rgba(196, 134, 72, 0.72);
+  border-radius: 9999px;
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 0 22px rgba(196, 128, 58, 0.2), inset 0 0 12px rgba(196, 128, 58, 0.08);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.tk27-hero-register-btn:hover {
+  transform: translateY(-1px);
+  border-color: #f0b26c;
+  box-shadow: 0 0 30px rgba(224, 152, 76, 0.38);
+}
+
+.tk27-hero-cta-secondary {
+  border-color: rgba(196, 134, 72, 0.48);
+  background: rgba(12, 9, 6, 0.86);
+  box-shadow: 0 0 16px rgba(196, 128, 58, 0.12), inset 0 0 10px rgba(196, 128, 58, 0.05);
+}
+
+.tk27-btn-label {
+  font-family: 'JetBrains Mono', 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f4ece2;
+}
+
+.tk27-btn-arrow-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d89852, #b87430);
+  color: #120a04;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform 0.22s ease;
+}
+
+.tk27-hero-register-btn:hover .tk27-btn-arrow-circle {
+  transform: translateX(2px);
+}
+
+/* Right-Center of Hero Panel: Dense Symmetrical Golden PCB Circuit Tree */
+.tk27-hero-tree-col {
+  flex: 1;
+  height: 88vh;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  margin-left: -2vw;
+}
+
+/* ==========================================================================
+   3. "SCROLL TO VISIT" HINT ON RIGHT PEEKING 3D WALL (00:00 - 00:05)
+   ========================================================================== */
+.tk27-scroll-visit-hint {
+  position: fixed;
+  right: 11.5vw;
+  bottom: 34.5vh;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.tk27-scroll-visit-hint span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+
+.tk27-scroll-visit-line {
+  width: 88px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.8);
+  position: relative;
+  overflow: hidden;
+}
+
+.tk27-scroll-visit-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff;
+  animation: tk27-scan-line 2.2s ease-in-out infinite;
+}
+
+@keyframes tk27-scan-line {
+  0% {
+    left: -40%;
+  }
+
+  100% {
+    left: 100%;
+  }
+}
+
+/* ==========================================================================
+   4. BOTTOM-LEFT CHAPTER INDICATOR & THIN PROGRESS BAR
+   ========================================================================== */
+.tk27-chapter-indicator {
+  position: fixed;
+  left: 26px;
+  bottom: 20px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.tk27-chapter-indicator.hidden {
+  opacity: 0;
+}
+
+.tk27-chapter-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: color 0.4s ease;
+}
+
+.tk27-theme-amber .tk27-chapter-name {
+  color: #d6843c;
+}
+
+.tk27-theme-coral .tk27-chapter-name {
+  color: #e07c70;
+}
+
+.tk27-theme-cyan .tk27-chapter-name {
+  color: #54c6ff;
+}
+
+.tk27-chapter-bar-track {
+  width: 108px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.tk27-chapter-bar-fill {
+  height: 100%;
+  transition: width 0.12s linear, background 0.4s ease;
+}
+
+.tk27-theme-amber .tk27-chapter-bar-fill {
+  background: #e28d40;
+}
+
+.tk27-theme-coral .tk27-chapter-bar-fill {
+  background: #e67e72;
+}
+
+.tk27-theme-cyan .tk27-chapter-bar-fill {
+  background: #54c8ff;
+}
+
+/* ==========================================================================
+   4A. FLOATING OBSIDIAN & CHAMPAGNE-GOLD EVENT CTA PILL IN ROOM 2
+   ========================================================================== */
+.tk27-event-dock {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(56px, 8vh, 92px);
+  transform: translateX(-50%) translateY(18px);
+  z-index: 46;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tk27-event-dock.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Ivory / cream pill with dark brown text and dark arrow badge (no shine) */
+.tk27-event-cta-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 12px 12px 30px;
+  border: 1.5px solid #d8c094;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #fbf4e4 0%, #efe1c4 100%);
+  color: #2b1a0c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease;
+}
+
+.tk27-event-cta-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #fffaf0 0%, #f5e9cf 100%);
+}
+
+.tk27-event-cta-spark {
+  color: #6b4423;
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tk27-event-cta-text {
+  display: inline-block;
+  color: #2b1a0c;
+  animation: tk27-event-label-in 0.28s ease forwards;
+}
+
+/* Dark brown arrow badge */
+.tk27-event-cta-arrow {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #2b1a0c;
+  color: #fbf4e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: transform 0.24s ease;
+}
+
+.tk27-event-cta-btn:hover:not(:disabled) .tk27-event-cta-arrow {
+  transform: translateX(4px);
+}
+
+@keyframes tk27-event-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   4B. FLOATING "EXPLORE & REGISTER FOR ACCOMMODATION" PILL IN ROOM 3
+   ========================================================================== */
+.tk27-accom-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%) translateY(18px);
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+
+.tk27-accom-dock.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tk27-accom-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 12px 10px 32px;
+  background: linear-gradient(135deg, rgba(30, 20, 12, 0.96) 0%, rgba(16, 11, 8, 0.98) 100%);
+  border: 1.5px solid #e8c384;
+  border-radius: 9999px;
+  color: #fff6e6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(232, 188, 112, 0.35);
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(232, 188, 112, 0.48),
+    inset 0 1px 0 rgba(255, 236, 200, 0.35);
+  animation: tk27-accom-pulse 2.8s ease-in-out infinite;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tk27-accom-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg,
+      transparent 0%,
+      rgba(255, 232, 184, 0.08) 35%,
+      rgba(255, 236, 196, 0.34) 50%,
+      rgba(255, 232, 184, 0.08) 65%,
+      transparent 100%);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  animation: tk27-accom-shimmer 3.2s ease-in-out infinite;
+}
+
+.tk27-accom-btn:hover {
+  transform: translateY(-3px) scale(1.035);
+  border-color: #fff0cc;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.62),
+    0 0 40px rgba(245, 202, 124, 0.75),
+    inset 0 1px 0 rgba(255, 245, 220, 0.55);
+}
+
+.tk27-accom-arrow-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe2ae 0%, #e0a756 55%, #b97828 100%);
+  color: #160d05;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 0 16px rgba(240, 192, 110, 0.65);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tk27-accom-btn:hover .tk27-accom-arrow-circle {
+  transform: translateX(3px);
+  box-shadow: 0 0 22px rgba(255, 220, 150, 0.9);
+}
+
+@keyframes tk27-accom-pulse {
+
+  0%,
+  100% {
+    box-shadow:
+      0 12px 34px rgba(0, 0, 0, 0.55),
+      0 0 22px rgba(232, 188, 112, 0.42),
+      inset 0 1px 0 rgba(255, 236, 200, 0.35);
+  }
+
+  50% {
+    box-shadow:
+      0 14px 38px rgba(0, 0, 0, 0.58),
+      0 0 36px rgba(246, 204, 128, 0.72),
+      inset 0 1px 0 rgba(255, 240, 210, 0.5);
+  }
+}
+
+@keyframes tk27-accom-shimmer {
+  0% {
+    left: -75%;
+  }
+
+  45%,
+  100% {
+    left: 145%;
+  }
+}
+
+/* ==========================================================================
+   4C. ROOM 3 GALLERY WALL CENTER FEATURE VIDEO OVERLAY (MARBLE + GOLD)
+   ========================================================================== */
+.tk27-gallery-video-overlay {
+  position: fixed;
+  z-index: 42;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(18, 12, 8, 0.92);
+  border: 2px solid #e6c284;
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(230, 194, 132, 0.36);
+  pointer-events: auto;
+  animation: tk27-gallery-vid-in 0.32s ease forwards;
+}
+
+.tk27-gallery-video-overlay iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+@keyframes tk27-gallery-vid-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   5. FLOATING "REGISTER NOW" PILL BUTTON IN ROOM 4/5 (01:02 - 01:10)
+   ========================================================================== */
+.tk27-room-register-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+
+.tk27-room-register-dock.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tk27-dark-register-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 6px 6px 24px;
+  background: rgba(12, 16, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tk27-dark-register-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(110, 220, 255, 0.8);
+  box-shadow: 0 12px 36px rgba(60, 195, 255, 0.28);
+}
+
+.tk27-dark-arrow-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #080a0e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   6. JET-BLACK MINIMALIST FAQ OVERLAY (01:11 - 01:14)
+   ========================================================================== */
+.tk27-faq-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #050505;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 86px 24px 36px;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  overflow-y: auto;
+}
+
+.tk27-faq-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tk27-faq-container {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tk27-faq-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tk27-faq-item {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 5px;
+  transition: border-color 0.22s ease, background 0.22s ease;
+}
+
+.tk27-faq-item.open,
+.tk27-faq-item:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tk27-faq-trigger {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+  cursor: pointer;
+  color: #ffffff;
+}
+
+.tk27-faq-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.44);
+  flex-shrink: 0;
+}
+
+.tk27-faq-q {
+  flex: 1;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  letter-spacing: 0.01em;
+}
+
+.tk27-faq-icon {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.tk27-faq-answer {
+  padding: 0 22px 18px 50px;
+}
+
+.tk27-faq-answer p {
+  font-family: 'Inter', 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.62);
+  margin: 0;
+}
+
+/* FAQ Bottom REGISTER NOW + TERMS & CONDITIONS */
+.tk27-faq-footer {
+  margin-top: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.tk27-faq-register-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 6px 6px 24px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tk27-faq-register-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 34px rgba(255, 255, 255, 0.18);
+}
+
+.tk27-faq-arrow-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #050505;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tk27-terms-link {
+  background: transparent;
+  border: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tk27-terms-link:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================== */
+@media screen and (max-width: 1024px) {
+  .tk27-hero-panel {
+    width: 84vw;
+  }
+
+  .tk27-hero-inner {
+    padding: 72px 24px 24px 36px;
+  }
+
+  .tk27-hero-left {
+    flex: 0 0 48%;
+  }
+
+  .tk27-scroll-visit-hint {
+    right: 4vw;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .tk27-hero-panel {
+    width: 100vw;
+  }
+
+  .tk27-hero-inner {
+    flex-direction: column;
+    justify-content: center;
+    padding: 84px 24px 40px;
+    gap: 12px;
+  }
+
+  .tk27-hero-left {
+    flex: none;
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .tk27-hero-wordmark {
+    font-size: clamp(1.6rem, 6.2vw, 2.25rem) !important;
+  }
+
+  .tk27-hero-logo {
+    height: 52px;
+  }
+
+  .tk27-hero-cta-group {
+    flex-wrap: wrap;
+  }
+
+  .tk27-hero-tree-col {
+    width: 100%;
+    height: 44vh;
+    margin-left: 0;
+  }
+
+  .tk27-scroll-visit-hint {
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .tk27-event-dock {
+    bottom: 80px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .tk27-event-cta-btn {
+    padding: 9px 9px 9px 18px;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .tk27-event-cta-arrow {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .tk27-accom-dock {
+    bottom: 64px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .tk27-accom-btn {
+    padding: 8px 8px 8px 20px;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .tk27-accom-arrow-circle {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+}

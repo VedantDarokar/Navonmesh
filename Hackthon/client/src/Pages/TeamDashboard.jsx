@@ -40,7 +40,7 @@ const TeamDashboard = () => {
     const [passMsg, setPassMsg] = useState('');
     const [passErr, setPassErr] = useState('');
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
 
     useEffect(() => {
         const teamSession = authStorage.getTeamSession();

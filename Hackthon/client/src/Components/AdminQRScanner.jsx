@@ -77,7 +77,7 @@ const AdminQRScanner = () => {
     const lastScannedQrRef = useRef('');
     const lastScanTimeRef = useRef(0);
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
 
     // Click outside listener to close custom coordinator dropdown
     useEffect(() => {

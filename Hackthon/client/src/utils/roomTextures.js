@@ -1,0 +1,4473 @@
+import * as THREE from "three";
+
+/**
+ * Helper to wrap text cleanly on a 2D Canvas
+ */
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" ");
+  let line = "";
+  let cy = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, cy);
+      line = words[i];
+      cy += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, cy);
+  return cy + lineHeight;
+}
+
+/**
+ * Helper: configure crisp anisotropy & sRGB colorSpace on a CanvasTexture
+ */
+function finalizeCanvasTexture(canvas, repeatX = 1, repeatY = 1) {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  if (repeatX !== 1 || repeatY !== 1) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Composite an image asset + razor-sharp typography onto a 2048x1024 mural texture.
+ * Re-renders automatically once image loads and web fonts are ready.
+ */
+export function createMuralTexture({
+  imageSrc,
+  eyebrow,
+  eyebrowColor = "#e8943c",
+  titleLines,
+  subtitle,
+  subtitleStyle = "sans", // "serif" | "sans" | "mono"
+  layout = "bottom-left", // "bottom-left" | "right-mid"
+  scrimSide = "bottom",
+}) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  let loadedImg = null;
+
+  const paint = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Dark fallback base
+    ctx.fillStyle = "#0e0b09";
+    ctx.fillRect(0, 0, w, h);
+
+    // Draw background artwork with cover scaling
+    if (loadedImg) {
+      const imgAspect = loadedImg.width / loadedImg.height;
+      const canvasAspect = w / h;
+      let dw = w;
+      let dh = h;
+      let dx = 0;
+      let dy = 0;
+      if (imgAspect > canvasAspect) {
+        dh = h;
+        dw = h * imgAspect;
+        dx = (w - dw) / 2;
+      } else {
+        dw = w;
+        dh = w / imgAspect;
+        dy = (h - dh) / 2;
+      }
+      ctx.drawImage(loadedImg, dx, dy, dw, dh);
+    }
+
+    // Readability scrim matching reference lighting
+    if (scrimSide === "bottom") {
+      const grad = ctx.createLinearGradient(0, h * 0.48, 0, h);
+      grad.addColorStop(0, "rgba(6, 6, 10, 0)");
+      grad.addColorStop(0.55, "rgba(6, 6, 10, 0.42)");
+      grad.addColorStop(1, "rgba(4, 4, 8, 0.88)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    } else if (scrimSide === "right") {
+      const grad = ctx.createLinearGradient(w * 0.35, 0, w, 0);
+      grad.addColorStop(0, "rgba(10, 8, 6, 0)");
+      grad.addColorStop(0.45, "rgba(10, 8, 6, 0.42)");
+      grad.addColorStop(1, "rgba(8, 6, 4, 0.72)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+
+    if (layout === "right-mid") {
+      // Exact layout of Room 1 Left Wall: "THE ORIGIN / EVERY REVOLUTION HAS AN ORIGIN"
+      const tx = w * 0.47;
+      let ty = h * 0.36;
+
+      ctx.font = '700 26px "JetBrains Mono", monospace';
+      ctx.fillStyle = eyebrowColor;
+      ctx.fillText(eyebrow, tx, ty);
+
+      ty += 76;
+      ctx.font = '800 72px "Orbitron", "Bruno Ace SC", sans-serif';
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+      ctx.shadowBlur = 18;
+      titleLines.forEach((ln) => {
+        ctx.fillText(ln, tx, ty);
+        ty += 82;
+      });
+      ctx.shadowBlur = 0;
+
+      if (subtitle) {
+        ty += 12;
+        ctx.font = '400 32px "Lora", Georgia, serif';
+        ctx.fillStyle = "rgba(242, 236, 226, 0.92)";
+        const subLines = Array.isArray(subtitle) ? subtitle : [subtitle];
+        subLines.forEach((s) => {
+          ctx.fillText(s, tx, ty);
+          ty += 46;
+        });
+      }
+    } else {
+      // Exact layout of Chapter 01, 02, 03, 04, 05 back/side murals
+      const tx = w * 0.085;
+      let ty = h * 0.74;
+
+      ctx.font = '700 24px "JetBrains Mono", monospace';
+      ctx.fillStyle = eyebrowColor;
+      ctx.fillText(eyebrow, tx, ty);
+
+      ty += 86;
+      ctx.font = '800 84px "Orbitron", "Bruno Ace SC", sans-serif';
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+      ctx.shadowBlur = 20;
+      titleLines.forEach((ln) => {
+        ctx.fillText(ln, tx, ty);
+        ty += 92;
+      });
+      ctx.shadowBlur = 0;
+
+      if (subtitle) {
+        ty -= 28;
+        ctx.font =
+          subtitleStyle === "mono"
+            ? '400 28px "JetBrains Mono", monospace'
+            : '400 30px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillStyle = "rgba(235, 238, 245, 0.88)";
+        ctx.fillText(subtitle, tx, ty);
+      }
+    }
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+
+  if (imageSrc) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      loadedImg = img;
+      paint();
+    };
+    img.src = imageSrc;
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+
+  return tex;
+}
+
+// ============================================================================
+// ROOM 1 TEXTURES — WARM MUSEUM PARQUET, FLUTED WOOD & CHAPTER 1 INTRO WALL
+// ============================================================================
+
+/**
+ * Deterministic hash in [0, 1) for seamless wrapped herringbone plank variation
+ */
+function hash2D(x, y, salt = 0) {
+  let n = Math.imul(x + 374761393, 668265263) ^ Math.imul(y + 1274126177, 2246822519) ^ Math.imul(salt, 3266489917);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * Room 1 Luxury Seamless 90° Diagonal Herringbone Wood Parquet Floor
+ * with luminous golden-amber architectural grid lines & glowing intersection nodes.
+ * Returns { map, bumpMap, emissiveMap } tiled seamlessly with zero edge seams.
+ */
+export function createParquetFloorMaps() {
+  const size = 1024;
+  const u = 32; // Unit plank width (4:1 plank = 128x32px); exact herringbone period = 8*u = 256px
+  const L = 4;
+  const gridCells = size / u; // 32 cells (exact multiple of 8!)
+
+  // 1. Diffuse Color Canvas
+  const diffCanvas = document.createElement("canvas");
+  diffCanvas.width = size;
+  diffCanvas.height = size;
+  const ctx = diffCanvas.getContext("2d");
+  ctx.fillStyle = "#261205";
+  ctx.fillRect(0, 0, size, size);
+
+  // 2. Bump Height Canvas (light wood face, dark bevel grooves)
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext("2d");
+  bCtx.fillStyle = "#181818";
+  bCtx.fillRect(0, 0, size, size);
+
+  // Rich warm honey-amber / roasted chestnut oak plank palette matching reference image
+  const woodPalette = [
+    [156, 94, 28],
+    [140, 81, 22],
+    [168, 104, 34],
+    [126, 70, 18],
+    [150, 89, 26],
+    [116, 63, 15],
+    [162, 99, 31],
+    [134, 76, 20],
+  ];
+
+  const drawPlank = (gx, gy, isHorizontal) => {
+    const px = gx * u;
+    const py = gy * u;
+    const pw = (isHorizontal ? L : 1) * u;
+    const ph = (isHorizontal ? 1 : L) * u;
+
+    // Skip planks completely outside canvas bounds
+    if (px + pw < 0 || py + ph < 0 || px > size || py > size) return;
+
+    // Wrap lattice coordinates modulo 32 so planks crossing tile edges match 100% seamlessly
+    const wgx = ((gx % gridCells) + gridCells) % gridCells;
+    const wgy = ((gy % gridCells) + gridCells) % gridCells;
+    const h1 = hash2D(wgx, wgy, isHorizontal ? 11 : 29);
+    const h2 = hash2D(wgx, wgy, isHorizontal ? 47 : 73);
+    const h3 = hash2D(wgx, wgy, 97);
+
+    const base = woodPalette[Math.floor(h1 * woodPalette.length)];
+    const lift = (h2 - 0.5) * 18;
+    const r0 = Math.min(255, Math.max(20, Math.round(base[0] + lift)));
+    const g0 = Math.min(255, Math.max(12, Math.round(base[1] + lift * 0.72)));
+    const b0 = Math.min(255, Math.max(4, Math.round(base[2] + lift * 0.42)));
+
+    // Subtle lengthwise natural wood tone & satin sheen gradient
+    const grad = isHorizontal
+      ? ctx.createLinearGradient(px, py, px + pw, py)
+      : ctx.createLinearGradient(px, py, px, py + ph);
+    grad.addColorStop(0, `rgb(${Math.max(15, r0 - 12)}, ${Math.max(8, g0 - 8)}, ${Math.max(2, b0 - 4)})`);
+    grad.addColorStop(0.5, `rgb(${Math.min(255, r0 + 8)}, ${Math.min(255, g0 + 6)}, ${Math.min(255, b0 + 3)})`);
+    grad.addColorStop(1, `rgb(${Math.max(15, r0 - 8)}, ${Math.max(8, g0 - 6)}, ${Math.max(2, b0 - 3)})`);
+
+    const pad = 1.3;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(px + pad, py + pad, pw - pad * 2, ph - pad * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.clip();
+
+    // Organic fine wood grain fibers running strictly along each plank's length
+    const fiberCount = 7;
+    for (let f = 0; f < fiberCount; f++) {
+      const t = (f + 0.5) / fiberCount;
+      const darkFiber = f % 2 === 0;
+      ctx.strokeStyle = darkFiber
+        ? `rgba(48, 22, 5, ${(0.18 + h3 * 0.14).toFixed(2)})`
+        : `rgba(225, 160, 72, ${(0.08 + h2 * 0.08).toFixed(2)})`;
+      ctx.lineWidth = darkFiber ? 1.15 : 0.85;
+      const wave = (hash2D(wgx + f, wgy, 131) - 0.5) * 4.5;
+
+      ctx.beginPath();
+      if (isHorizontal) {
+        const fy = py + pad + t * (ph - pad * 2);
+        ctx.moveTo(px, fy);
+        ctx.bezierCurveTo(px + pw * 0.33, fy + wave, px + pw * 0.66, fy - wave, px + pw, fy);
+      } else {
+        const fx = px + pad + t * (pw - pad * 2);
+        ctx.moveTo(fx, py);
+        ctx.bezierCurveTo(fx + wave, py + ph * 0.33, fx - wave, py + ph * 0.66, fx, py + ph);
+      }
+      ctx.stroke();
+    }
+
+    // Subtle warm bevel highlight on top-left interior edge & dark shadow on bottom-right edge
+    ctx.strokeStyle = "rgba(245, 185, 95, 0.16)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(px + pad, py + ph - pad);
+    ctx.lineTo(px + pad, py + pad);
+    ctx.lineTo(px + pw - pad, py + pad);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(28, 11, 2, 0.55)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(px + pw - pad, py + pad);
+    ctx.lineTo(px + pw - pad, py + ph - pad);
+    ctx.lineTo(px + pad, py + ph - pad);
+    ctx.stroke();
+    ctx.restore();
+
+    // Matching crisp plank face on bump canvas
+    const bumpVal = Math.round(185 + (h2 - 0.5) * 34);
+    bCtx.fillStyle = `rgb(${bumpVal},${bumpVal},${bumpVal})`;
+    bCtx.fillRect(px + pad + 0.5, py + pad + 0.5, pw - (pad + 0.5) * 2, ph - (pad + 0.5) * 2);
+  };
+
+  // Exact periodic 4:1 herringbone lattice: origin = (a + 4b, a - 4b)
+  // Covers every single pixel with zero overlaps, zero gaps, and 100% seamless edges!
+  for (let a = -8; a <= gridCells + 8; a++) {
+    for (let b = -6; b <= 6; b++) {
+      const gx = a + L * b;
+      const gy = a - L * b;
+      drawPlank(gx, gy, true); // Horizontal 4x1 plank
+      drawPlank(gx, gy + 1, false); // Vertical 1x4 plank
+    }
+  }
+
+  // 3. Subtle Illuminated Golden Brass Grid Lines & Glowing Amber Intersection Nodes
+  const emissiveCanvas = document.createElement("canvas");
+  emissiveCanvas.width = size;
+  emissiveCanvas.height = size;
+  const eCtx = emissiveCanvas.getContext("2d");
+  eCtx.fillStyle = "#000000";
+  eCtx.fillRect(0, 0, size, size);
+
+  const gridLines = [0, size / 2, size]; // 2x2 glowing squares per 1024px tile
+
+  const drawGoldenGrid = (targetCtx, lineAlpha, glowAlpha, nodeRadius) => {
+    targetCtx.save();
+    // Soft outer warm amber glow along lines
+    targetCtx.strokeStyle = `rgba(255, 172, 58, ${glowAlpha})`;
+    targetCtx.lineWidth = 6.5;
+    gridLines.forEach((pos) => {
+      targetCtx.beginPath();
+      targetCtx.moveTo(pos, 0);
+      targetCtx.lineTo(pos, size);
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, pos);
+      targetCtx.lineTo(size, pos);
+      targetCtx.stroke();
+    });
+
+    // Crisp luminous thin brass/gold hairline
+    targetCtx.strokeStyle = `rgba(255, 206, 112, ${lineAlpha})`;
+    targetCtx.lineWidth = 1.8;
+    gridLines.forEach((pos) => {
+      targetCtx.beginPath();
+      targetCtx.moveTo(pos, 0);
+      targetCtx.lineTo(pos, size);
+      targetCtx.stroke();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, pos);
+      targetCtx.lineTo(size, pos);
+      targetCtx.stroke();
+    });
+
+    // Glowing amber circular intersection nodes (wrapped at 0, 512, 1024 for seamless tiling)
+    gridLines.forEach((nx) => {
+      gridLines.forEach((ny) => {
+        const halo = targetCtx.createRadialGradient(nx, ny, 1, nx, ny, nodeRadius * 3.6);
+        halo.addColorStop(0.0, "rgba(255, 232, 165, 0.95)");
+        halo.addColorStop(0.32, "rgba(255, 174, 62, 0.62)");
+        halo.addColorStop(0.7, "rgba(235, 128, 28, 0.16)");
+        halo.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+        targetCtx.fillStyle = halo;
+        targetCtx.beginPath();
+        targetCtx.arc(nx, ny, nodeRadius * 3.6, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Crisp bright warm dot core
+        targetCtx.fillStyle = "#ffe39e";
+        targetCtx.beginPath();
+        targetCtx.arc(nx, ny, nodeRadius, 0, Math.PI * 2);
+        targetCtx.fill();
+      });
+    });
+    targetCtx.restore();
+  };
+
+  // Composite subtly onto diffuse floor AND onto dedicated emissive glow layer
+  drawGoldenGrid(ctx, 0.52, 0.14, 5.2);
+  drawGoldenGrid(eCtx, 0.72, 0.24, 5.8);
+
+  const repeatX = 4;
+  const repeatY = 4.4;
+
+  const map = finalizeCanvasTexture(diffCanvas, repeatX, repeatY);
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(repeatX, repeatY);
+  bumpMap.anisotropy = 8;
+  bumpMap.needsUpdate = true;
+
+  const emissiveMap = finalizeCanvasTexture(emissiveCanvas, repeatX, repeatY);
+
+  return { map, bumpMap, emissiveMap };
+}
+
+export function createParquetFloorTexture() {
+  return createParquetFloorMaps().map;
+}
+
+export function createFlutedWoodWallTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+
+  // Warm dark walnut base matching refrence_video_01.mp4 Room 1 wood walls
+  const grad = ctx.createLinearGradient(0, 0, 0, 1024);
+  grad.addColorStop(0, "#462511");
+  grad.addColorStop(0.45, "#5a3217");
+  grad.addColorStop(1, "#3b1e0d");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Vertical architectural wooden slats / planks
+  const slatCount = 16;
+  const slatW = 1024 / slatCount;
+  for (let i = 0; i < slatCount; i++) {
+    const x = i * slatW;
+    const tone = ((i * 11) % 7) - 3;
+    const sg = ctx.createLinearGradient(x, 0, x + slatW, 0);
+    sg.addColorStop(0, `rgba(24, 10, 4, 0.52)`);
+    sg.addColorStop(0.08, `rgba(${105 + tone * 4}, ${60 + tone * 3}, ${28 + tone * 2}, 0.35)`);
+    sg.addColorStop(0.5, `rgba(${120 + tone * 4}, ${70 + tone * 3}, ${34 + tone * 2}, 0.22)`);
+    sg.addColorStop(0.92, `rgba(45, 22, 8, 0.32)`);
+    sg.addColorStop(1, `rgba(18, 8, 2, 0.6)`);
+    ctx.fillStyle = sg;
+    ctx.fillRect(x, 0, slatW, 1024);
+
+    // Subtle vertical wood grain streaks
+    ctx.strokeStyle = "rgba(255, 195, 130, 0.04)";
+    ctx.lineWidth = 1;
+    for (let k = 0; k < 5; k++) {
+      const gx = x + 10 + k * ((slatW - 18) / 5);
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, 1024);
+      ctx.stroke();
+    }
+  }
+
+  // Dark bottom baseboard molding
+  ctx.fillStyle = "#1c0e06";
+  ctx.fillRect(0, 965, 1024, 59);
+  ctx.fillStyle = "rgba(204, 144, 76, 0.25)";
+  ctx.fillRect(0, 963, 1024, 3);
+
+  return finalizeCanvasTexture(canvas, 2, 1);
+}
+
+/**
+ * Hand-finished architectural brown wood grain texture + subtle bump map
+ * for sculpted 3D museum picture frames & wall millwork (seamless repeat in X & Y).
+ * Variants: "walnut" (rich dark brown), "chestnut" (warm medium brown), "espresso" (deep shadow liner).
+ */
+export function createWalnutFrameMaps(variant = "walnut") {
+  const size = 512;
+  const diffCanvas = document.createElement("canvas");
+  diffCanvas.width = size;
+  diffCanvas.height = size;
+  const ctx = diffCanvas.getContext("2d");
+
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext("2d");
+
+  const palettes = {
+    walnut: {
+      top: "#6b3e1f",
+      mid: "#583117",
+      bot: "#472611",
+      darkFiber: "rgba(28, 13, 5, 0.34)",
+      lightFiber: "rgba(154, 100, 56, 0.18)",
+      pore: "rgba(20, 9, 3, 0.42)",
+    },
+    chestnut: {
+      top: "#8a562e",
+      mid: "#754623",
+      bot: "#61381a",
+      darkFiber: "rgba(42, 20, 8, 0.30)",
+      lightFiber: "rgba(186, 126, 74, 0.22)",
+      pore: "rgba(32, 14, 5, 0.34)",
+    },
+    espresso: {
+      top: "#3a1f0f",
+      mid: "#2b160a",
+      bot: "#1f0f06",
+      darkFiber: "rgba(10, 4, 1, 0.42)",
+      lightFiber: "rgba(96, 56, 28, 0.14)",
+      pore: "rgba(8, 3, 1, 0.5)",
+    },
+  };
+  const p = palettes[variant] || palettes.walnut;
+
+  const baseGrad = ctx.createLinearGradient(0, 0, 0, size);
+  baseGrad.addColorStop(0.0, p.top);
+  baseGrad.addColorStop(0.5, p.mid);
+  baseGrad.addColorStop(1.0, p.bot);
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, size, size);
+
+  bCtx.fillStyle = "#888888";
+  bCtx.fillRect(0, 0, size, size);
+
+  // Seamless periodic horizontal wood grain ribbons
+  const bandCount = 56;
+  for (let i = 0; i < bandCount; i++) {
+    const y0 = (i / bandCount) * size;
+    const amp = 2.0 + ((i * 19) % 5) * 0.9;
+    const phase = ((i * 37) % 100) * 0.0628;
+    const freq = i % 3 === 0 ? 1 : 2;
+    const isDark = i % 2 === 0;
+
+    ctx.strokeStyle = isDark ? p.darkFiber : p.lightFiber;
+    ctx.lineWidth = isDark ? 2.4 + (i % 3) * 0.9 : 1.5 + (i % 2) * 0.8;
+    ctx.beginPath();
+    for (let x = 0; x <= size; x += 8) {
+      const t = (x / size) * Math.PI * 2;
+      const y = y0 + Math.sin(t * freq + phase) * amp + Math.cos(t * 2 - phase) * (amp * 0.35);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Matching subtle fiber depth on bump map
+    bCtx.strokeStyle = isDark ? "rgba(68, 68, 68, 0.32)" : "rgba(168, 168, 168, 0.26)";
+    bCtx.lineWidth = isDark ? 2.0 : 1.3;
+    bCtx.beginPath();
+    for (let x = 0; x <= size; x += 16) {
+      const t = (x / size) * Math.PI * 2;
+      const y = y0 + Math.sin(t * freq + phase) * amp;
+      if (x === 0) bCtx.moveTo(x, y);
+      else bCtx.lineTo(x, y);
+    }
+    bCtx.stroke();
+  }
+
+  // Fine organic dark wood pores running along grain
+  for (let i = 0; i < 620; i++) {
+    const px = (i * 173 + (i % 7) * 29) % size;
+    const py = (i * 311 + Math.floor(i / 13) * 19) % size;
+    const len = 10 + (i % 22);
+    ctx.fillStyle = p.pore;
+    ctx.fillRect(px, py, len, 1.2);
+    bCtx.fillStyle = "rgba(45, 45, 45, 0.45)";
+    bCtx.fillRect(px, py, len, 1.2);
+  }
+
+  const mapH = finalizeCanvasTexture(diffCanvas, 0.55, 0.55);
+  mapH.wrapS = THREE.RepeatWrapping;
+  mapH.wrapT = THREE.RepeatWrapping;
+
+  const mapV = mapH.clone();
+  mapV.rotation = Math.PI / 2;
+  mapV.needsUpdate = true;
+
+  const bumpH = new THREE.CanvasTexture(bumpCanvas);
+  bumpH.wrapS = THREE.RepeatWrapping;
+  bumpH.wrapT = THREE.RepeatWrapping;
+  bumpH.repeat.set(0.55, 0.55);
+  bumpH.anisotropy = 8;
+  bumpH.needsUpdate = true;
+
+  const bumpV = bumpH.clone();
+  bumpV.rotation = Math.PI / 2;
+  bumpV.needsUpdate = true;
+
+  return { mapH, mapV, bumpH, bumpV };
+}
+
+/**
+ * Classic Architectural Recessed Paneled Wood Wainscoting Frieze Texture
+ * Warm natural walnut/oak coffered wall panels above the Room 1 Origin Mural.
+ */
+export function createWoodWainscotingHeaderTexture() {
+  const w = 1024;
+  const h = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  // Warm medium walnut-oak architectural wood base
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.0, "#5c361a");
+  bg.addColorStop(0.18, "#764824");
+  bg.addColorStop(0.55, "#7e4e28");
+  bg.addColorStop(0.86, "#693e1e");
+  bg.addColorStop(1.0, "#4a2912");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle horizontal fine wood grain fibers across stiles & rails
+  for (let i = 0; i < 64; i++) {
+    const gy = (i / 64) * h;
+    ctx.strokeStyle = i % 2 === 0 ? "rgba(38, 18, 6, 0.14)" : "rgba(196, 138, 82, 0.09)";
+    ctx.lineWidth = i % 3 === 0 ? 1.6 : 1.0;
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.bezierCurveTo(w * 0.33, gy + ((i % 3) - 1) * 2.5, w * 0.66, gy - ((i % 3) - 1) * 2.5, w, gy);
+    ctx.stroke();
+  }
+
+  // Two classic recessed rectangular coffered panels per seamless tile
+  const panels = 2;
+  const cellW = w / panels;
+  const padX = 36;
+  const padTop = 34;
+  const padBot = 36;
+
+  for (let i = 0; i < panels; i++) {
+    const x0 = i * cellW;
+    const rx = x0 + padX;
+    const ry = padTop;
+    const rw = cellW - padX * 2;
+    const rh = h - padTop - padBot;
+
+    // Subtle vertical stile join seam between adjacent wall bays
+    ctx.fillStyle = "rgba(26, 11, 3, 0.42)";
+    ctx.fillRect(x0, 0, 3, h);
+    ctx.fillStyle = "rgba(182, 124, 72, 0.14)";
+    ctx.fillRect(x0 + 3, 0, 2, h);
+
+    // Outer mitered molding channel (shadowed recessed groove)
+    ctx.fillStyle = "rgba(30, 14, 5, 0.55)";
+    ctx.fillRect(rx - 7, ry - 7, rw + 14, rh + 14);
+
+    // Warm beveled molding frame surround (top/left shadow inside recess, bottom/right catch light)
+    const panelBg = ctx.createLinearGradient(rx, ry, rx, ry + rh);
+    panelBg.addColorStop(0.0, "#5a3418");
+    panelBg.addColorStop(0.22, "#6c4120");
+    panelBg.addColorStop(0.82, "#744623");
+    panelBg.addColorStop(1.0, "#623a1b");
+    ctx.fillStyle = panelBg;
+    ctx.fillRect(rx, ry, rw, rh);
+
+    // Subtle inner wood grain inside recessed panel
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(rx, ry, rw, rh);
+    ctx.clip();
+    for (let g = 0; g < 18; g++) {
+      const py = ry + (g / 18) * rh;
+      ctx.strokeStyle = g % 2 === 0 ? "rgba(34, 15, 5, 0.12)" : "rgba(185, 128, 76, 0.08)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(rx, py);
+      ctx.lineTo(rx + rw, py + ((g % 3) - 1) * 1.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Top & left recessed interior shadow (overhead museum lighting)
+    ctx.strokeStyle = "rgba(24, 10, 3, 0.65)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(rx + 2, ry + rh - 2);
+    ctx.lineTo(rx + 2, ry + 2);
+    ctx.lineTo(rx + rw - 2, ry + 2);
+    ctx.stroke();
+
+    // Bottom & right warm catch-light bevel lip
+    ctx.strokeStyle = "rgba(196, 138, 82, 0.42)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(rx + rw - 1.5, ry + 2);
+    ctx.lineTo(rx + rw - 1.5, ry + rh - 1.5);
+    ctx.lineTo(rx + 2, ry + rh - 1.5);
+    ctx.stroke();
+
+    // Crisp inner raised center panel bevel line (classic wainscoting double-profile detail)
+    const inset = 18;
+    ctx.strokeStyle = "rgba(28, 12, 4, 0.48)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(rx + inset, ry + inset, rw - inset * 2, rh - inset * 2);
+
+    ctx.strokeStyle = "rgba(192, 134, 78, 0.24)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(rx + inset + 2, ry + rh - inset - 2);
+    ctx.lineTo(rx + inset + 2, ry + inset + 2);
+    ctx.lineTo(rx + rw - inset - 2, ry + inset + 2);
+    ctx.stroke();
+  }
+
+  // Subtle top ceiling shadow & bottom cornice contact shadow
+  const topShadow = ctx.createLinearGradient(0, 0, 0, 28);
+  topShadow.addColorStop(0, "rgba(12, 5, 2, 0.68)");
+  topShadow.addColorStop(1, "rgba(12, 5, 2, 0)");
+  ctx.fillStyle = topShadow;
+  ctx.fillRect(0, 0, w, 28);
+
+  const botShadow = ctx.createLinearGradient(0, h - 22, 0, h);
+  botShadow.addColorStop(0, "rgba(16, 7, 2, 0)");
+  botShadow.addColorStop(1, "rgba(16, 7, 2, 0.55)");
+  ctx.fillStyle = botShadow;
+  ctx.fillRect(0, h - 22, w, 22);
+
+  return finalizeCanvasTexture(canvas, 6, 1);
+}
+
+export function createChapter1IntroTexture(logoSrc = null) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  let loadedLogo = null;
+
+  const paint = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Fluted warm walnut wood panel background
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#4c2812");
+    bg.addColorStop(0.5, "#60361a");
+    bg.addColorStop(1, "#3e1f0d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Vertical wood slats
+    const slats = 28;
+    const sw = w / slats;
+    for (let i = 0; i < slats; i++) {
+      const sx = i * sw;
+      const sg = ctx.createLinearGradient(sx, 0, sx + sw, 0);
+      sg.addColorStop(0, "rgba(18, 8, 2, 0.45)");
+      sg.addColorStop(0.15, "rgba(140, 82, 38, 0.14)");
+      sg.addColorStop(0.85, "rgba(42, 20, 8, 0.16)");
+      sg.addColorStop(1, "rgba(15, 6, 2, 0.5)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(sx, 0, sw, h);
+    }
+
+    // Warm overhead museum spotlight wash
+    const spot = ctx.createRadialGradient(w * 0.48, h * 0.16, 40, w * 0.48, h * 0.4, w * 0.55);
+    spot.addColorStop(0, "rgba(255, 206, 142, 0.25)");
+    spot.addColorStop(0.5, "rgba(205, 125, 58, 0.08)");
+    spot.addColorStop(1, "rgba(0, 0, 0, 0.24)");
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, w, h);
+
+    // Bottom dark plinth trim
+    ctx.fillStyle = "#1d0f07";
+    ctx.fillRect(0, h - 52, w, 52);
+
+    const leftX = w * 0.175;
+    const colGap = 670;
+    const colWidth = 615;
+    const blockSpan = colGap + colWidth;
+    const blockCenterX = leftX + blockSpan / 2;
+
+    // Centered SSGMCE Official College Logomark cleanly above CHAPTER 01
+    if (loadedLogo) {
+      const logoH = 192;
+      const ratio = loadedLogo.width / Math.max(1, loadedLogo.height);
+      const logoW = logoH * ratio;
+      const logoX = blockCenterX - logoW / 2;
+      const logoY = 34;
+
+      // Soft warm ivory-gold halo behind emblem so dark-navy crest & "EST. 1983" stay razor-crisp on walnut wood
+      const badgeGlow = ctx.createRadialGradient(
+        blockCenterX,
+        logoY + logoH * 0.5,
+        18,
+        blockCenterX,
+        logoY + logoH * 0.5,
+        logoW * 0.72
+      );
+      badgeGlow.addColorStop(0.0, "rgba(255, 240, 212, 0.34)");
+      badgeGlow.addColorStop(0.52, "rgba(255, 218, 162, 0.14)");
+      badgeGlow.addColorStop(1.0, "rgba(255, 200, 128, 0.0)");
+      ctx.fillStyle = badgeGlow;
+      ctx.beginPath();
+      ctx.arc(blockCenterX, logoY + logoH * 0.5, logoW * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 5;
+      ctx.drawImage(loadedLogo, logoX, logoY, logoW, logoH);
+      ctx.restore();
+    }
+
+    // Typography for Chapter 01 — The Genesis of Navonmesh
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.font = '700 26px "JetBrains Mono", monospace';
+    ctx.fillStyle = "#e8923a";
+    ctx.fillText("CHAPTER 01", leftX, h * 0.285);
+
+    ctx.font = '800 84px "Orbitron", "Bruno Ace SC", sans-serif';
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 16;
+    ctx.fillText("THE GENESIS OF", leftX, h * 0.382);
+    ctx.fillText("NAVONMESH", leftX, h * 0.48);
+    ctx.shadowBlur = 0;
+
+    // Two-column editorial serif copy
+    ctx.font = '400 29px "Lora", Georgia, serif';
+    ctx.fillStyle = "rgba(244, 232, 214, 0.92)";
+    const colY = h * 0.585;
+    drawWrappedText(
+      ctx,
+      "Since 2026, NAVONMESH at Shri Sant Gajanan Maharaj College of Engineering, Shegaon, has envisioned a national platform celebrating innovation, ingenuity and technological excellence.",
+      leftX,
+      colY,
+      colWidth,
+      43
+    );
+    drawWrappedText(
+      ctx,
+      "A five-day national-level extravaganza featuring hackathons, project competitions, pitching, student conferences and technical workshops.",
+      leftX + colGap,
+      colY,
+      colWidth,
+      43
+    );
+
+    // Subtle warm amber divider rule + closing tagline
+    const ruleY = h * 0.805;
+    const ruleGrad = ctx.createLinearGradient(leftX, ruleY, leftX + blockSpan, ruleY);
+    ruleGrad.addColorStop(0.0, "rgba(232, 146, 58, 0.0)");
+    ruleGrad.addColorStop(0.25, "rgba(232, 146, 58, 0.55)");
+    ruleGrad.addColorStop(0.75, "rgba(232, 146, 58, 0.55)");
+    ruleGrad.addColorStop(1.0, "rgba(232, 146, 58, 0.0)");
+    ctx.strokeStyle = ruleGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(leftX, ruleY);
+    ctx.lineTo(leftX + blockSpan, ruleY);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.font = 'italic 600 34px "Lora", Georgia, serif';
+    ctx.fillStyle = "#f2c48d";
+    ctx.fillText(
+      "Five Days. Limitless Innovation. One Vision.",
+      blockCenterX,
+      h * 0.875
+    );
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (logoSrc) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      loadedLogo = img;
+      paint();
+    };
+    img.src = logoSrc;
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+// ============================================================================
+// ROOM 2 TEXTURES — DARK GRID FLOOR, CHAPTER 2 INTRO WALL, RIGHT-WALL POSTERS
+// ============================================================================
+
+/**
+ * Mirror-Polished Dark Obsidian Marble Slab Texture for Room 2
+ * Designed to layer over a real-time Three.js Reflector so posters, golden baseboard
+ * LED cove strips, spotlights, and murals reflect realistically across dark veined marble!
+ */
+export function createObsidianMarbleFloorTexture() {
+  const size = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  // Deep obsidian-charcoal base
+  ctx.fillStyle = "#08080a";
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle smoky slate-charcoal mineral clouding
+  for (let i = 0; i < 36; i++) {
+    const cx = hash2D(i, 17, 3) * size;
+    const cy = hash2D(i, 53, 9) * size;
+    const rad = 110 + hash2D(i, 91, 5) * 190;
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    const warm = i % 3 === 0;
+    g.addColorStop(0, warm ? "rgba(42, 32, 24, 0.24)" : "rgba(32, 35, 42, 0.22)");
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Organic delicate marble veins (subtle smoky grey-gold & slate filaments)
+  ctx.save();
+  for (let v = 0; v < 26; v++) {
+    let vx = hash2D(v, 3, 19) * size;
+    let vy = hash2D(v, 7, 23) * size;
+    const isGoldVein = v % 5 === 0;
+    ctx.strokeStyle = isGoldVein
+      ? "rgba(186, 138, 82, 0.11)"
+      : "rgba(145, 152, 165, 0.09)";
+    ctx.lineWidth = 0.8 + hash2D(v, 11, 29) * 1.6;
+    ctx.beginPath();
+    ctx.moveTo(vx, vy);
+    for (let s = 0; s < 14; s++) {
+      vx += (hash2D(v, s, 41) - 0.35) * 95;
+      vy += (hash2D(v, s, 59) - 0.5) * 70;
+      ctx.lineTo(vx, vy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Large-format architectural marble slab seams (2x2 slabs per tile)
+  const slabs = 2;
+  const step = size / slabs;
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.82)";
+  ctx.lineWidth = 3;
+  for (let i = 0; i <= slabs; i++) {
+    const p = i * step;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(255, 220, 170, 0.05)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < slabs; i++) {
+    const p = i * step + 2.5;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  return finalizeCanvasTexture(canvas, 7, 2.6);
+}
+
+export function createDarkGridFloorTexture() {
+  return createObsidianMarbleFloorTexture();
+}
+
+/**
+ * Minimalist Matte-Black Architectural Gallery Wall Texture for Room 2
+ * Matches the ultra-clean sleek obsidian exhibition gallery in the reference images:
+ * deep velvet matte black with subtle micro-plaster texture and a gentle warm amber
+ * upward bounce-graze right along the golden baseboard LED cove strip.
+ */
+export function createRoom2GalleryWallTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+
+  const baseGrad = ctx.createLinearGradient(0, 0, 0, 1024);
+  baseGrad.addColorStop(0.0, "#070708");
+  baseGrad.addColorStop(0.15, "#0b0a0a");
+  baseGrad.addColorStop(0.82, "#0b0a0a");
+  baseGrad.addColorStop(0.93, "#1b120b");
+  baseGrad.addColorStop(0.985, "#422712");
+  baseGrad.addColorStop(1.0, "#8c5320");
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Subtle ultra-fine matte architectural plaster grain so spotlights render velvety smooth
+  for (let i = 0; i < 4800; i++) {
+    const gx = (i * 173) % 1024;
+    const gy = (i * 317 + Math.floor(i / 11) * 29) % 1024;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(255, 220, 180, 0.015)" : "rgba(0, 0, 0, 0.04)";
+    ctx.fillRect(gx, gy, 2, 2);
+  }
+
+  return finalizeCanvasTexture(canvas, 6, 1);
+}
+
+/**
+ * Soft incandescent warm amber-orange point bloom texture
+ */
+export function createBulbGlowTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  grad.addColorStop(0.0, "rgba(255, 248, 224, 1.0)");
+  grad.addColorStop(0.18, "rgba(255, 198, 108, 0.92)");
+  grad.addColorStop(0.42, "rgba(255, 128, 36, 0.45)");
+  grad.addColorStop(0.72, "rgba(210, 82, 14, 0.12)");
+  grad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Signature Architectural Museum Wall-Wash Downlight Scallop Texture
+ * Creates the iconic warm golden bell-shaped wall glow directly beneath each black
+ * ceiling track spotlight right above the top champagne-gold frame edge!
+ */
+export function createWarmSpotlightBeamTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  const w = 512;
+  const h = 1024;
+
+  // 1. Parabolic architectural wall-wash scallop glow fanning smoothly from ceiling track
+  for (let y = 0; y < h; y += 2) {
+    const v = y / h;
+    const halfSpread = 22 + Math.pow(v, 0.72) * 232;
+    const topFade = Math.min(1, v / 0.045);
+    const verticalDecay = Math.pow(Math.max(0, 1 - v), 1.65);
+    const intensity = topFade * verticalDecay;
+    if (intensity <= 0.002) continue;
+
+    const grad = ctx.createLinearGradient(w / 2 - halfSpread, y, w / 2 + halfSpread, y);
+    grad.addColorStop(0.0, "rgba(255, 160, 62, 0)");
+    grad.addColorStop(0.24, `rgba(255, 175, 82, ${(intensity * 0.18).toFixed(4)})`);
+    grad.addColorStop(0.42, `rgba(255, 214, 142, ${(intensity * 0.44).toFixed(4)})`);
+    grad.addColorStop(0.5, `rgba(255, 240, 198, ${(intensity * 0.62).toFixed(4)})`);
+    grad.addColorStop(0.58, `rgba(255, 214, 142, ${(intensity * 0.44).toFixed(4)})`);
+    grad.addColorStop(0.76, `rgba(255, 175, 82, ${(intensity * 0.18).toFixed(4)})`);
+    grad.addColorStop(1.0, "rgba(255, 160, 62, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, y, w, 2.5);
+  }
+
+  // 2. Concentrated warm tungsten scallop peak right below the track spotlight fixture
+  const scallop = ctx.createRadialGradient(w / 2, 120, 8, w / 2, 165, 210);
+  scallop.addColorStop(0.0, "rgba(255, 242, 206, 0.85)");
+  scallop.addColorStop(0.32, "rgba(255, 196, 114, 0.48)");
+  scallop.addColorStop(0.68, "rgba(232, 142, 54, 0.14)");
+  scallop.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = scallop;
+  ctx.fillRect(0, 0, w, 460);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Soft warm golden ambient halo resting gently around the focused artwork frame
+ */
+export function createWarmWallPoolTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createRadialGradient(256, 195, 14, 256, 240, 248);
+  grad.addColorStop(0.0, "rgba(255, 224, 168, 0.46)");
+  grad.addColorStop(0.34, "rgba(245, 172, 86, 0.24)");
+  grad.addColorStop(0.68, "rgba(198, 114, 38, 0.08)");
+  grad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Seamless Luxury Matte-Black "CHAPTER 02 / THE GRAND CONFLUENCE OF INNOVATION" Gallery Intro Wall
+ * Includes official Navonmesh logo prominently above CHAPTER 02.
+ */
+export function createChapter2IntroTexture(logoSrc = null) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  let loadedLogo = null;
+
+  const paint = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Seamless matte-black gallery background with warm golden LED floor-edge bounce
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0.0, "#080809");
+    bg.addColorStop(0.84, "#0b0a0a");
+    bg.addColorStop(0.95, "#23160c");
+    bg.addColorStop(1.0, "#5c3718");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Warm museum overhead downlight scallops washing above logo & headline
+    const spot1 = ctx.createRadialGradient(w * 0.48, h * 0.14, 15, w * 0.48, h * 0.24, w * 0.34);
+    spot1.addColorStop(0.0, "rgba(255, 212, 152, 0.24)");
+    spot1.addColorStop(0.45, "rgba(232, 152, 74, 0.08)");
+    spot1.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = spot1;
+    ctx.fillRect(0, 0, w, h);
+
+    const spot2 = ctx.createRadialGradient(w * 0.2, h * 0.12, 10, w * 0.2, h * 0.22, w * 0.24);
+    spot2.addColorStop(0.0, "rgba(255, 206, 140, 0.24)");
+    spot2.addColorStop(0.5, "rgba(225, 140, 62, 0.07)");
+    spot2.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = spot2;
+    ctx.fillRect(0, 0, w, h);
+
+    const lx = w * 0.11;
+
+    // Official Navonmesh logo prominently above CHAPTER 02
+    if (loadedLogo) {
+      const logoH = 172;
+      const ratio = loadedLogo.width / Math.max(1, loadedLogo.height);
+      const logoW = logoH * ratio;
+      const logoX = lx - 14;
+      const logoY = 48;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(255, 206, 138, 0.28)";
+      ctx.shadowBlur = 18;
+      ctx.drawImage(loadedLogo, logoX, logoY, logoW, logoH);
+      ctx.restore();
+    }
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    // "CHAPTER 02" eyebrow + refined thin horizontal golden hairline rule
+    ctx.font = '700 32px "Space Grotesk", "JetBrains Mono", sans-serif';
+    ctx.fillStyle = "#d99d5e";
+    ctx.fillText("CHAPTER 02", lx, h * 0.285);
+
+    const lineGrad = ctx.createLinearGradient(lx + 265, 0, lx + 920, 0);
+    lineGrad.addColorStop(0.0, "rgba(222, 166, 98, 0.72)");
+    lineGrad.addColorStop(1.0, "rgba(222, 166, 98, 0.0)");
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(lx + 265, h * 0.275);
+    ctx.lineTo(lx + 920, h * 0.275);
+    ctx.stroke();
+
+    // Clean sleek geometric white headline
+    ctx.font = '700 80px "Space Grotesk", "Orbitron", sans-serif';
+    ctx.fillStyle = "#f7f5f2";
+    ctx.fillText("THE GRAND CONFLUENCE", lx, h * 0.39);
+    ctx.fillText("OF INNOVATION", lx, h * 0.48);
+
+    // Refined editorial copy
+    ctx.font = '400 29px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "rgba(222, 216, 210, 0.86)";
+    drawWrappedText(
+      ctx,
+      "Experience an extraordinary convergence of technological brilliance through six distinguished platforms — SRIJAN, ANKUR, UDBHAV, VAYUVEGA, exclusive student pitching and premier technical workshops. From intensive 24-hour innovation challenges to national-level competitions and intellectual discourse, NAVONMESH celebrates the pioneers shaping tomorrow.",
+      lx,
+      h * 0.57,
+      1440,
+      44
+    );
+
+    // Signature thin warm-gold accent bar underneath paragraph
+    ctx.fillStyle = "#d8964a";
+    ctx.fillRect(lx, h * 0.815, 210, 4);
+
+    // Closing signature tagline
+    ctx.font = 'italic 600 33px "Lora", Georgia, serif';
+    ctx.fillStyle = "#f2c48d";
+    ctx.fillText(
+      "Six Experiences. One National Platform. Infinite Possibilities.",
+      lx,
+      h * 0.885
+    );
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (logoSrc) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      loadedLogo = img;
+      paint();
+    };
+    img.src = logoSrc;
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Crisp Luxury Gallery Label beneath each thin champagne-gold framed exhibit
+ * Renders clean white main title + subtle warm champagne-gold subtitle line.
+ */
+export function createPosterLabelTexture(title, subtitle = "") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1600;
+  canvas.height = 300;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, 1600, 300);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Main title in refined clean museum typography, auto-fitted to avoid horizontal clipping
+    let titleSize = 112;
+    while (titleSize > 64) {
+      ctx.font = `700 ${titleSize}px "Space Grotesk", "Orbitron", sans-serif`;
+      if (ctx.measureText(title).width <= 1480) break;
+      titleSize -= 2;
+    }
+    ctx.font = `700 ${titleSize}px "Space Grotesk", "Orbitron", sans-serif`;
+    ctx.fillStyle = "#f8f5f0";
+    ctx.shadowColor = "rgba(255, 198, 128, 0.38)";
+    ctx.shadowBlur = 14;
+    ctx.fillText(title, 800, subtitle ? 94 : 150);
+    ctx.shadowBlur = 0;
+
+    if (subtitle) {
+      let subSize = 56;
+      while (subSize > 36) {
+        ctx.font = `600 ${subSize}px "JetBrains Mono", "Space Grotesk", monospace`;
+        if (ctx.measureText(subtitle).width <= 1500) break;
+        subSize -= 2;
+      }
+      ctx.font = `600 ${subSize}px "JetBrains Mono", "Space Grotesk", monospace`;
+      ctx.fillStyle = "rgba(236, 186, 122, 0.96)";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 6;
+      ctx.fillText(subtitle, 800, 200);
+      ctx.shadowBlur = 0;
+    }
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Bespoke high-resolution editorial poster illustrations for the 5 Right-Wall Summits
+ * matching frames 00:44 - 00:48 of refrence_video_01.mp4
+ */
+export function createEditorialSummitPoster(variant) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  const w = 768;
+  const h = 1024;
+
+  if (variant === "econclave" || variant === "vision360") {
+    // Photographic low-key monochrome chiaroscuro keynote speaker portrait (no hard vector outline!)
+    const base = ctx.createRadialGradient(w * 0.5, h * 0.36, 30, w * 0.5, h * 0.5, h * 0.65);
+    base.addColorStop(0.0, "#24262b");
+    base.addColorStop(0.35, "#0d0e11");
+    base.addColorStop(1.0, "#020203");
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+
+    // Soft atmospheric overhead studio backlight cone
+    const cone = ctx.createLinearGradient(w * 0.5, 0, w * 0.5, h * 0.9);
+    cone.addColorStop(0.0, "rgba(255, 255, 255, 0.24)");
+    cone.addColorStop(0.45, "rgba(210, 220, 235, 0.08)");
+    cone.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.34, 0);
+    ctx.lineTo(w * 0.66, 0);
+    ctx.lineTo(w * 0.95, h);
+    ctx.lineTo(w * 0.05, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft bright key backlight halo directly behind head & shoulders
+    const rimHalo = ctx.createRadialGradient(
+      variant === "econclave" ? w * 0.56 : w * 0.44,
+      h * 0.34,
+      16,
+      variant === "econclave" ? w * 0.54 : w * 0.46,
+      h * 0.38,
+      260
+    );
+    rimHalo.addColorStop(0.0, "rgba(255, 255, 255, 0.52)");
+    rimHalo.addColorStop(0.38, "rgba(205, 210, 220, 0.16)");
+    rimHalo.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = rimHalo;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    if (variant === "vision360") {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
+
+    // Soft blurred outer photographic rim light (painted underneath silhouette)
+    ctx.save();
+    ctx.filter = "blur(6px)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath();
+    ctx.ellipse(w * 0.505, h * 0.33, 74, 92, -0.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.16, h);
+    ctx.quadraticCurveTo(w * 0.2, h * 0.56, w * 0.38, h * 0.47);
+    ctx.lineTo(w * 0.65, h * 0.465);
+    ctx.quadraticCurveTo(w * 0.83, h * 0.55, w * 0.87, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Deep pitch-black velvet silhouette shifted 5px left so ONLY the natural right rim catches light!
+    const silGrad = ctx.createLinearGradient(w * 0.25, h * 0.3, w * 0.72, h * 0.85);
+    silGrad.addColorStop(0.0, "#070709");
+    silGrad.addColorStop(0.7, "#0c0d10");
+    silGrad.addColorStop(1.0, "#040405");
+    ctx.fillStyle = silGrad;
+
+    // Head
+    ctx.beginPath();
+    ctx.ellipse(w * 0.49, h * 0.332, 72, 90, -0.04, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Neck & tailored blazer silhouette
+    ctx.beginPath();
+    ctx.moveTo(w * 0.14, h);
+    ctx.quadraticCurveTo(w * 0.19, h * 0.57, w * 0.37, h * 0.475);
+    ctx.lineTo(w * 0.44, h * 0.42);
+    ctx.lineTo(w * 0.54, h * 0.42);
+    ctx.lineTo(w * 0.63, h * 0.472);
+    ctx.quadraticCurveTo(w * 0.81, h * 0.555, w * 0.85, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle facial profile specular highlight on lit side
+    const cheekSpec = ctx.createRadialGradient(w * 0.545, h * 0.33, 2, w * 0.545, h * 0.33, 48);
+    cheekSpec.addColorStop(0.0, "rgba(255, 255, 255, 0.22)");
+    cheekSpec.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = cheekSpec;
+    ctx.beginPath();
+    ctx.ellipse(w * 0.49, h * 0.332, 72, 90, -0.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle analog photographic film grain
+    for (let i = 0; i < 2400; i++) {
+      const gx = (i * 199) % w;
+      const gy = (i * 353) % h;
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.05)";
+      ctx.fillRect(gx, gy, 2, 2);
+    }
+  } else if (variant === "sustainability") {
+    // Wind turbines against fiery golden-orange sunset (00:45)
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, "#1c0d08");
+    sky.addColorStop(0.28, "#6e290d");
+    sky.addColorStop(0.54, "#d46218");
+    sky.addColorStop(0.72, "#ffae38");
+    sky.addColorStop(0.84, "#2c1308");
+    sky.addColorStop(1, "#0d0604");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Radiant setting sun on horizon
+    const sun = ctx.createRadialGradient(w * 0.52, h * 0.68, 12, w * 0.52, h * 0.68, 250);
+    sun.addColorStop(0, "#fff8d6");
+    sun.addColorStop(0.22, "rgba(255, 200, 90, 0.9)");
+    sun.addColorStop(0.55, "rgba(240, 110, 28, 0.35)");
+    sun.addColorStop(1, "rgba(200, 70, 10, 0)");
+    ctx.fillStyle = sun;
+    ctx.fillRect(0, 0, w, h);
+
+    // Distant horizon clouds
+    ctx.fillStyle = "rgba(95, 32, 10, 0.32)";
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.ellipse(w * (0.15 + i * 0.16), h * (0.38 + (i % 3) * 0.08), 160, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rolling dark silhouette hills
+    ctx.fillStyle = "#160a05";
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.77);
+    ctx.quadraticCurveTo(w * 0.3, h * 0.71, w * 0.62, h * 0.76);
+    ctx.quadraticCurveTo(w * 0.85, h * 0.79, w, h * 0.74);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Draw 3 realistic silhouetted wind turbines
+    const drawTurbine = (tx, ty, scale, rot) => {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.fillStyle = "#0e0603";
+      // Tapered mast
+      ctx.beginPath();
+      ctx.moveTo(-6 * scale, 220 * scale);
+      ctx.lineTo(-2.2 * scale, 0);
+      ctx.lineTo(2.2 * scale, 0);
+      ctx.lineTo(6 * scale, 220 * scale);
+      ctx.closePath();
+      ctx.fill();
+
+      // Nacelle hub
+      ctx.beginPath();
+      ctx.arc(0, 0, 7 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3 aerodynamic rotor blades
+      for (let b = 0; b < 3; b++) {
+        ctx.save();
+        ctx.rotate(rot + (b * Math.PI * 2) / 3);
+        ctx.beginPath();
+        ctx.moveTo(-3 * scale, 0);
+        ctx.quadraticCurveTo(-6 * scale, -58 * scale, -1.2 * scale, -142 * scale);
+        ctx.lineTo(1.2 * scale, -142 * scale);
+        ctx.quadraticCurveTo(4 * scale, -52 * scale, 3 * scale, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    };
+
+    drawTurbine(w * 0.26, h * 0.52, 0.82, 0.25);
+    drawTurbine(w * 0.56, h * 0.45, 1.08, -0.35);
+    drawTurbine(w * 0.79, h * 0.56, 0.68, 0.72);
+  } else if (variant === "industry4") {
+    // Royal-blue articulated industrial robotic arm on dark smart factory floor (00:46)
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#091324");
+    bg.addColorStop(0.5, "#102038");
+    bg.addColorStop(1, "#070b14");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Industrial rim bokeh glow
+    const glow1 = ctx.createRadialGradient(w * 0.3, h * 0.32, 10, w * 0.3, h * 0.32, 320);
+    glow1.addColorStop(0, "rgba(56, 152, 255, 0.38)");
+    glow1.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, w, h);
+
+    const glow2 = ctx.createRadialGradient(w * 0.78, h * 0.72, 10, w * 0.78, h * 0.72, 260);
+    glow2.addColorStop(0, "rgba(255, 145, 50, 0.28)");
+    glow2.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, w, h);
+
+    // Factory grid lines
+    ctx.strokeStyle = "rgba(110, 180, 255, 0.08)";
+    ctx.lineWidth = 1.5;
+    for (let y = 0; y < h; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Pedestal base
+    ctx.fillStyle = "#1c2838";
+    ctx.fillRect(w * 0.24, h * 0.78, w * 0.38, h * 0.22);
+    ctx.fillStyle = "#2b6be0";
+    ctx.fillRect(w * 0.28, h * 0.73, w * 0.3, h * 0.06);
+
+    // Lower arm segment (royal blue metallic)
+    ctx.save();
+    ctx.translate(w * 0.43, h * 0.73);
+    ctx.rotate(-0.42);
+    const armGrad1 = ctx.createLinearGradient(-44, 0, 44, 0);
+    armGrad1.addColorStop(0, "#103a8c");
+    armGrad1.addColorStop(0.35, "#3a86ff");
+    armGrad1.addColorStop(0.7, "#1e56c5");
+    armGrad1.addColorStop(1, "#0b2458");
+    ctx.fillStyle = armGrad1;
+    ctx.beginPath();
+    ctx.roundRect(-42, -310, 84, 310, 32);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(180, 220, 255, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Upper forearm segment
+    ctx.translate(0, -285);
+    ctx.rotate(1.18);
+    ctx.fillStyle = armGrad1;
+    ctx.beginPath();
+    ctx.roundRect(-30, -250, 60, 255, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    // Wrist & Precision End-Effector Gripper
+    ctx.translate(0, -238);
+    ctx.fillStyle = "#cfd8e3";
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ff9d3b";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-18, -22);
+    ctx.lineTo(-26, -78);
+    ctx.moveTo(18, -22);
+    ctx.lineTo(26, -78);
+    ctx.stroke();
+    ctx.restore();
+
+    // Servo Joint Hubs
+    [
+      [w * 0.43, h * 0.73, 48],
+      [w * 0.28, h * 0.48, 38],
+    ].forEach(([jx, jy, jr]) => {
+      ctx.beginPath();
+      ctx.arc(jx, jy, jr, 0, Math.PI * 2);
+      ctx.fillStyle = "#162030";
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#80c0ff";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(jx, jy, jr * 0.45, 0, Math.PI * 2);
+      ctx.fillStyle = "#3a86ff";
+      ctx.fill();
+    });
+  } else if (variant === "womenpanel") {
+    // Vibrant blue & purple conference spotlight stage with speaker (00:47)
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#0b0820");
+    bg.addColorStop(0.5, "#171042");
+    bg.addColorStop(1, "#080614");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Crossing stage spotlight cones (electric blue & magenta-violet)
+    const cone1 = ctx.createLinearGradient(w * 0.1, 0, w * 0.75, h * 0.9);
+    cone1.addColorStop(0, "rgba(70, 150, 255, 0.55)");
+    cone1.addColorStop(0.6, "rgba(70, 150, 255, 0.14)");
+    cone1.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = cone1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w * 0.32, 0);
+    ctx.lineTo(w * 0.88, h);
+    ctx.lineTo(w * 0.28, h);
+    ctx.closePath();
+    ctx.fill();
+
+    const cone2 = ctx.createLinearGradient(w * 0.9, 0, w * 0.25, h * 0.9);
+    cone2.addColorStop(0, "rgba(210, 75, 255, 0.48)");
+    cone2.addColorStop(0.6, "rgba(210, 75, 255, 0.12)");
+    cone2.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = cone2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.68, 0);
+    ctx.lineTo(w, 0);
+    ctx.lineTo(w * 0.72, h);
+    ctx.lineTo(w * 0.12, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stage floor reflection glow
+    const floorGlow = ctx.createRadialGradient(w * 0.5, h * 0.88, 20, w * 0.5, h * 0.88, 320);
+    floorGlow.addColorStop(0, "rgba(130, 180, 255, 0.35)");
+    floorGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = floorGlow;
+    ctx.fillRect(0, h * 0.7, w, h * 0.3);
+
+    // Keynote speaker figure standing center stage with microphone
+    ctx.save();
+    ctx.fillStyle = "#121024";
+    ctx.strokeStyle = "rgba(180, 210, 255, 0.82)";
+    ctx.lineWidth = 3.2;
+    ctx.shadowColor = "rgba(110, 175, 255, 0.8)";
+    ctx.shadowBlur = 14;
+
+    // Head & hair silhouette
+    ctx.beginPath();
+    ctx.ellipse(w * 0.48, h * 0.34, 48, 56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Draped hair contour
+    ctx.beginPath();
+    ctx.moveTo(w * 0.42, h * 0.32);
+    ctx.quadraticCurveTo(w * 0.36, h * 0.43, w * 0.40, h * 0.50);
+    ctx.lineTo(w * 0.56, h * 0.50);
+    ctx.quadraticCurveTo(w * 0.60, h * 0.42, w * 0.54, h * 0.32);
+    ctx.closePath();
+    ctx.fill();
+
+    // Blazer & torso
+    ctx.beginPath();
+    ctx.moveTo(w * 0.33, h * 0.92);
+    ctx.lineTo(w * 0.37, h * 0.49);
+    ctx.quadraticCurveTo(w * 0.48, h * 0.44, w * 0.59, h * 0.49);
+    ctx.lineTo(w * 0.63, h * 0.92);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Expressive gesturing right arm + mic in left hand
+    ctx.beginPath();
+    ctx.moveTo(w * 0.58, h * 0.52);
+    ctx.lineTo(w * 0.72, h * 0.45);
+    ctx.lineTo(w * 0.75, h * 0.48);
+    ctx.lineTo(w * 0.60, h * 0.60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Stage podium edge on right
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(18, 22, 48, 0.9)";
+    ctx.fillRect(w * 0.66, h * 0.62, w * 0.2, h * 0.38);
+    ctx.strokeStyle = "rgba(120, 175, 255, 0.45)";
+    ctx.strokeRect(w * 0.66, h * 0.62, w * 0.2, h * 0.38);
+    ctx.restore();
+  }
+
+  // Subtle vignette around poster edges
+  const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.32, w / 2, h / 2, h * 0.68);
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, "rgba(0,0,0,0.42)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+// ============================================================================
+// PORTAL 2 LUXURY ARCHED ENTRANCE TEXTURES (ROOM 2 -> ROOM 3)
+// ============================================================================
+
+/**
+ * Mirror-Polished Warm Cream / Champagne Marble Floor Texture for Portal 2
+ * Layered translucently over a real-time Three.js Reflector so glowing golden arches,
+ * vertical LED trim strips, backlit HACKATHON displays, and crimson carpet shimmer cleanly!
+ */
+export function createCreamMarbleFloorTexture() {
+  const size = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  // Warm polished ivory-champagne marble base
+  const base = ctx.createLinearGradient(0, 0, size, size);
+  base.addColorStop(0.0, "#dcd1c2");
+  base.addColorStop(0.5, "#cfc2b0");
+  base.addColorStop(1.0, "#d8ccb9");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, size, size);
+
+  // Soft warm taupe & cream mineral clouding
+  for (let i = 0; i < 38; i++) {
+    const cx = hash2D(i, 19, 7) * size;
+    const cy = hash2D(i, 43, 11) * size;
+    const rad = 110 + hash2D(i, 79, 5) * 200;
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    const light = i % 2 === 0;
+    g.addColorStop(0, light ? "rgba(255, 248, 236, 0.34)" : "rgba(148, 128, 108, 0.24)");
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Delicate organic golden-taupe marble veining
+  ctx.save();
+  for (let v = 0; v < 28; v++) {
+    let vx = hash2D(v, 5, 17) * size;
+    let vy = hash2D(v, 11, 29) * size;
+    ctx.strokeStyle =
+      v % 4 === 0 ? "rgba(176, 142, 98, 0.22)" : "rgba(116, 98, 82, 0.16)";
+    ctx.lineWidth = 0.9 + hash2D(v, 13, 31) * 1.8;
+    ctx.beginPath();
+    ctx.moveTo(vx, vy);
+    for (let s = 0; s < 14; s++) {
+      vx += (hash2D(v, s, 47) - 0.36) * 90;
+      vy += (hash2D(v, s, 61) - 0.5) * 68;
+      ctx.lineTo(vx, vy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Large-format luxury polished slab joints (2x2 slabs per repeat)
+  const slabs = 2;
+  const step = size / slabs;
+  ctx.strokeStyle = "rgba(95, 78, 62, 0.32)";
+  ctx.lineWidth = 2.5;
+  for (let i = 0; i <= slabs; i++) {
+    const p = i * step;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, size);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(size, p);
+    ctx.stroke();
+  }
+
+  return finalizeCanvasTexture(canvas, 2, 6);
+}
+
+/**
+ * Rich Plush Royal-Crimson Velvet Ceremonial Carpet Texture
+ */
+export function createLuxuryCrimsonCarpetTexture() {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  // Deep velvety royal crimson with subtly shaded side edges for plush depth
+  const grad = ctx.createLinearGradient(0, 0, size, 0);
+  grad.addColorStop(0.0, "#680408");
+  grad.addColorStop(0.05, "#a00b11");
+  grad.addColorStop(0.5, "#b80e16");
+  grad.addColorStop(0.95, "#a00b11");
+  grad.addColorStop(1.0, "#680408");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle plush velvet weave grain
+  for (let i = 0; i < 6500; i++) {
+    const x = (i * 137) % size;
+    const y = (i * 251 + Math.floor(i / 13) * 19) % size;
+    ctx.fillStyle =
+      i % 2 === 0 ? "rgba(255, 110, 95, 0.055)" : "rgba(42, 0, 2, 0.14)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  return finalizeCanvasTexture(canvas, 1, 7);
+}
+
+/**
+ * Smooth Warm Taupe-Champagne Venetian Plaster Texture for Portal 2 Barrel Vaults & Piers
+ */
+export function createTaupePlasterVaultTexture() {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 0, size);
+  grad.addColorStop(0.0, "#8d7c6b");
+  grad.addColorStop(0.5, "#7e6e5e");
+  grad.addColorStop(1.0, "#706051");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 3600; i++) {
+    const x = (i * 113) % size;
+    const y = (i * 227 + Math.floor(i / 9) * 23) % size;
+    ctx.fillStyle =
+      i % 2 === 0 ? "rgba(255, 240, 220, 0.045)" : "rgba(38, 28, 20, 0.06)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  return finalizeCanvasTexture(canvas, 3, 2);
+}
+
+/**
+ * Symmetrical Warm Golden Up-and-Down Architectural Wall Sconce Feathered Light Cone Texture
+ */
+export function createSconceUpDownGlowTexture() {
+  const w = 512;
+  const h = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  const drawHalfCone = (dir) => {
+    // dir = -1 (upward from center), +1 (downward from center)
+    const startY = h / 2 + dir * 24;
+    const maxLen = h * 0.45;
+    for (let d = 0; d < maxLen; d += 2) {
+      const v = d / maxLen;
+      const y = startY + dir * d;
+      const halfSpread = 16 + Math.pow(v, 0.78) * 195;
+      const nearFade = Math.min(1, v / 0.05);
+      const decay = Math.pow(Math.max(0, 1 - v), 1.75);
+      const alpha = nearFade * decay;
+      if (alpha <= 0.002) continue;
+
+      const grad = ctx.createLinearGradient(w / 2 - halfSpread, y, w / 2 + halfSpread, y);
+      grad.addColorStop(0.0, "rgba(255, 178, 78, 0)");
+      grad.addColorStop(0.26, `rgba(255, 198, 112, ${(alpha * 0.22).toFixed(4)})`);
+      grad.addColorStop(0.5, `rgba(255, 242, 206, ${(alpha * 0.78).toFixed(4)})`);
+      grad.addColorStop(0.74, `rgba(255, 198, 112, ${(alpha * 0.22).toFixed(4)})`);
+      grad.addColorStop(1.0, "rgba(255, 178, 78, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, y - 1, w, 2.5);
+    }
+
+    // Hot warm tungsten glow spot right at the sconce opening
+    const hotY = startY + dir * 32;
+    const hot = ctx.createRadialGradient(w / 2, hotY, 4, w / 2, hotY, 96);
+    hot.addColorStop(0.0, "rgba(255, 248, 224, 0.92)");
+    hot.addColorStop(0.38, "rgba(255, 205, 126, 0.42)");
+    hot.addColorStop(1.0, "rgba(255, 150, 48, 0)");
+    ctx.fillStyle = hot;
+    ctx.fillRect(0, hotY - 100, w, 200);
+  };
+
+  drawHalfCone(-1);
+  drawHalfCone(1);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Tall Backlit Dark-Navy "</> HACKATHON / CODE • BUILD • INNOVATE" Sidewall Lightbox Texture
+ * Composites razor-sharp vector typography, subtle indigo PCB corner traces, and a dark-studio
+ * coding-team photograph matching the luxury Portal 2 entrance reference!
+ */
+export function createPortalHackathonPanelTexture(photoSrc) {
+  const w = 1024;
+  const h = 2048;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  let loadedImg = null;
+
+  const paint = () => {
+    // 1. Deep midnight-indigo exhibition backdrop
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0.0, "#070b18");
+    bg.addColorStop(0.45, "#0d142a");
+    bg.addColorStop(0.78, "#090d1b");
+    bg.addColorStop(1.0, "#05070f");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle royal-blue atmospheric halo behind headline
+    const glow = ctx.createRadialGradient(w * 0.5, h * 0.34, 24, w * 0.5, h * 0.34, w * 0.62);
+    glow.addColorStop(0.0, "rgba(56, 98, 210, 0.24)");
+    glow.addColorStop(0.55, "rgba(26, 48, 120, 0.08)");
+    glow.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Subtle high-tech PCB circuit traces in top & bottom corners
+    ctx.save();
+    ctx.strokeStyle = "rgba(82, 132, 248, 0.24)";
+    ctx.fillStyle = "rgba(116, 166, 255, 0.38)";
+    ctx.lineWidth = 3;
+    const drawCornerTraces = (flipX, flipY) => {
+      ctx.save();
+      ctx.translate(flipX ? w : 0, flipY ? h : 0);
+      ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+      const traces = [
+        [[0, 90], [110, 90], [175, 155], [270, 155]],
+        [[0, 165], [85, 165], [140, 220], [140, 320]],
+        [[0, 245], [58, 245], [96, 283], [215, 283]],
+        [[110, 0], [110, 55], [160, 105], [320, 105]],
+      ];
+      traces.forEach((pts) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+        const end = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.arc(end[0], end[1], 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    };
+    drawCornerTraces(false, false);
+    drawCornerTraces(true, false);
+    drawCornerTraces(false, true);
+    drawCornerTraces(true, true);
+    ctx.restore();
+
+    // 3. Lower-half dark-studio coding team photograph (feathered cleanly into midnight navy!)
+    if (loadedImg) {
+      const photoTop = h * 0.49;
+      const photoH = h - photoTop;
+      const imgRatio = loadedImg.width / loadedImg.height;
+      const boxRatio = w / photoH;
+      let sx = 0, sy = 0, sw = loadedImg.width, sh = loadedImg.height;
+      if (imgRatio > boxRatio) {
+        sw = loadedImg.height * boxRatio;
+        sx = (loadedImg.width - sw) / 2;
+      } else {
+        sh = loadedImg.width / boxRatio;
+        sy = (loadedImg.height - sh) / 2;
+      }
+      ctx.save();
+      ctx.drawImage(loadedImg, sx, sy, sw, sh, 0, photoTop, w, photoH);
+      // Smooth top-edge feather & subtle midnight-blue tone integration
+      const fade = ctx.createLinearGradient(0, photoTop - 10, 0, photoTop + photoH * 0.42);
+      fade.addColorStop(0.0, "#0a0f20");
+      fade.addColorStop(0.28, "rgba(10, 15, 32, 0.85)");
+      fade.addColorStop(0.65, "rgba(10, 15, 32, 0.28)");
+      fade.addColorStop(1.0, "rgba(10, 15, 32, 0.0)");
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, photoTop - 10, w, photoH * 0.44);
+
+      const botFade = ctx.createLinearGradient(0, h - 220, 0, h);
+      botFade.addColorStop(0.0, "rgba(5, 7, 15, 0)");
+      botFade.addColorStop(1.0, "rgba(5, 7, 15, 0.85)");
+      ctx.fillStyle = botFade;
+      ctx.fillRect(0, h - 220, w, 220);
+      ctx.restore();
+    }
+
+    // 4. Crisp Luminous White "</>" Vector Code Icon
+    ctx.save();
+    ctx.strokeStyle = "#f4f7ff";
+    ctx.lineWidth = 14;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(180, 212, 255, 0.55)";
+    ctx.shadowBlur = 18;
+    const iconY = h * 0.24;
+    // Left chevron "<"
+    ctx.beginPath();
+    ctx.moveTo(w * 0.37, iconY - 62);
+    ctx.lineTo(w * 0.27, iconY);
+    ctx.lineTo(w * 0.37, iconY + 62);
+    ctx.stroke();
+    // Center slash "/"
+    ctx.beginPath();
+    ctx.moveTo(w * 0.54, iconY - 82);
+    ctx.lineTo(w * 0.46, iconY + 82);
+    ctx.stroke();
+    // Right chevron ">"
+    ctx.beginPath();
+    ctx.moveTo(w * 0.63, iconY - 62);
+    ctx.lineTo(w * 0.73, iconY);
+    ctx.lineTo(w * 0.63, iconY + 62);
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Crisp Geometric "NAVONMESH" Headline + "CODE • BUILD • INNOVATE" Subtitle
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(165, 200, 255, 0.45)";
+    ctx.shadowBlur = 16;
+    ctx.font = '700 112px "Space Grotesk", "Orbitron", sans-serif';
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("NAVONMESH", w * 0.5, h * 0.355);
+
+    ctx.shadowBlur = 0;
+    ctx.font = '500 38px "JetBrains Mono", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "rgba(218, 230, 255, 0.88)";
+    ctx.fillText("CODE  •  BUILD  •  INNOVATE", w * 0.5, h * 0.415);
+
+    // 6. Warm-Gold Backlit Hairline Perimeter Accent Frame
+    ctx.strokeStyle = "rgba(255, 224, 168, 0.9)";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(12, 12, w - 24, h - 24);
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+
+  if (photoSrc) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      loadedImg = img;
+      paint();
+    };
+    img.src = photoSrc;
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+// ============================================================================
+// ROOM 3 TEXTURES — TRAVERTINE STONE, TERRAZZO FLOOR & SOCIAL WELFARE SCREEN
+// ============================================================================
+
+export function createStoneFloorTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#c4b2a2";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Fine warm travertine/terrazzo mineral speckle
+  for (let i = 0; i < 3500; i++) {
+    const x = (i * 73) % 512;
+    const y = (i * 197 + Math.floor(i / 7) * 31) % 512;
+    const r = 0.8 + (i % 3) * 0.6;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(120, 96, 78, 0.14)" : "rgba(255, 248, 240, 0.16)";
+    ctx.fillRect(x, y, r, r);
+  }
+
+  return finalizeCanvasTexture(canvas, 5, 5);
+}
+
+export function createTravertineWallTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, "#b09c8e");
+  grad.addColorStop(0.5, "#a69284");
+  grad.addColorStop(1, "#988477");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  for (let i = 0; i < 2000; i++) {
+    const x = (i * 89) % 512;
+    const y = (i * 149) % 512;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(70, 56, 48, 0.06)" : "rgba(255, 245, 236, 0.08)";
+    ctx.fillRect(x, y, 3, 1.5);
+  }
+
+  return finalizeCanvasTexture(canvas, 3, 1);
+}
+
+/**
+ * Warm Textured Bronze-Umber Shrine Wall with Luminous Side Cove Backlighting
+ * Exact visual match to reference: warm matte dark-bronze plaster richly bathed by soft
+ * warm-gold indirect cove lighting washing inward from BOTH left & right fluted pilasters,
+ * plus a gentle low-intensity warm glow right beneath the overhead black cylinder spotlight.
+ */
+export function createShrineBackdropTexture() {
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  // Warm matte dark-bronze / espresso plaster base
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.0, "#2b2017");
+  bg.addColorStop(0.45, "#36281c");
+  bg.addColorStop(0.85, "#2f2318");
+  bg.addColorStop(1.0, "#241a12");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Fine horizontal & organic Venetian plaster / woven linen texture grain
+  for (let i = 0; i < 6800; i++) {
+    const gx = (i * 181) % w;
+    const gy = (i * 293 + Math.floor(i / 13) * 19) % h;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(255, 224, 184, 0.022)" : "rgba(0, 0, 0, 0.032)";
+    ctx.fillRect(gx, gy, 2.5, 1.5);
+  }
+
+  // Signature Left & Right Vertical Backlit Warm-Gold Cove Light Washes curving inward!
+  const leftCove = ctx.createLinearGradient(0, 0, w * 0.28, 0);
+  leftCove.addColorStop(0.0, "rgba(255, 232, 180, 0.78)");
+  leftCove.addColorStop(0.08, "rgba(248, 194, 114, 0.46)");
+  leftCove.addColorStop(0.32, "rgba(214, 146, 72, 0.18)");
+  leftCove.addColorStop(0.7, "rgba(162, 102, 46, 0.05)");
+  leftCove.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = leftCove;
+  ctx.fillRect(0, 0, w * 0.28, h);
+
+  const rightCove = ctx.createLinearGradient(w, 0, w * 0.72, 0);
+  rightCove.addColorStop(0.0, "rgba(255, 232, 180, 0.78)");
+  rightCove.addColorStop(0.08, "rgba(248, 194, 114, 0.46)");
+  rightCove.addColorStop(0.32, "rgba(214, 146, 72, 0.18)");
+  rightCove.addColorStop(0.7, "rgba(162, 102, 46, 0.05)");
+  rightCove.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = rightCove;
+  ctx.fillRect(w * 0.72, 0, w * 0.28, h);
+
+  // Subtle restrained warm golden glow right at top-center beneath the cylinder spotlight
+  const spotWash = ctx.createRadialGradient(w * 0.5, 0, 6, w * 0.5, h * 0.08, w * 0.24);
+  spotWash.addColorStop(0.0, "rgba(255, 224, 162, 0.36)");
+  spotWash.addColorStop(0.42, "rgba(232, 170, 92, 0.14)");
+  spotWash.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = spotWash;
+  ctx.fillRect(0, 0, w, h);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Refined Top Sanctuary Eyebrow Banner above the Portrait Frame:
+ * "─────────   By the Divine Blessings of   ─────────"
+ */
+export function createDivineBlessingsTopHeaderTexture() {
+  const w = 2048;
+  const h = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2;
+    const cy = h / 2;
+
+    // Symmetrical tapered golden needle rules flanking the phrase
+    [-1, 1].forEach((dir) => {
+      const xStart = cx + dir * 515;
+      const xEnd = cx + dir * 940;
+      const lg = ctx.createLinearGradient(xStart, cy, xEnd, cy);
+      lg.addColorStop(0.0, "rgba(248, 214, 152, 0.92)");
+      lg.addColorStop(0.55, "rgba(230, 184, 112, 0.58)");
+      lg.addColorStop(1.0, "rgba(230, 184, 112, 0.0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(xStart, cy - 3);
+      ctx.lineTo(xEnd, cy);
+      ctx.lineTo(xStart, cy + 3);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.save();
+    ctx.font = '500 72px "Lora", Georgia, serif';
+    ctx.shadowColor = "rgba(18, 10, 5, 0.88)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = "#f7dfb3";
+    ctx.fillText("With the Divine Blessings of", cx, cy);
+    ctx.restore();
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Crisp Sacred Antique-Gold Devanagari Title placed directly beneath the Portrait & Rose Haar:
+ * "|| श्री संत गजानन महाराज, शेगाव ||"
+ */
+export function createGajananHeaderTexture() {
+  const w = 2048;
+  const h = 280;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Rich dark espresso drop shadow + clean stroke backing for 100% razor-sharp legibility
+    ctx.save();
+    ctx.font = '700 96px "Noto Serif Devanagari", "Nirmala UI", "Mangal", serif';
+    ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(14, 8, 4, 0.95)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+    ctx.strokeStyle = "rgba(30, 18, 8, 0.82)";
+    ctx.lineWidth = 7;
+    ctx.strokeText("|| श्री संत गजानन महाराज, शेगाव ||", w / 2, h / 2);
+
+    const textGrad = ctx.createLinearGradient(0, h * 0.22, 0, h * 0.78);
+    textGrad.addColorStop(0.0, "#fff4d6");
+    textGrad.addColorStop(0.5, "#f0c97f");
+    textGrad.addColorStop(1.0, "#c89444");
+    ctx.fillStyle = textGrad;
+    ctx.shadowColor = "rgba(18, 10, 4, 0.72)";
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+    ctx.fillText("|| श्री संत गजानन महाराज, शेगाव ||", w / 2, h / 2);
+    ctx.restore();
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Smooth Exponential Horizontal Gradient Texture for Vertical Backlit Gold Cove Lighting
+ * Eliminates any hard rectangular light edge by fading smoothly from luminous gold (x=0) to 0.0 alpha (x=1).
+ */
+export function createVerticalCoveWashTexture() {
+  const w = 512;
+  const h = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0.0, "rgba(255, 238, 194, 0.92)");
+  grad.addColorStop(0.06, "rgba(255, 206, 128, 0.56)");
+  grad.addColorStop(0.18, "rgba(242, 168, 82, 0.26)");
+  grad.addColorStop(0.42, "rgba(210, 134, 54, 0.09)");
+  grad.addColorStop(0.74, "rgba(170, 98, 34, 0.025)");
+  grad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Luxurious Seamless Single-Slab White & Warm-Gold Veined Calacatta Marble Texture
+ * Full 2048x512 single-repeat slab with zero center seam across the altar plinth!
+ */
+export function createCalacattaMarbleTexture() {
+  const w = 2048;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  // Warm polished alabaster-cream marble base
+  const base = ctx.createLinearGradient(0, 0, w, h);
+  base.addColorStop(0.0, "#e6ddd2");
+  base.addColorStop(0.35, "#f0e8dd");
+  base.addColorStop(0.68, "#e5dacb");
+  base.addColorStop(1.0, "#ece3d7");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+
+  // Soft cloudy warm taupe mineral shading across the full slab
+  for (let i = 0; i < 48; i++) {
+    const cx = hash2D(i, 17, 5) * w;
+    const cy = hash2D(i, 37, 11) * h;
+    const rad = 110 + hash2D(i, 61, 7) * 210;
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    g.addColorStop(0, i % 2 === 0 ? "rgba(142, 122, 102, 0.22)" : "rgba(255, 250, 242, 0.32)");
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // Dramatic flowing diagonal Calacatta smoky brown-grey & warm gold marble veins
+  ctx.save();
+  for (let v = 0; v < 42; v++) {
+    let vx = hash2D(v, 3, 19) * w - 180;
+    let vy = hash2D(v, 9, 23) * h;
+    const isGold = v % 3 === 0;
+    const isBold = v % 5 === 0;
+
+    ctx.strokeStyle = isGold
+      ? "rgba(176, 134, 78, 0.22)"
+      : "rgba(96, 80, 68, 0.20)";
+    ctx.lineWidth = isBold ? 11.0 : 4.6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(vx, vy);
+    const pts = [[vx, vy]];
+    for (let s = 0; s < 16; s++) {
+      vx += 46 + (hash2D(v, s, 41) - 0.35) * 68;
+      vy += (hash2D(v, s, 59) - 0.42) * 60;
+      pts.push([vx, vy]);
+      ctx.lineTo(vx, vy);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = isGold
+      ? "rgba(164, 118, 56, 0.48)"
+      : "rgba(74, 60, 50, 0.46)";
+    ctx.lineWidth = isBold ? 2.6 : 1.3;
+    ctx.beginPath();
+    pts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  return finalizeCanvasTexture(canvas, 1, 1);
+}
+
+/**
+ * Bookmatched Luxury Warm-Beige / Champagne Calacatta Veined Marble Wall Texture
+ * Crafted for the expansive left & right marble wings flanking the Gajanan Maharaj sanctuary:
+ * luminous warm ivory-latte stone with dramatic silky diagonal smoky-taupe & warm-gold veining
+ * and a soft ambient amber bounce along the bottom baseboard LED edge.
+ */
+export function createSanctuaryMarbleWallTexture(flipHorizontal = false) {
+  const size = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  ctx.save();
+  if (flipHorizontal) {
+    ctx.translate(size, 0);
+    ctx.scale(-1, 1);
+  }
+
+  // Luminous warm champagne-sandstone marble base
+  const base = ctx.createLinearGradient(0, 0, size, size);
+  base.addColorStop(0.0, "#c8b8a4");
+  base.addColorStop(0.28, "#dacdbe");
+  base.addColorStop(0.58, "#cfc0ac");
+  base.addColorStop(0.84, "#dbd0c0");
+  base.addColorStop(1.0, "#c7b6a0");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, size, size);
+
+  // Soft cloudy mineral shading in ivory cream & warm smoky umber
+  for (let i = 0; i < 62; i++) {
+    const cx = hash2D(i, 13, 7) * size;
+    const cy = hash2D(i, 29, 11) * size;
+    const rad = 90 + hash2D(i, 47, 5) * 230;
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    const tone = i % 3;
+    if (tone === 0) {
+      g.addColorStop(0, "rgba(255, 248, 236, 0.28)");
+    } else if (tone === 1) {
+      g.addColorStop(0, "rgba(138, 118, 96, 0.22)");
+    } else {
+      g.addColorStop(0, "rgba(176, 148, 112, 0.16)");
+    }
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Dramatic flowing diagonal Calacatta veins (sweeping cleanly top-left -> bottom-right)
+  for (let v = 0; v < 46; v++) {
+    const startSide = v % 2 === 0;
+    let vx = startSide ? hash2D(v, 3, 19) * size * 0.9 - 160 : -140;
+    let vy = startSide ? -120 : hash2D(v, 9, 23) * size * 0.92;
+    const isGold = v % 4 === 0;
+    const isBold = v % 5 === 0;
+
+    const pts = [[vx, vy]];
+    for (let s = 0; s < 20; s++) {
+      // Predominantly ~42-degree diagonal flow with organic mineral meandering
+      vx += 52 + (hash2D(v, s, 41) - 0.38) * 58;
+      vy += 44 + (hash2D(v, s, 59) - 0.44) * 52;
+      pts.push([vx, vy]);
+    }
+
+    // Pass 1: Broad smoky mineral shadow aura
+    ctx.strokeStyle = isGold
+      ? "rgba(178, 136, 80, 0.13)"
+      : "rgba(104, 86, 68, 0.14)";
+    ctx.lineWidth = isBold ? 24.0 : 12.0;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    pts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+
+    // Pass 2: Mid-width translucent taupe / champagne vein
+    ctx.strokeStyle = isGold
+      ? "rgba(168, 124, 66, 0.24)"
+      : "rgba(86, 70, 56, 0.24)";
+    ctx.lineWidth = isBold ? 6.8 : 3.2;
+    ctx.beginPath();
+    pts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+
+    // Pass 3: Crisp sharp mineral fissure core
+    ctx.strokeStyle = isGold
+      ? "rgba(156, 110, 50, 0.36)"
+      : "rgba(66, 52, 40, 0.38)";
+    ctx.lineWidth = isBold ? 2.1 : 1.1;
+    ctx.beginPath();
+    pts.forEach(([px, py], idx) => (idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+
+    // Delicate tributary fork veins branching off primary fissures
+    if (v % 2 === 0 && pts.length > 8) {
+      const forkIdx = 4 + (v % 8);
+      let [fx, fy] = pts[forkIdx];
+      ctx.strokeStyle = isGold
+        ? "rgba(166, 122, 62, 0.26)"
+        : "rgba(78, 62, 48, 0.26)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      for (let b = 0; b < 6; b++) {
+        fx += 34 + (hash2D(v, b + 30, 71) - 0.3) * 44;
+        fy += 18 + (hash2D(v, b + 30, 83) - 0.55) * 48;
+        ctx.lineTo(fx, fy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+
+  // Gentle warm golden bounce along very bottom edge from continuous floor baseboard LED strip
+  const baseGlow = ctx.createLinearGradient(0, size * 0.86, 0, size);
+  baseGlow.addColorStop(0.0, "rgba(255, 198, 116, 0.0)");
+  baseGlow.addColorStop(0.65, "rgba(255, 204, 124, 0.16)");
+  baseGlow.addColorStop(1.0, "rgba(255, 226, 166, 0.42)");
+  ctx.fillStyle = baseGlow;
+  ctx.fillRect(0, size * 0.86, size, size * 0.14);
+
+  return finalizeCanvasTexture(canvas, 1, 1);
+}
+
+/**
+ * Seamless Mirror-Polished Cream Calacatta Marble Floor Glaze for Room 3 Sanctuary
+ * Layered translucently over a real-time Three.js Reflector (unlit MeshBasicMaterial)
+ * for luminous champagne-ivory reflections with zero artificial specular hotspots.
+ */
+export function createSanctuaryMarbleFloorTexture() {
+  const size = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const base = ctx.createLinearGradient(0, 0, size, size);
+  base.addColorStop(0.0, "#e5dcd0");
+  base.addColorStop(0.45, "#ded3c4");
+  base.addColorStop(1.0, "#e8dfd2");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, size, size);
+
+  // Soft cloudy alabaster & warm champagne veining clouds
+  for (let i = 0; i < 44; i++) {
+    const cx = hash2D(i, 23, 7) * size;
+    const cy = hash2D(i, 41, 13) * size;
+    const rad = 120 + hash2D(i, 67, 5) * 220;
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+    g.addColorStop(0, i % 2 === 0 ? "rgba(255, 250, 242, 0.34)" : "rgba(154, 136, 116, 0.18)");
+    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Subtle flowing warm-taupe & pale-gold marble veins (clean, seamless — no heavy dark grid)
+  ctx.save();
+  for (let v = 0; v < 26; v++) {
+    let vx = hash2D(v, 7, 19) * size - 100;
+    let vy = hash2D(v, 13, 31) * size;
+    ctx.strokeStyle =
+      v % 3 === 0 ? "rgba(180, 144, 96, 0.18)" : "rgba(118, 102, 86, 0.16)";
+    ctx.lineWidth = 1.2 + hash2D(v, 17, 37) * 2.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(vx, vy);
+    for (let s = 0; s < 14; s++) {
+      vx += 56 + (hash2D(v, s, 53) - 0.35) * 68;
+      vy += (hash2D(v, s, 61) - 0.45) * 54;
+      ctx.lineTo(vx, vy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Whisper-subtle polished slab seams so reflections remain sleek & uninterrupted
+  ctx.strokeStyle = "rgba(128, 112, 96, 0.12)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(0, 0, size, size);
+  ctx.beginPath();
+  ctx.moveTo(size / 2, 0);
+  ctx.lineTo(size / 2, size);
+  ctx.moveTo(0, size / 2);
+  ctx.lineTo(size, size / 2);
+  ctx.stroke();
+
+  return finalizeCanvasTexture(canvas, 3, 2.4);
+}
+
+/**
+ * Authentic Traditional Indian Zendu (Marigold) & Rose Temple Haar Composer
+ * Renders a lush, densely-threaded golden-yellow & saffron-orange zendu (Tagetes erecta)
+ * temple garland using supersampled multi-tier ruffled marigold blooms (~160 individually shaded
+ * crinkled florets per bloom), harmoniously woven with real studio-photographed crimson & pink
+ * roses, crisp white mogra (jasmine) accents, and fresh dark-green leaves along the middle
+ * sections and regal center bottom pendant, complete with a matching physical drop shadow.
+ */
+export function createChromaKeyedHaarTextures(haarImgSrc) {
+  const w = 1024;
+  const h = 1365;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  const shadowCanvas = document.createElement("canvas");
+  shadowCanvas.width = 512;
+  shadowCanvas.height = 682;
+  const sCtx = shadowCanvas.getContext("2d");
+
+  const map = finalizeCanvasTexture(canvas);
+  const shadowMap = finalizeCanvasTexture(shadowCanvas);
+
+  // Supersampled 256x256 botanical Zendu (Marigold) pom-pom bloom generator
+  // Paints 6 concentric ruffled layers of scalloped, crinkled marigold florets with
+  // deep saffron-ochre inter-petal occlusion shadows & warm overhead candlelight rim sheen!
+  const createZenduMarigoldSprite = (palette, seed) => {
+    const sz = 256;
+    const c = document.createElement("canvas");
+    c.width = sz;
+    c.height = sz;
+    const g = c.getContext("2d");
+    const cx = sz / 2;
+    const cy = sz / 2;
+
+    // 1. Deep warm marigold pom-pom core shadow under-body (irregular fluffy edge)
+    const bodyGrad = g.createRadialGradient(cx - 10, cy - 14, 10, cx, cy, 102);
+    bodyGrad.addColorStop(0.0, palette.mid);
+    bodyGrad.addColorStop(0.55, palette.deep);
+    bodyGrad.addColorStop(0.86, palette.crevice);
+    bodyGrad.addColorStop(1.0, "rgba(80, 28, 0, 0)");
+    g.fillStyle = bodyGrad;
+    g.beginPath();
+    for (let a = 0; a < 40; a++) {
+      const ang = (a / 40) * Math.PI * 2;
+      const rr = 92 + (hash2D(a, seed, 11) - 0.5) * 14;
+      const px = cx + Math.cos(ang) * rr;
+      const py = cy + Math.sin(ang) * rr;
+      if (a === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.closePath();
+    g.fill();
+
+    // 2. 6 Concentric tiers of ruffled, wavy-tipped marigold florets from outer rim inward
+    const tiers = [
+      { count: 34, radius: 74, pLen: 36, pWid: 15, shade: 0.86 },
+      { count: 30, radius: 60, pLen: 33, pWid: 14, shade: 0.94 },
+      { count: 26, radius: 46, pLen: 29, pWid: 13, shade: 1.0 },
+      { count: 22, radius: 33, pLen: 24, pWid: 11.5, shade: 1.04 },
+      { count: 16, radius: 20, pLen: 19, pWid: 10, shade: 0.96 },
+      { count: 10, radius: 9, pLen: 14, pWid: 8.5, shade: 0.85 },
+    ];
+
+    tiers.forEach((tier, tIdx) => {
+      for (let i = 0; i < tier.count; i++) {
+        const jitterA = (hash2D(i, tIdx + seed * 7, 17) - 0.5) * (Math.PI * 2 / tier.count) * 0.65;
+        const ang = (i / tier.count) * Math.PI * 2 + tIdx * 0.37 + jitterA;
+        const rOff = tier.radius + (hash2D(i, tIdx + seed * 13, 29) - 0.5) * 8;
+        const bx = cx + Math.cos(ang) * rOff;
+        const by = cy + Math.sin(ang) * rOff;
+
+        // Top-front directional temple lighting (upper petals catch sunlit highlight, lower deepen)
+        const dirLight = -Math.sin(ang) * 0.55 - Math.cos(ang) * 0.2; // positive toward top-left
+        const pLen = tier.pLen * (0.86 + hash2D(i, tIdx + seed * 19, 37) * 0.28);
+        const pWid = tier.pWid * (0.84 + hash2D(i, tIdx + seed * 23, 43) * 0.32);
+
+        g.save();
+        g.translate(bx, by);
+        g.rotate(ang + Math.PI / 2);
+
+        // Soft micro-shadow tucked beneath each ruffled floret for dense 3D marigold depth
+        g.shadowColor = "rgba(72, 24, 0, 0.52)";
+        g.shadowBlur = 4;
+        g.shadowOffsetY = 2;
+
+        // Floret gradient: deep burnt-saffron base -> vibrant marigold mid -> bright ruffled tip
+        const fg = g.createLinearGradient(0, 6, 0, -pLen);
+        fg.addColorStop(0.0, palette.crevice);
+        fg.addColorStop(0.32, dirLight > 0.15 ? palette.mid : palette.deep);
+        fg.addColorStop(0.76, dirLight > 0.0 ? palette.bright : palette.mid);
+        fg.addColorStop(1.0, dirLight > 0.1 ? palette.tip : palette.bright);
+        g.fillStyle = fg;
+
+        // Organic crinkled double-scalloped marigold floret silhouette (Tagetes erecta)
+        const notch = pLen * (0.14 + hash2D(i, tIdx, 53) * 0.1);
+        const asym = (hash2D(i, tIdx + seed, 61) - 0.5) * 3.5;
+        g.beginPath();
+        g.moveTo(-pWid * 0.34, 4);
+        g.bezierCurveTo(
+          -pWid * 1.05,
+          -pLen * 0.36,
+          -pWid * 0.92,
+          -pLen * 0.88,
+          -pWid * 0.34 + asym,
+          -pLen
+        );
+        // Wavy crinkled marigold tip cleft
+        g.quadraticCurveTo(asym * 0.5, -pLen + notch, pWid * 0.34 + asym, -pLen * 0.96);
+        g.bezierCurveTo(
+          pWid * 0.94,
+          -pLen * 0.82,
+          pWid * 1.05,
+          -pLen * 0.34,
+          pWid * 0.34,
+          4
+        );
+        g.closePath();
+        g.fill();
+
+        // Crisp sunlit edge highlight along the crinkled petal tip
+        g.shadowColor = "transparent";
+        g.strokeStyle = dirLight > -0.1 ? palette.rim : "rgba(185, 86, 4, 0.35)";
+        g.lineWidth = 1.25;
+        g.beginPath();
+        g.moveTo(-pWid * 0.58, -pLen * 0.78);
+        g.quadraticCurveTo(-pWid * 0.25 + asym, -pLen * 1.02, asym * 0.5, -pLen + notch * 0.85);
+        g.quadraticCurveTo(pWid * 0.28 + asym, -pLen * 0.98, pWid * 0.58, -pLen * 0.74);
+        g.stroke();
+
+        g.restore();
+      }
+    });
+
+    // 3. Tight ruffled marigold center tuft (warm saffron-gold pinwheel core)
+    const centerGlow = g.createRadialGradient(cx, cy, 1, cx, cy, 24);
+    centerGlow.addColorStop(0.0, palette.crevice);
+    centerGlow.addColorStop(0.55, palette.deep);
+    centerGlow.addColorStop(1.0, "rgba(255, 165, 10, 0)");
+    g.fillStyle = centerGlow;
+    g.beginPath();
+    g.arc(cx, cy, 24, 0, Math.PI * 2);
+    g.fill();
+
+    for (let cIdx = 0; cIdx < 14; cIdx++) {
+      const ca = (cIdx / 14) * Math.PI * 2 + seed;
+      g.save();
+      g.translate(cx + Math.cos(ca) * 5, cy + Math.sin(ca) * 5);
+      g.rotate(ca);
+      g.fillStyle = cIdx % 2 === 0 ? palette.bright : palette.tip;
+      g.beginPath();
+      g.ellipse(0, -6, 4.5, 8.5, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    // 4. Overall subtle 3D spherical bloom shading (highlights top-front, shades bottom rim)
+    g.globalCompositeOperation = "source-atop";
+    const sph = g.createRadialGradient(cx - 28, cy - 34, 12, cx + 12, cy + 20, 128);
+    sph.addColorStop(0.0, "rgba(255, 252, 214, 0.24)");
+    sph.addColorStop(0.55, "rgba(255, 195, 65, 0.0)");
+    sph.addColorStop(1.0, "rgba(76, 26, 2, 0.34)");
+    g.fillStyle = sph;
+    g.fillRect(0, 0, sz, sz);
+    g.globalCompositeOperation = "source-over";
+
+    return c;
+  };
+
+  // Pre-build 6 distinct photorealistic Zendu (Marigold) bloom variations
+  const zenduGoldenPalettes = [
+    {
+      crevice: "#8f3c02",
+      deep: "#d97a04",
+      mid: "#f5aa0c",
+      bright: "#ffc81e",
+      tip: "#ffe868",
+      rim: "rgba(255, 245, 162, 0.68)",
+    },
+    {
+      crevice: "#994604",
+      deep: "#e08b06",
+      mid: "#fab912",
+      bright: "#ffd42c",
+      tip: "#fff086",
+      rim: "rgba(255, 248, 178, 0.72)",
+    },
+    {
+      crevice: "#843402",
+      deep: "#cf6d02",
+      mid: "#ee9c08",
+      bright: "#ffba16",
+      tip: "#ffe056",
+      rim: "rgba(255, 234, 138, 0.65)",
+    },
+  ];
+  const zenduSaffronPalettes = [
+    {
+      crevice: "#782402",
+      deep: "#c74b04",
+      mid: "#e86e08",
+      bright: "#ff9216",
+      tip: "#ffc448",
+      rim: "rgba(255, 214, 118, 0.64)",
+    },
+    {
+      crevice: "#852d02",
+      deep: "#d45a05",
+      mid: "#f2810a",
+      bright: "#ffa61c",
+      tip: "#ffd462",
+      rim: "rgba(255, 224, 136, 0.66)",
+    },
+  ];
+
+  const goldenZendus = zenduGoldenPalettes.map((p, idx) => createZenduMarigoldSprite(p, idx + 1));
+  const saffronZendus = zenduSaffronPalettes.map((p, idx) => createZenduMarigoldSprite(p, idx + 11));
+
+  const composeHaar = (roseAssets) => {
+    ctx.clearRect(0, 0, w, h);
+
+    // Helper: paint natural pointed dark-emerald mango/rose leaves peeking behind the zendu garland
+    const drawLeaf = (lx, ly, angle, scale = 1.0) => {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+      const lg = ctx.createLinearGradient(0, -30, 0, 26);
+      lg.addColorStop(0.0, "#3a7638");
+      lg.addColorStop(0.5, "#215024");
+      lg.addColorStop(1.0, "#102e14");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.quadraticCurveTo(17, -6, 0, 26);
+      ctx.quadraticCurveTo(-17, -6, 0, -32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 206, 122, 0.44)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -25);
+      ctx.lineTo(0, 22);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Helper: draw subtle crisp white mogra (jasmine) cluster if roseAssets missing fallback
+    const drawMograFallback = (mx, my, sz) => {
+      ctx.save();
+      ctx.translate(mx, my);
+      for (let m = 0; m < 7; m++) {
+        const ang = (m / 7) * Math.PI * 2;
+        const rr = m === 0 ? 0 : sz * 0.24;
+        const g = ctx.createRadialGradient(
+          Math.cos(ang) * rr - 3,
+          Math.sin(ang) * rr - 3,
+          2,
+          Math.cos(ang) * rr,
+          Math.sin(ang) * rr,
+          sz * 0.26
+        );
+        g.addColorStop(0, "#fffdf6");
+        g.addColorStop(0.7, "#efe6d4");
+        g.addColorStop(1, "rgba(180, 165, 140, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * rr, Math.sin(ang) * rr, sz * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    // Graceful, symmetrical, proper U-drape hugging the walnut frame corners
+    // (Leaves Gajanan Maharaj's entire face, pagdi & golden arch 100% open and unobstructed!)
+    const uWaypoints = [
+      [142, 106],
+      [136, 268],
+      [142, 456],
+      [166, 650],
+      [226, 836],
+      [340, 982],
+      [512, 1054],
+      [684, 982],
+      [798, 836],
+      [858, 650],
+      [882, 456],
+      [888, 268],
+      [882, 106],
+    ];
+
+    const sampleCatmull = (t) => {
+      const n = uWaypoints.length - 1;
+      const f = Math.min(Math.max(t, 0), 1) * n;
+      const i = Math.min(Math.floor(f), n - 1);
+      const u = f - i;
+      const p0 = uWaypoints[Math.max(0, i - 1)];
+      const p1 = uWaypoints[i];
+      const p2 = uWaypoints[Math.min(n, i + 1)];
+      const p3 = uWaypoints[Math.min(n, i + 2)];
+      const u2 = u * u;
+      const u3 = u2 * u;
+      const x =
+        0.5 *
+        (2 * p1[0] +
+          (-p0[0] + p2[0]) * u +
+          (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 +
+          (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3);
+      const y =
+        0.5 *
+        (2 * p1[1] +
+          (-p0[1] + p2[1]) * u +
+          (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 +
+          (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3);
+      return [x, y];
+    };
+
+    const drawBloomAt = (bloomCanvas, x, y, drawSz, rot, shadowAlpha = 0.44) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.shadowColor = `rgba(28, 10, 2, ${shadowAlpha})`;
+      ctx.shadowBlur = 9;
+      ctx.shadowOffsetY = 3;
+      ctx.drawImage(bloomCanvas, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
+      ctx.restore();
+    };
+
+    // Symmetrical Middle Rose & White Mogra Accent Positions woven cleanly between Zendu sections!
+    // Left strand: t in [0..0.5], Right strand: mirrored at (1 - t)
+    const middleRoseZones = [
+      { t: 0.165, type: "band" }, // Upper-middle rose + mogra band (left)
+      { t: 0.305, type: "heroBand" }, // Prominent center-middle rose + mogra band (left)
+      { t: 0.415, type: "single" }, // Lower-curve rose accent between zendu (left)
+      { t: 0.585, type: "single" }, // Lower-curve rose accent between zendu (right)
+      { t: 0.695, type: "heroBand" }, // Prominent center-middle rose + mogra band (right)
+      { t: 0.835, type: "band" }, // Upper-middle rose + mogra band (right)
+    ];
+
+    // Pass A: Fresh dark-emerald leaves peeking delicately behind the zendu & flanking every rose band
+    const leafSteps = 44;
+    for (let i = 0; i <= leafSteps; i++) {
+      const t = i / leafSteps;
+      const [px, py] = sampleCatmull(t);
+      const side = px < w / 2 ? -1 : 1;
+      if (i % 2 === 0) {
+        drawLeaf(px + side * 32, py + 4, side * 0.92 + Math.sin(i * 1.9) * 0.25, 0.95);
+      }
+      if (i % 3 === 1 && i > 2 && i < leafSteps - 2) {
+        drawLeaf(px - side * 28, py - 2, -side * 1.0 + Math.cos(i * 1.5) * 0.25, 0.82);
+      }
+    }
+
+    // Extra lush green leaves cradling the symmetrical middle rose bands
+    middleRoseZones.forEach((zone) => {
+      const [zx, zy] = sampleCatmull(zone.t);
+      const side = zx < w / 2 ? -1 : 1;
+      drawLeaf(zx + side * 36, zy - 14, side * 0.65, 1.05);
+      drawLeaf(zx + side * 36, zy + 16, side * 1.35, 1.0);
+      drawLeaf(zx - side * 32, zy + 4, -side * 1.0, 0.88);
+    });
+
+    // Pass B: Densely-threaded, lush, unbroken Zendu (Marigold) Garland Strands!
+    // 96 tightly overlapping ruffled marigold blooms (~26px spacing for 82-92px blooms = ZERO bead gaps!)
+    const zenduSteps = 96;
+    for (let i = 0; i <= zenduSteps; i++) {
+      const t = i / zenduSteps;
+      const [px, py] = sampleCatmull(t);
+
+      // Slightly pause direct marigold overlap right in the core of the middle rose bands so roses shine cleanly
+      let inRoseCore = false;
+      for (const z of middleRoseZones) {
+        const halfSpan = z.type === "heroBand" ? 0.024 : z.type === "band" ? 0.018 : 0.012;
+        if (Math.abs(t - z.t) < halfSpan) {
+          inRoseCore = true;
+          break;
+        }
+      }
+      if (inRoseCore) continue;
+
+      // Natural golden-yellow dominance (~76%) accented with warm saffron-orange zendu (~24%)
+      const useSaffron =
+        i % 5 === 0 ||
+        (Math.abs(t - 0.5) < 0.055 && i % 2 === 0);
+      const bloomSprite = useSaffron
+        ? saffronZendus[i % saffronZendus.length]
+        : goldenZendus[i % goldenZendus.length];
+
+      // Subtle alternating organic horizontal & vertical offset so the haar feels thick, soft & hand-strung
+      const sway = (i % 2 === 0 ? 1 : -1) * (4.5 + hash2D(i, 7, 13) * 4.5);
+      const jx = sway + Math.sin(i * 3.7) * 3;
+      const jy = Math.cos(i * 2.9) * 3;
+      // Gently fuller near the graceful lower U-curve, sleek & neat along top vertical edges
+      const curveFullness = 1.0 + Math.sin(t * Math.PI) * 0.12;
+      const sz = (80 + (i % 3) * 5) * curveFullness;
+      const rot = (hash2D(i, 19, 31) - 0.5) * Math.PI * 2;
+      drawBloomAt(bloomSprite, px + jx, py + jy, sz, rot, 0.36);
+    }
+
+    // Lush rounded top-left & top-right zendu clusters crowning both frame corners cleanly
+    drawBloomAt(goldenZendus[0], 144, 94, 84, 0.25, 0.38);
+    drawBloomAt(saffronZendus[0], 130, 124, 72, -0.7, 0.36);
+    drawBloomAt(goldenZendus[1], 880, 94, 84, -0.25, 0.38);
+    drawBloomAt(saffronZendus[1], 894, 124, 72, 0.7, 0.36);
+
+    // Pass C: Real Studio-Photographed Roses + White Mogra Pearls woven cleanly between the Zendu!
+    const drawMograAt = (x, y, sz, rot) => {
+      if (roseAssets && roseAssets.mograCluster) {
+        drawBloomAt(roseAssets.mograCluster, x, y, sz, rot, 0.32);
+      } else {
+        drawMograFallback(x, y, sz);
+      }
+    };
+
+    middleRoseZones.forEach((zone, zIdx) => {
+      const [zx, zy] = sampleCatmull(zone.t);
+      const [pxPrev, pyPrev] = sampleCatmull(Math.max(0, zone.t - 0.018));
+      const [pxNext, pyNext] = sampleCatmull(Math.min(1, zone.t + 0.018));
+
+      if (zone.type === "heroBand") {
+        // Prominent middle band: white mogra collar -> twin rich crimson & rani-pink roses -> white mogra collar
+        drawMograAt(pxPrev, pyPrev, 58, zIdx * 0.8);
+        drawMograAt(pxNext, pyNext, 58, -zIdx * 0.8);
+        if (roseAssets) {
+          const [m1x, m1y] = sampleCatmull(zone.t - 0.008);
+          const [m2x, m2y] = sampleCatmull(zone.t + 0.008);
+          drawBloomAt(roseAssets.crimsonRose, m1x, m1y, 76, 0.35 * (zIdx % 2 ? 1 : -1), 0.48);
+          drawBloomAt(
+            roseAssets.raniRoses[zIdx % roseAssets.raniRoses.length],
+            m2x,
+            m2y,
+            76,
+            -0.4 * (zIdx % 2 ? 1 : -1),
+            0.48
+          );
+          drawBloomAt(roseAssets.crimsonRose, zx, zy, 68, 0.15, 0.45);
+        }
+      } else if (zone.type === "band") {
+        // Upper-middle band: delicate white mogra pearls flanking a rich real pink-crimson rose
+        drawMograAt(pxPrev, pyPrev, 54, zIdx * 1.1);
+        drawMograAt(pxNext, pyNext, 54, -zIdx * 1.1);
+        if (roseAssets) {
+          drawBloomAt(
+            roseAssets.raniRoses[(zIdx + 1) % roseAssets.raniRoses.length],
+            zx,
+            zy,
+            78,
+            0.45 * (zIdx % 2 ? 1 : -1),
+            0.48
+          );
+        }
+      } else {
+        // Lower-curve harmonious rose jewel nestled directly between golden zendu marigolds
+        if (roseAssets) {
+          drawBloomAt(roseAssets.crimsonRose, zx, zy, 74, 0.25 * (zIdx % 2 ? 1 : -1), 0.46);
+        }
+      }
+    });
+
+    // Pass D: Center Bottom Rose Medallion & Regal Traditional Zendu + Rose Hanging Tassel (Gonda)
+    drawLeaf(474, 1084, -0.82, 1.0);
+    drawLeaf(550, 1084, 0.82, 1.0);
+    drawLeaf(486, 1172, -0.55, 0.84);
+    drawLeaf(538, 1172, 0.55, 0.84);
+    drawLeaf(494, 1244, -0.4, 0.72);
+    drawLeaf(530, 1244, 0.4, 0.72);
+
+    // Rich golden-saffron zendu cushion blooms meeting at the bottom center V
+    drawBloomAt(goldenZendus[1], 472, 1046, 86, -0.35, 0.42);
+    drawBloomAt(goldenZendus[2], 552, 1046, 86, 0.35, 0.42);
+    drawBloomAt(saffronZendus[0], 512, 1054, 90, 0.1, 0.44);
+
+    // Centerpiece real crimson-red rose medallion sitting proud over the bottom V-junction
+    if (roseAssets) {
+      drawBloomAt(roseAssets.crimsonRose, 512, 1058, 80, 0.15, 0.5);
+    }
+
+    // Regal hanging temple tassel: Mogra collar -> Golden Zendu -> Real Rose -> Mogra -> Saffron Zendu Tip
+    drawMograAt(512, 1112, 58, 0.4);
+    drawBloomAt(goldenZendus[0], 512, 1158, 80, -0.25, 0.42);
+    if (roseAssets) {
+      drawBloomAt(roseAssets.raniRoses[4], 512, 1206, 72, 0.2, 0.48);
+    }
+    drawMograAt(512, 1244, 48, 0.9);
+    drawBloomAt(saffronZendus[1], 512, 1280, 62, 0.15, 0.42);
+
+    map.needsUpdate = true;
+
+    // 4. Generate matching soft blurred physical drop-shadow silhouette directly from the zendu-rose haar!
+    sCtx.clearRect(0, 0, shadowCanvas.width, shadowCanvas.height);
+    sCtx.save();
+    sCtx.filter = "blur(9px)";
+    sCtx.drawImage(canvas, 0, 0, shadowCanvas.width, shadowCanvas.height);
+    sCtx.globalCompositeOperation = "source-in";
+    sCtx.fillStyle = "rgba(12, 6, 2, 0.74)";
+    sCtx.fillRect(0, 0, shadowCanvas.width, shadowCanvas.height);
+    sCtx.restore();
+    shadowMap.needsUpdate = true;
+  };
+
+  // Paint immediately with zendu blooms so there's zero empty flash, then weave in real photographed roses on load
+  composeHaar(null);
+
+  if (haarImgSrc) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      // 1. Chroma-key source studio rose photo & warm-grade into rich temple crimson/pink roses
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = 1024;
+      srcCanvas.height = 1365;
+      const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
+      srcCtx.drawImage(img, 0, 0, 1024, 1365);
+      const imgData = srcCtx.getImageData(0, 0, 1024, 1365);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        let r = data[i];
+        let g = data[i + 1];
+        let b = data[i + 2];
+        const maxRG = r > g ? r : g;
+        const blueExcess = b - maxRG;
+
+        if (blueExcess > 65) {
+          data[i + 3] = 0;
+          continue;
+        } else if (blueExcess > 14) {
+          const t = (blueExcess - 14) / (65 - 14);
+          data[i + 3] = Math.round((1 - t * t) * 255);
+          b = Math.min(b, Math.round(maxRG * 0.88));
+        }
+
+        // Rich warm temple rose grading (harmonizes deep crimson/rani pink roses with golden zendu!)
+        r = Math.min(255, Math.round(r * 0.96));
+        g = Math.min(255, Math.round(g * 0.86 + r * 0.04));
+        b = Math.min(255, Math.round(b * 0.76));
+        data[i] = r;
+        data[i + 1] = g;
+        data[i + 2] = b;
+      }
+      srcCtx.putImageData(imgData, 0, 0);
+
+      // 2. Slice real individual studio-photographed roses & mogra with soft organic scalloped petal feathering
+      const extractBloom = (sx, sy, rad) => {
+        const bc = document.createElement("canvas");
+        const sz = rad * 2;
+        bc.width = sz;
+        bc.height = sz;
+        const bCtx = bc.getContext("2d");
+        bCtx.drawImage(srcCanvas, sx - rad, sy - rad, sz, sz, 0, 0, sz, sz);
+        bCtx.globalCompositeOperation = "destination-in";
+        const mask = bCtx.createRadialGradient(rad, rad, rad * 0.52, rad, rad, rad * 0.96);
+        mask.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+        mask.addColorStop(0.76, "rgba(255, 255, 255, 0.94)");
+        mask.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
+        bCtx.fillStyle = mask;
+        bCtx.fillRect(0, 0, sz, sz);
+        return bc;
+      };
+
+      const roseAssets = {
+        raniRoses: [
+          extractBloom(142, 66, 48),
+          extractBloom(158, 174, 48),
+          extractBloom(884, 68, 48),
+          extractBloom(858, 184, 48),
+          extractBloom(504, 1148, 52),
+        ],
+        crimsonRose: extractBloom(506, 1004, 52),
+        mograCluster: extractBloom(506, 1074, 48),
+      };
+
+      composeHaar(roseAssets);
+    };
+    img.src = haarImgSrc;
+  }
+
+  return { map, shadowMap };
+}
+
+/**
+ * Multi-Layered Fresh Pink Rose & Mogra Rosette Bloom Texture for the Sacred Haar Garland
+ * variant 0: deep Rani pink rose, variant 1: soft blush-rose pink, variant 2: fresh ivory mogra/jasmine
+ */
+export function createPinkRoseBloomTexture(variant = 0) {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const cx = size / 2;
+  const cy = size / 2;
+
+  ctx.clearRect(0, 0, size, size);
+
+  const palettes = [
+    // Deep velvety Rani pink rose
+    {
+      outer: "#f27ca6",
+      mid: "#d9326c",
+      inner: "#9c1242",
+      core: "#6a0828",
+      rim: "rgba(255, 224, 238, 0.65)",
+      shadow: "rgba(58, 6, 24, 0.45)",
+    },
+    // Fresh lush blush-pink rose
+    {
+      outer: "#fcb2cd",
+      mid: "#ea5b8e",
+      inner: "#bd2259",
+      core: "#830e38",
+      rim: "rgba(255, 240, 246, 0.72)",
+      shadow: "rgba(74, 12, 34, 0.38)",
+    },
+    // Fresh ivory-white mogra/jasmine accent floret
+    {
+      outer: "#fffdf8",
+      mid: "#f3eadb",
+      inner: "#dfd0b6",
+      core: "#c6a868",
+      rim: "rgba(255, 255, 255, 0.85)",
+      shadow: "rgba(85, 68, 44, 0.30)",
+    },
+  ];
+  const pal = palettes[variant % palettes.length];
+
+  // Soft outer depth ring
+  const baseGlow = ctx.createRadialGradient(cx, cy, 24, cx, cy, 118);
+  baseGlow.addColorStop(0.0, pal.mid);
+  baseGlow.addColorStop(0.76, pal.outer);
+  baseGlow.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = baseGlow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Concentric overlapping spiral rose petals (outer -> mid -> inner bud)
+  const rings = [
+    { count: 7, dist: 56, rx: 48, ry: 42, fill: pal.outer, rotOff: 0.2 },
+    { count: 6, dist: 40, rx: 40, ry: 34, fill: pal.mid, rotOff: 0.75 },
+    { count: 5, dist: 24, rx: 30, ry: 25, fill: pal.inner, rotOff: 1.3 },
+    { count: 4, dist: 11, rx: 19, ry: 16, fill: pal.core, rotOff: 0.4 },
+  ];
+
+  rings.forEach((ring) => {
+    for (let i = 0; i < ring.count; i++) {
+      const a = (i / ring.count) * Math.PI * 2 + ring.rotOff;
+      const px = cx + Math.cos(a) * ring.dist;
+      const py = cy + Math.sin(a) * ring.dist;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(a + Math.PI / 2);
+
+      // Petal shadow crease
+      ctx.fillStyle = pal.shadow;
+      ctx.beginPath();
+      ctx.ellipse(0, 4, ring.rx * 0.96, ring.ry * 0.96, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Velvety petal gradient
+      const pg = ctx.createRadialGradient(0, -ring.ry * 0.35, 3, 0, 0, ring.rx);
+      pg.addColorStop(0.0, pal.rim);
+      pg.addColorStop(0.28, ring.fill);
+      pg.addColorStop(1.0, pal.inner);
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delicate curled petal edge highlight
+      ctx.strokeStyle = pal.rim;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, ring.rx * 0.86, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  // Tightly furled inner rose spiral heart
+  ctx.save();
+  ctx.strokeStyle = pal.rim;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  for (let t = 0; t < Math.PI * 3.2; t += 0.18) {
+    const r = 2 + t * 2.1;
+    const x = cx + Math.cos(t) * r;
+    const y = cy + Math.sin(t) * r;
+    if (t === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Sacred Traditional Brass Diva Lamp Teardrop Flame Texture
+ */
+export function createDivaFlameTexture() {
+  const w = 256;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+
+  // Outer warm saffron-orange feathered glow aura
+  const aura = ctx.createRadialGradient(w * 0.5, h * 0.62, 10, w * 0.5, h * 0.55, w * 0.48);
+  aura.addColorStop(0.0, "rgba(255, 224, 128, 0.95)");
+  aura.addColorStop(0.4, "rgba(255, 144, 28, 0.52)");
+  aura.addColorStop(0.75, "rgba(220, 74, 8, 0.16)");
+  aura.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, w, h);
+
+  // Sculpted teardrop flame silhouette
+  const drawTeardrop = (scaleX, scaleY, yOffset, gradColors) => {
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.86 + yOffset);
+    ctx.scale(scaleX, scaleY);
+    const fg = ctx.createLinearGradient(0, -340, 0, 20);
+    gradColors.forEach(([stop, col]) => fg.addColorStop(stop, col));
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(0, -340);
+    ctx.bezierCurveTo(68, -210, 96, -80, 0, 14);
+    ctx.bezierCurveTo(-96, -80, -68, -210, 0, -340);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  drawTeardrop(1.0, 1.0, 0, [
+    [0.0, "rgba(255, 118, 18, 0.9)"],
+    [0.45, "rgba(255, 192, 54, 0.98)"],
+    [0.85, "rgba(255, 242, 184, 1.0)"],
+    [1.0, "rgba(120, 170, 255, 0.85)"],
+  ]);
+
+  drawTeardrop(0.56, 0.68, -6, [
+    [0.0, "rgba(255, 232, 142, 0.95)"],
+    [0.5, "rgba(255, 252, 228, 1.0)"],
+    [1.0, "rgba(255, 255, 255, 1.0)"],
+  ]);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Ethereal Soft Curling Fragrant Incense (Agarbatti) Smoke Wisp Texture
+ */
+export function createIncenseSmokeTexture() {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, size, size);
+
+  const puffs = [
+    [128, 128, 92, 0.42],
+    [104, 110, 64, 0.28],
+    [152, 138, 62, 0.26],
+    [126, 92, 52, 0.24],
+    [130, 158, 56, 0.22],
+  ];
+  puffs.forEach(([px, py, rad, alpha]) => {
+    const g = ctx.createRadialGradient(px, py, 2, px, py, rad);
+    g.addColorStop(0.0, `rgba(236, 232, 228, ${alpha})`);
+    g.addColorStop(0.5, `rgba(210, 206, 204, ${(alpha * 0.45).toFixed(3)})`);
+    g.addColorStop(1.0, "rgba(200, 200, 204, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(px, py, rad, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Luxury Matte-Charcoal & Champagne-Gold "ACCOMMODATION — Shri Sant Gajanan Maharaj Visava"
+ * Architectural Feature Wall Texture (2880 x 1180, exact 2.44:1 match to Room 3 left wall center panel).
+ * Includes sweeping plum/cream corner ribbons, rounded gold highlight badges with crisp bed & dining icons,
+ * About Visava champagne pill, Boys Hall & Girls Hall buttons, vertical divider & Accommodation Head contacts.
+ */
+export function createAccommodationWallTexture() {
+  const w = 2880;
+  const h = 1180;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const drawDiamond = (cx, cy, r, fill = "#e2c499") => {
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r * 1.15, cy);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - r * 1.15, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  const drawOrnamentalRule = (cx, cy, halfLen, diamondR = 9) => {
+    ctx.save();
+    const g = ctx.createLinearGradient(cx - halfLen, cy, cx + halfLen, cy);
+    g.addColorStop(0.0, "rgba(226, 196, 153, 0)");
+    g.addColorStop(0.18, "rgba(226, 196, 153, 0.72)");
+    g.addColorStop(0.5, "rgba(244, 218, 178, 0.95)");
+    g.addColorStop(0.82, "rgba(226, 196, 153, 0.72)");
+    g.addColorStop(1.0, "rgba(226, 196, 153, 0)");
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - halfLen, cy);
+    ctx.lineTo(cx + halfLen, cy);
+    ctx.stroke();
+    if (diamondR > 0) drawDiamond(cx, cy, diamondR, "#ebd0a6");
+    ctx.restore();
+  };
+
+  const drawBedIcon = (cx, cy, scale = 1.0, color = "#efe3d0") => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Left vertical headboard post
+    ctx.beginPath();
+    ctx.roundRect(-42, -26, 9, 54, 4);
+    ctx.fill();
+
+    // Right vertical footboard leg
+    ctx.beginPath();
+    ctx.roundRect(36, 4, 9, 24, 3);
+    ctx.fill();
+
+    // Main horizontal bed base rail
+    ctx.beginPath();
+    ctx.roundRect(-40, 6, 84, 12, 4);
+    ctx.fill();
+
+    // Rounded sleeper head / pillow circle
+    ctx.beginPath();
+    ctx.arc(-20, -10, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft arched blanket / mattress body
+    ctx.beginPath();
+    ctx.roundRect(-7, -15, 50, 17, [10, 10, 2, 2]);
+    ctx.fill();
+
+    ctx.restore();
+  };
+
+  const drawCutleryIcon = (cx, cy, scale = 1.0, color = "#efe3d0") => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+
+    // Fork (left)
+    ctx.lineWidth = 4.2;
+    [-22, -14, -6].forEach((tx) => {
+      ctx.beginPath();
+      ctx.moveTo(tx, -30);
+      ctx.lineTo(tx, -6);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.moveTo(-22, -6);
+    ctx.quadraticCurveTo(-14, 4, -6, -6);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-17.5, 0, 7, 34, 3.5);
+    ctx.fill();
+
+    // Spoon (right)
+    ctx.beginPath();
+    ctx.ellipse(17, -14, 11.5, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(13.5, 0, 7, 34, 3.5);
+    ctx.fill();
+
+    ctx.restore();
+  };
+
+  const drawPhoneIcon = (cx, cy, size = 24, color = "#eadbc6") => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const s = size / 24;
+    ctx.scale(s, s);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-9, -11);
+    ctx.lineTo(-4, -11);
+    ctx.quadraticCurveTo(-2, -11, -1, -8);
+    ctx.lineTo(0, -4);
+    ctx.quadraticCurveTo(0, -2, -2, -1);
+    ctx.lineTo(-4, 1);
+    ctx.quadraticCurveTo(-1, 5, 3, 7);
+    ctx.lineTo(5, 5);
+    ctx.quadraticCurveTo(7, 4, 9, 5);
+    ctx.lineTo(12, 7);
+    ctx.quadraticCurveTo(13, 8, 12, 11);
+    ctx.lineTo(9, 13);
+    ctx.quadraticCurveTo(2, 14, -6, 6);
+    ctx.quadraticCurveTo(-13, -1, -12, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  const drawMailIcon = (cx, cy, size = 26, color = "#eadbc6") => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const s = size / 26;
+    ctx.scale(s, s);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(-14, -9.5, 28, 19, 3);
+    ctx.fill();
+    // Crisp dark envelope V-flap cutout
+    ctx.strokeStyle = "#221d1b";
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(-12.5, -8);
+    ctx.lineTo(0, 1.8);
+    ctx.lineTo(12.5, -8);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const paint = () => {
+    // 1. Matte Warm-Charcoal Architectural Plaster Wall Base
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0.0, "#24201e");
+    bg.addColorStop(0.32, "#2b2522");
+    bg.addColorStop(0.68, "#25201d");
+    bg.addColorStop(1.0, "#1d1917");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle overhead warm gallery spotlight pools along top ceiling edge
+    [0.14, 0.38, 0.62, 0.88].forEach((px) => {
+      const sp = ctx.createRadialGradient(w * px, h * 0.02, 12, w * px, h * 0.14, w * 0.2);
+      sp.addColorStop(0.0, "rgba(255, 224, 174, 0.24)");
+      sp.addColorStop(0.45, "rgba(218, 168, 108, 0.08)");
+      sp.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = sp;
+      ctx.fillRect(0, 0, w, h * 0.55);
+    });
+
+    // Soft warm amber vertical cove glow along extreme left & right panel edges
+    const leftGlow = ctx.createLinearGradient(0, 0, w * 0.075, 0);
+    leftGlow.addColorStop(0.0, "rgba(255, 212, 146, 0.34)");
+    leftGlow.addColorStop(0.45, "rgba(218, 152, 80, 0.09)");
+    leftGlow.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = leftGlow;
+    ctx.fillRect(0, 0, w * 0.08, h);
+
+    const rightGlow = ctx.createLinearGradient(w, 0, w * 0.925, 0);
+    rightGlow.addColorStop(0.0, "rgba(255, 212, 146, 0.34)");
+    rightGlow.addColorStop(0.45, "rgba(218, 152, 80, 0.09)");
+    rightGlow.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = rightGlow;
+    ctx.fillRect(w * 0.92, 0, w * 0.08, h);
+
+    // Ultra-fine Venetian matte plaster micro-texture
+    for (let i = 0; i < 6400; i++) {
+      const gx = (i * 419 + Math.floor(i / 23) * 17) % w;
+      const gy = (i * 277 + Math.floor(i / 19) * 31) % h;
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255, 238, 214, 0.018)" : "rgba(0, 0, 0, 0.036)";
+      ctx.fillRect(gx, gy, 3, 3);
+    }
+
+    // 2. Signature Flowing Organic Corner Sweeps (Champagne Cream & Muted Plum Ribbons)
+    ctx.save();
+    // TOP-LEFT SWEEP
+    const tlCream = ctx.createLinearGradient(0, 0, w * 0.14, h * 0.36);
+    tlCream.addColorStop(0.0, "#e5d7c6");
+    tlCream.addColorStop(1.0, "#c8b49d");
+    ctx.fillStyle = tlCream;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w * 0.105, 0);
+    ctx.quadraticCurveTo(w * 0.032, h * 0.15, 0, h * 0.33);
+    ctx.closePath();
+    ctx.fill();
+
+    const tlPlum = ctx.createLinearGradient(0, h * 0.04, w * 0.16, h * 0.44);
+    tlPlum.addColorStop(0.0, "#5e3e50");
+    tlPlum.addColorStop(0.55, "#745266");
+    tlPlum.addColorStop(1.0, "#4c3140");
+    ctx.fillStyle = tlPlum;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.105, 0);
+    ctx.lineTo(w * 0.155, 0);
+    ctx.quadraticCurveTo(w * 0.056, h * 0.19, 0, h * 0.48);
+    ctx.lineTo(0, h * 0.33);
+    ctx.quadraticCurveTo(w * 0.032, h * 0.15, w * 0.105, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(232, 204, 166, 0.72)";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.155, 0);
+    ctx.quadraticCurveTo(w * 0.056, h * 0.19, 0, h * 0.48);
+    ctx.stroke();
+
+    // BOTTOM-LEFT SWEEP
+    const blPlum = ctx.createLinearGradient(0, h * 0.78, w * 0.14, h);
+    blPlum.addColorStop(0.0, "#725163");
+    blPlum.addColorStop(1.0, "#4a2f3e");
+    ctx.fillStyle = blPlum;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.8);
+    ctx.quadraticCurveTo(w * 0.068, h * 0.88, w * 0.118, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    const blCream = ctx.createLinearGradient(0, h * 0.72, w * 0.24, h);
+    blCream.addColorStop(0.0, "#e5d5c1");
+    blCream.addColorStop(0.55, "#d8c3aa");
+    blCream.addColorStop(1.0, "#bfa68b");
+    ctx.fillStyle = blCream;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.725);
+    ctx.quadraticCurveTo(w * 0.095, h * 0.815, w * 0.235, h);
+    ctx.lineTo(w * 0.198, h);
+    ctx.quadraticCurveTo(w * 0.082, h * 0.855, 0, h * 0.785);
+    ctx.closePath();
+    ctx.fill();
+
+    // BOTTOM-RIGHT SWEEP
+    const brPlum = ctx.createLinearGradient(w * 0.82, h * 0.94, w, h * 0.87);
+    brPlum.addColorStop(0.0, "#4c3241");
+    brPlum.addColorStop(1.0, "#755466");
+    ctx.fillStyle = brPlum;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.825, h);
+    ctx.quadraticCurveTo(w * 0.935, h * 0.96, w, h * 0.885);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    const brCream = ctx.createLinearGradient(w * 0.76, h, w, h * 0.86);
+    brCream.addColorStop(0.0, "#bda488");
+    brCream.addColorStop(0.6, "#dfd0bc");
+    brCream.addColorStop(1.0, "#eadcc8");
+    ctx.fillStyle = brCream;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.77, h);
+    ctx.quadraticCurveTo(w * 0.92, h * 0.968, w, h * 0.855);
+    ctx.lineTo(w, h * 0.888);
+    ctx.quadraticCurveTo(w * 0.925, h * 0.978, w * 0.818, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 3. TOP CENTER HEADING: ─────  ACCOMMODATION  ─────
+    const topCx = w * 0.5;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 102px "Space Grotesk", "Montserrat", sans-serif';
+    ctx.fillStyle = "#efe3d0";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 12;
+    ctx.fillText("ACCOMMODATION", topCx, h * 0.112);
+    ctx.shadowBlur = 0;
+
+    [-1, 1].forEach((dir) => {
+      const x1 = topCx + dir * 480;
+      const x2 = topCx + dir * 820;
+      const lg = ctx.createLinearGradient(x1, 0, x2, 0);
+      lg.addColorStop(0.0, "rgba(238, 214, 178, 0.95)");
+      lg.addColorStop(1.0, "rgba(238, 214, 178, 0.0)");
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, h * 0.112);
+      ctx.lineTo(x2, h * 0.112);
+      ctx.stroke();
+      ctx.fillStyle = "#f0d8b2";
+      ctx.beginPath();
+      ctx.arc(x1, h * 0.112, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 4. TWO HIGHLIGHT ROUNDED BADGES BELOW HEADER
+    const mainCx = w * 0.448;
+    const badgeW = 635;
+    const badgeH = 148;
+    const badgeGap = 54;
+    const badgeY = h * 0.184;
+
+    const drawHighlightBadge = (bx, iconFn, topLine, bottomLine) => {
+      ctx.save();
+      ctx.fillStyle = "rgba(22, 18, 16, 0.56)";
+      ctx.strokeStyle = "#e0c298";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(bx, badgeY, badgeW, badgeH, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      iconFn(bx + 105, badgeY + badgeH * 0.52, 1.12, "#f0e3cf");
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const textCx = bx + badgeW * 0.6;
+      ctx.font = '500 33px "Space Grotesk", "Inter", sans-serif';
+      ctx.fillStyle = "#eadec9";
+      ctx.fillText(topLine, textCx, badgeY + badgeH * 0.35);
+
+      ctx.font = '700 41px "Space Grotesk", "Inter", sans-serif';
+      ctx.fillStyle = "#f6ecdc";
+      ctx.fillText(bottomLine, textCx, badgeY + badgeH * 0.69);
+      ctx.restore();
+    };
+
+    const leftBadgeX = w * 0.5 - badgeW - badgeGap / 2;
+    const rightBadgeX = w * 0.5 + badgeGap / 2;
+    drawHighlightBadge(leftBadgeX, drawBedIcon, "ACCOMMODATION", "COMPLETELY FREE");
+    drawHighlightBadge(rightBadgeX, drawCutleryIcon, "FOOD & SNACKS", "COMPLETELY FREE");
+
+    // 5. MAIN LEFT-CENTER CONTENT COLUMN (Aligned cleanly left of vertical divider)
+    const pillW = 1220;
+    const pillH = 88;
+    const pillX = mainCx - pillW / 2;
+    const pillY = h * 0.358;
+
+    [-1, 1].forEach((dir) => {
+      const startX = mainCx + dir * (pillW / 2 + 24);
+      const endX = mainCx + dir * (pillW / 2 + 210);
+      const pg = ctx.createLinearGradient(startX, 0, endX, 0);
+      pg.addColorStop(0.0, "rgba(235, 207, 166, 0.92)");
+      pg.addColorStop(1.0, "rgba(235, 207, 166, 0.0)");
+      ctx.strokeStyle = pg;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(startX, pillY + pillH / 2);
+      ctx.lineTo(endX, pillY + pillH / 2);
+      ctx.stroke();
+      drawDiamond(startX + dir * 24, pillY + pillH / 2, 7.5, "#ebd0a6");
+    });
+
+    const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+    pillGrad.addColorStop(0.0, "#dec9b0");
+    pillGrad.addColorStop(0.5, "#ead9c4");
+    pillGrad.addColorStop(1.0, "#dcc6ab");
+    ctx.fillStyle = pillGrad;
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
+    ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 50px "Lora", Georgia, serif';
+    ctx.fillStyle = "#221712";
+    ctx.fillText("About Shri Sant Gajanan Maharaj Visava", mainCx, pillY + pillH / 2 + 2);
+
+    // Description paragraph
+    ctx.font = '400 37px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "#eee5d8";
+    ctx.fillText(
+      "Shri Sant Gajanan Maharaj Visava offers a lush green, peaceful campus equipped",
+      mainCx,
+      h * 0.49
+    );
+    ctx.fillText(
+      "with state-of-the-art facilities. A serene environment for learning and innovation.",
+      mainCx,
+      h * 0.544
+    );
+
+    drawOrnamentalRule(mainCx, h * 0.606, 480, 9.5);
+
+    ctx.font = 'italic 500 41px "Lora", Georgia, serif';
+    ctx.fillStyle = "#f2e6d5";
+    ctx.fillText("Traveling from afar? We've got you covered.", mainCx, h * 0.664);
+
+    ctx.font = '400 36px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "#e6dccd";
+    ctx.fillText("Secure comfortable stays at our campus hostels.", mainCx, h * 0.718);
+
+    // Two Large Hostel Showcase Buttons: BOYS HALL & GIRLS HALL
+    const hallW = 605;
+    const hallH = 148;
+    const hallGap = 72;
+    const hallY = h * 0.774;
+
+    const drawHallButton = (hx, label) => {
+      ctx.save();
+      ctx.fillStyle = "rgba(22, 18, 16, 0.58)";
+      ctx.strokeStyle = "#e0bc88";
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.roundRect(hx, hallY, hallW, hallH, 30);
+      ctx.fill();
+      ctx.stroke();
+
+      drawBedIcon(hx + 128, hallY + hallH * 0.52, 1.24, "#f0e3cf");
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = '700 47px "Space Grotesk", "Montserrat", sans-serif';
+      ctx.fillStyle = "#f4e8d6";
+      ctx.fillText(label, hx + hallW * 0.62, hallY + hallH * 0.52);
+      ctx.restore();
+    };
+
+    drawHallButton(mainCx - hallW - hallGap / 2, "BOYS HALL");
+    drawHallButton(mainCx + hallGap / 2, "GIRLS HALL");
+
+    drawOrnamentalRule(mainCx, h * 0.955, 760, 14);
+
+    // 6. VERTICAL THIN CHAMPAGNE-GOLD DIVIDER LINE
+    const divX = w * 0.775;
+    const vg = ctx.createLinearGradient(0, h * 0.3, 0, h * 0.92);
+    vg.addColorStop(0.0, "rgba(224, 194, 152, 0.0)");
+    vg.addColorStop(0.14, "rgba(224, 194, 152, 0.65)");
+    vg.addColorStop(0.86, "rgba(224, 194, 152, 0.65)");
+    vg.addColorStop(1.0, "rgba(224, 194, 152, 0.0)");
+    ctx.strokeStyle = vg;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(divX, h * 0.3);
+    ctx.lineTo(divX, h * 0.92);
+    ctx.stroke();
+
+    // 7. RIGHT COLUMN: ACCOMMODATION HEAD CONTACTS
+    const rightCx = w * 0.888;
+    const headPillW = 436;
+    const headPillH = 74;
+    const headPillX = rightCx - headPillW / 2;
+    const headPillY = h * 0.312;
+
+    const headGrad = ctx.createLinearGradient(headPillX, headPillY, headPillX + headPillW, headPillY);
+    headGrad.addColorStop(0.0, "#dec9b0");
+    headGrad.addColorStop(0.5, "#ebdac5");
+    headGrad.addColorStop(1.0, "#dcc6ab");
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.roundRect(headPillX, headPillY, headPillW, headPillH, headPillH / 2);
+    ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 33px "Space Grotesk", "Montserrat", sans-serif';
+    ctx.fillStyle = "#221712";
+    ctx.fillText("ACCOMMODATION HEAD", rightCx, headPillY + headPillH / 2 + 1);
+
+    const drawContactBlock = (baseY, name, phone, email) => {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = '600 44px "Space Grotesk", "Inter", sans-serif';
+      ctx.fillStyle = "#f2e6d5";
+      ctx.fillText(name, rightCx, baseY);
+
+      ctx.font = '400 29px "Space Grotesk", "Inter", sans-serif';
+      ctx.fillStyle = "#e2d8cb";
+      const phoneW = ctx.measureText(phone).width;
+      const phoneStartX = rightCx - (phoneW + 38) / 2;
+      drawPhoneIcon(phoneStartX + 10, baseY + 66, 22, "#ebd9be");
+      ctx.textAlign = "left";
+      ctx.fillText(phone, phoneStartX + 34, baseY + 67);
+
+      ctx.font = '400 27px "Space Grotesk", "Inter", sans-serif';
+      ctx.fillStyle = "#ded4c6";
+      const emailW = ctx.measureText(email).width;
+      const emailStartX = rightCx - (emailW + 38) / 2;
+      drawMailIcon(emailStartX + 12, baseY + 120, 24, "#ebd9be");
+      ctx.fillText(email, emailStartX + 36, baseY + 121);
+    };
+
+    drawContactBlock(h * 0.456, "Ajinkya Surange", "+91 98247 50999", "surangeajinkya@gmail.com");
+
+    drawOrnamentalRule(rightCx, h * 0.648, 225, 7.5);
+
+    drawContactBlock(h * 0.722, "Prarthana Kale", "+91 93247 44249", "pkale2001@gmail.com");
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+export function createSocialWelfareTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Deep starry indigo-plum space gradient (exact match to 00:53 - 00:54)
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#1c1830");
+    bg.addColorStop(0.48, "#28223e");
+    bg.addColorStop(1, "#1a172e");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle cosmic glow
+    const neb = ctx.createRadialGradient(w * 0.52, h * 0.45, 40, w * 0.52, h * 0.45, w * 0.45);
+    neb.addColorStop(0, "rgba(128, 92, 165, 0.24)");
+    neb.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = neb;
+    ctx.fillRect(0, 0, w, h);
+
+    // Crisp cosmic stars
+    for (let i = 0; i < 220; i++) {
+      const sx = ((i * 397) % w);
+      const sy = ((i * 613) % h);
+      const sr = 1 + (i % 3) * 0.7;
+      ctx.fillStyle = `rgba(255, 250, 255, ${0.25 + (i % 5) * 0.15})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Typography matching 00:54 EXACTLY
+    const lx = w * 0.14;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.font = '800 84px "Orbitron", "Bruno Ace SC", sans-serif';
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("SOCIAL WELFARE", lx, h * 0.38);
+
+    ctx.font = '500 36px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "#de756e";
+    drawWrappedText(
+      ctx,
+      "We drive social change and technical excellence through innovation and perseverance.",
+      lx,
+      h * 0.53,
+      640,
+      54
+    );
+    drawWrappedText(
+      ctx,
+      "Every launch carries more than payload. It carries the people it is built for.",
+      lx + 720,
+      h * 0.53,
+      640,
+      54
+    );
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+// ============================================================================
+// ROOM 4 & 5 TEXTURES — CYBER GRID FLOOR, HOLOGRAPHIC WINGS & REGISTER PANEL
+// ============================================================================
+
+export function createCyberFloorTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#d5dfe7";
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  const tiles = 8;
+  const step = 1024 / tiles;
+  for (let r = 0; r < tiles; r++) {
+    for (let c = 0; c < tiles; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? "#dae4ec" : "#cfd9e2";
+      ctx.fillRect(c * step + 2, r * step + 2, step - 4, step - 4);
+    }
+  }
+
+  ctx.strokeStyle = "rgba(95, 130, 158, 0.25)";
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= tiles; i++) {
+    const p = i * step;
+    ctx.beginPath();
+    ctx.moveTo(p, 0);
+    ctx.lineTo(p, 1024);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, p);
+    ctx.lineTo(1024, p);
+    ctx.stroke();
+  }
+
+  return finalizeCanvasTexture(canvas, 5, 5);
+}
+
+/**
+ * Translucent Glowing Cyan Glass Wing Panel with crisp white line-art
+ * NEURAL NETWORK (left) and HUMANOID ROBOT (right) matching 00:59 - 01:10
+ */
+export function createHologramWingTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Translucent luminous cyan glass backing
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "rgba(76, 212, 255, 0.78)");
+    bg.addColorStop(0.5, "rgba(42, 185, 240, 0.62)");
+    bg.addColorStop(1, "rgba(76, 212, 255, 0.78)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle holographic grid overlay
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x < w; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Crisp bright border frame
+    ctx.strokeStyle = "rgba(210, 248, 255, 0.85)";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // ---------------- LEFT WING: NEURAL NETWORK DIAGRAM ----------------
+    const lx = w * 0.115;
+    const ly = h * 0.44;
+    ctx.strokeStyle = "#ffffff";
+    ctx.fillStyle = "#ffffff";
+    ctx.lineWidth = 4;
+
+    const netNodes = [
+      [lx - 80, ly - 95],
+      [lx - 95, ly],
+      [lx - 80, ly + 95],
+      [lx, ly - 130],
+      [lx - 15, ly - 45],
+      [lx + 15, ly + 45],
+      [lx, ly + 130],
+      [lx + 80, ly - 80],
+      [lx + 92, ly + 10],
+      [lx + 78, ly + 95],
+    ];
+    // Connections
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < netNodes.length; i++) {
+      for (let j = i + 1; j < netNodes.length; j++) {
+        const d = Math.hypot(netNodes[i][0] - netNodes[j][0], netNodes[i][1] - netNodes[j][1]);
+        if (d < 155) {
+          ctx.beginPath();
+          ctx.moveTo(netNodes[i][0], netNodes[i][1]);
+          ctx.lineTo(netNodes[j][0], netNodes[j][1]);
+          ctx.stroke();
+        }
+      }
+    }
+    // Nodes
+    netNodes.forEach(([nx, ny]) => {
+      ctx.beginPath();
+      ctx.arc(nx, ny, 14, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(56, 200, 250, 0.9)";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    });
+
+    ctx.textAlign = "center";
+    ctx.font = '700 26px "JetBrains Mono", monospace';
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("NEURAL NETWORK", lx, ly + 215);
+
+    // ---------------- RIGHT WING: HUMANOID ROBOT LINE ART ----------------
+    const rx = w * 0.885;
+    const ry = h * 0.44;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 5;
+
+    // Antenna
+    ctx.beginPath();
+    ctx.moveTo(rx, ry - 140);
+    ctx.lineTo(rx, ry - 185);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(rx, ry - 196, 11, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rounded Robot Head
+    ctx.beginPath();
+    ctx.roundRect(rx - 78, ry - 140, 156, 118, 28);
+    ctx.stroke();
+
+    // Robot Eyes
+    ctx.beginPath();
+    ctx.arc(rx - 30, ry - 86, 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(rx + 30, ry - 86, 16, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Smile / visor line
+    ctx.beginPath();
+    ctx.moveTo(rx - 26, ry - 48);
+    ctx.lineTo(rx + 26, ry - 48);
+    ctx.stroke();
+
+    // Ears
+    ctx.strokeRect(rx - 96, ry - 102, 18, 42);
+    ctx.strokeRect(rx + 78, ry - 102, 18, 42);
+
+    // Neck & Torso
+    ctx.strokeRect(rx - 24, ry - 22, 48, 24);
+    ctx.beginPath();
+    ctx.roundRect(rx - 90, ry + 2, 180, 145, 22);
+    ctx.stroke();
+
+    // Chest core dial
+    ctx.beginPath();
+    ctx.roundRect(rx - 44, ry + 36, 88, 62, 10);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(rx - 14, ry + 67, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(rx + 18, ry + 67, 10, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.font = '700 26px "JetBrains Mono", monospace';
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("HUMANOID ROBOT", rx, ry + 215);
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Center Dark Navy-Blue "REGISTER NOW" Screen Panel matching 00:58 - 01:10
+ */
+export function createRegisterPanelTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = 1152;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#0b243b");
+    bg.addColorStop(0.5, "#0d2b47");
+    bg.addColorStop(1, "#081c30");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle cyan ambient dots / stars inside panel
+    for (let i = 0; i < 110; i++) {
+      const sx = (i * 443) % w;
+      const sy = (i * 271) % h;
+      ctx.fillStyle = `rgba(180, 235, 255, ${0.15 + (i % 4) * 0.14})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.5 + (i % 3) * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Fine outer border
+    ctx.strokeStyle = "rgba(120, 225, 255, 0.35)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, w - 16, h - 16);
+
+    const lx = w * 0.14;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.font = '800 94px "Orbitron", "Bruno Ace SC", sans-serif';
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("REGISTER NOW", lx, h * 0.39);
+
+    ctx.font = '400 38px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "rgba(224, 240, 252, 0.92)";
+    drawWrappedText(
+      ctx,
+      "Techkriti'27 at IIT Kanpur: four days of summits, competitions, hackathons and nights to remember.",
+      lx,
+      h * 0.54,
+      640,
+      58
+    );
+    drawWrappedText(
+      ctx,
+      "Tap this panel to register. The next idea is yours.",
+      lx + 740,
+      h * 0.54,
+      620,
+      58
+    );
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Room 3 Calacatta Marble Gallery Wall Heading ("GALLERY")
+ * Warm espresso-gold typography with champagne-gold ornamental flanking rules
+ */
+export function createGalleryWallTitleTexture() {
+  const w = 1400;
+  const h = 180;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w, h);
+
+    // Soft warm parchment-cream pill backdrop behind heading for crisp legibility over marble veins
+    const pillGrad = ctx.createRadialGradient(w / 2, h / 2, 30, w / 2, h / 2, 460);
+    pillGrad.addColorStop(0.0, "rgba(255, 248, 236, 0.78)");
+    pillGrad.addColorStop(0.65, "rgba(248, 236, 214, 0.42)");
+    pillGrad.addColorStop(1.0, "rgba(248, 236, 214, 0)");
+    ctx.fillStyle = pillGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Champagne-gold ornamental flanking rules & diamonds
+    const cy = h * 0.52;
+    const drawRule = (x0, x1) => {
+      const g = ctx.createLinearGradient(x0, cy, x1, cy);
+      g.addColorStop(0, "rgba(186, 134, 62, 0)");
+      g.addColorStop(0.5, "rgba(202, 148, 72, 0.92)");
+      g.addColorStop(1, "rgba(186, 134, 62, 0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x0, cy);
+      ctx.lineTo(x1, cy);
+      ctx.stroke();
+    };
+    drawRule(120, 445);
+    drawRule(955, 1280);
+
+    [445, 955].forEach((dx) => {
+      ctx.fillStyle = "#c99242";
+      ctx.beginPath();
+      ctx.moveTo(dx, cy - 8);
+      ctx.lineTo(dx + 9, cy);
+      ctx.lineTo(dx, cy + 8);
+      ctx.lineTo(dx - 9, cy);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Uppercase GALLERY title matching Room 3 sanctuary luxury palette
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '800 72px "Cinzel", "Orbitron", Georgia, serif';
+    ctx.shadowColor = "rgba(255, 250, 240, 0.85)";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = "#26170b";
+    ctx.fillText("G A L L E R Y", w / 2, cy + 2);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(210, 158, 82, 0.55)";
+    ctx.lineWidth = 1.6;
+    ctx.strokeText("G A L L E R Y", w / 2, cy + 2);
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Room 3 Gallery Wall Scrolling Marquee Row Texture
+ * Transparent background so Calacatta veined marble shows seamlessly behind photo cards
+ */
+export function createGalleryMarqueeRowTexture(imageUrls = []) {
+  const w = 4096;
+  const h = 260;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(0.44, 1);
+
+  const count = Math.max(1, imageUrls.length);
+  const slotW = w / count;
+  const padX = 12;
+  const padY = 18;
+  const cardW = slotW - padX * 2;
+  const cardH = h - padY * 2;
+  const radius = 16;
+
+  const drawChrome = () => {
+    ctx.strokeStyle = "rgba(196, 156, 98, 0.34)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.lineTo(w, 2);
+    ctx.moveTo(0, h - 2);
+    ctx.lineTo(w, h - 2);
+    ctx.stroke();
+  };
+
+  drawChrome();
+
+  // Initial warm translucent placeholders while images decode
+  for (let i = 0; i < count; i++) {
+    const x = i * slotW + padX;
+    const y = padY;
+    ctx.save();
+    ctx.fillStyle = "rgba(246, 236, 218, 0.42)";
+    ctx.beginPath();
+    ctx.roundRect(x, y, cardW, cardH, radius);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(226, 196, 153, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  }
+  tex.needsUpdate = true;
+
+  imageUrls.forEach((src, i) => {
+    if (!src) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const x = i * slotW + padX;
+      const y = padY;
+      ctx.save();
+      ctx.clearRect(x - 4, y - 4, cardW + 8, cardH + 8);
+      ctx.shadowColor = "rgba(38, 22, 10, 0.28)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#1a120b";
+      ctx.beginPath();
+      ctx.roundRect(x, y, cardW, cardH, radius);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      ctx.beginPath();
+      ctx.roundRect(x, y, cardW, cardH, radius);
+      ctx.clip();
+
+      // object-fit: cover crop
+      const imgAspect = (img.naturalWidth || img.width || 16) / (img.naturalHeight || img.height || 9);
+      const cardAspect = cardW / cardH;
+      let sx = 0;
+      let sy = 0;
+      let sw = img.naturalWidth || img.width;
+      let sh = img.naturalHeight || img.height;
+      if (imgAspect > cardAspect) {
+        sw = sh * cardAspect;
+        sx = ((img.naturalWidth || img.width) - sw) * 0.5;
+      } else {
+        sh = sw / cardAspect;
+        sy = ((img.naturalHeight || img.height) - sh) * 0.5;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, cardW, cardH);
+      ctx.restore();
+
+      // Crisp champagne-gold card border
+      ctx.save();
+      ctx.strokeStyle = "rgba(226, 196, 153, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(x, y, cardW, cardH, radius);
+      ctx.stroke();
+      ctx.restore();
+
+      drawChrome();
+      tex.needsUpdate = true;
+    };
+    img.src = src;
+  });
+
+  return tex;
+}
+
+/**
+ * Room 3 Gallery Wall Center 16:9 Featured Video Fallback Frame
+ * Displayed in 3D before/after the live YouTube iframe overlay locks onto the frame
+ */
+export function createGalleryVideoPlaceholderTexture(thumbnailSrc) {
+  const w = 1280;
+  const h = 720;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paintOverlay = () => {
+    // Subtle dark vignette + champagne-gold inner frame + play badge
+    const scrim = ctx.createRadialGradient(w / 2, h / 2, 120, w / 2, h / 2, w * 0.7);
+    scrim.addColorStop(0, "rgba(20, 13, 8, 0.25)");
+    scrim.addColorStop(1, "rgba(12, 8, 5, 0.65)");
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(230, 194, 132, 0.85)";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+
+    // Centered circular champagne-gold play badge
+    const cx = w / 2;
+    const cy = h / 2 - 12;
+    ctx.save();
+    ctx.fillStyle = "rgba(22, 14, 8, 0.82)";
+    ctx.strokeStyle = "#ebd0a6";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f4dab2";
+    ctx.beginPath();
+    ctx.moveTo(cx - 16, cy - 22);
+    ctx.lineTo(cx + 26, cy);
+    ctx.lineTo(cx - 16, cy + 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 24px "Orbitron", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#f6e7ce";
+    ctx.fillText("FEATURE VIDEO", cx, cy + 88);
+
+    tex.needsUpdate = true;
+  };
+
+  ctx.fillStyle = "#140e09";
+  ctx.fillRect(0, 0, w, h);
+  paintOverlay();
+
+  if (thumbnailSrc) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const imgAspect = iw / ih;
+      const targetAspect = w / h;
+      let sx = 0;
+      let sy = 0;
+      let sw = iw;
+      let sh = ih;
+      if (imgAspect > targetAspect) {
+        sw = ih * targetAspect;
+        sx = (iw - sw) * 0.5;
+      } else {
+        sh = iw / targetAspect;
+        sy = (ih - sh) * 0.5;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      paintOverlay();
+    };
+    img.src = thumbnailSrc;
+  }
+
+  return tex;
+}

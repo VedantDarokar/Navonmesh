@@ -1,312 +1,436 @@
-/* Gallery Page Layout */
-.gallery-page {
-    width: 100%;
-    min-height: 100vh;
-    padding-top: 80px;
-    padding-bottom: 50px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: white;
-    font-family: 'Inter', sans-serif;
-    overflow-x: hidden;
-    gap: 0px;
-    /* Reduced gap */
+/* ==========================================================================
+   TECHKRITI '27 — 3D CURVED MUSEUM GALLERY (Matches Reference Video)
+   ========================================================================== */
+
+.tk27-gallery-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #1c1b19;
+  overflow: hidden;
+  user-select: none;
+  cursor: grab;
+  z-index: 10;
 }
 
-.gallery-title {
-    font-size: 1.6rem;
-    /* Decreased from 2rem */
-    font-weight: bold;
-    margin-bottom: 15px;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+.tk27-gallery-viewport:active {
+  cursor: grabbing;
 }
 
-/* Gallery Row */
-.gallery-row {
-    width: 100%;
-    height: 260px;
-    /* Reduced height to fit viewport better */
-    position: relative;
-    /* overflow: hidden; Removed to allow video overlap if needed, but page handles x-overflow */
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    display: flex;
-    align-items: center;
+.tk27-gallery-viewport.is-hovering {
+  cursor: pointer;
 }
 
-/* Marquee Layer (Background) */
-.marquee-layer {
-    position: absolute;
-    top: 45%;
-    /* Moved up from 50% */
-    transform: translateY(-50%);
-    width: 100%;
-    height: 180px;
-    /* Reduced height */
+.tk27-gallery-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.tk27-gallery-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* Cursor-Following Dark Pill ("VIEW FRAME" / "OPEN THE PRINT") */
+.tk27-gallery-hover-pill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(8, 8, 11, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.tk27-gallery-hover-pill.visible {
+  opacity: 1;
+}
+
+/* Bottom-Left Floating Exhibition Guide Card */
+.tk27-gallery-info-card {
+  position: fixed;
+  left: 26px;
+  bottom: 24px;
+  width: 272px;
+  z-index: 50;
+  background: rgba(10, 10, 13, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 14px 16px;
+  color: #ffffff;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.tk27-gallery-info-card.collapsed {
+  width: auto;
+  padding: 10px 14px;
+}
+
+.tk27-gallery-info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tk27-gallery-info-title {
+  font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.tk27-gallery-info-toggle {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.72);
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.tk27-gallery-info-toggle:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.tk27-gallery-info-body p {
+  margin: 10px 0 10px;
+  font-family: 'Inter', 'Space Grotesk', sans-serif;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.tk27-gallery-info-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.45);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 8px;
+}
+
+/* Bottom-Center Active Collection HUD */
+.tk27-gallery-hud-center {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tk27-gallery-hud-center button {
+  pointer-events: auto;
+}
+
+.tk27-gallery-hud-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+  margin-bottom: 6px;
+}
+
+.tk27-gallery-hud-title {
+  margin: 0 0 10px;
+  font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+  font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+}
+
+.tk27-gallery-enter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  color: #e6b85c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.tk27-gallery-enter-btn:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.tk27-gallery-enter-arrow {
+  transition: transform 0.2s ease;
+}
+
+.tk27-gallery-enter-btn:hover .tk27-gallery-enter-arrow {
+  transform: translateX(3px);
+}
+
+.tk27-gallery-progress-track {
+  width: 148px;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 8px 0 10px;
+  overflow: hidden;
+}
+
+.tk27-gallery-progress-fill {
+  width: 4%;
+  height: 100%;
+  background: #f5d8a4;
+  transition: width 0.08s linear;
+}
+
+.tk27-gallery-col-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk27-gallery-col-dot {
+  background: rgba(255, 232, 192, 0.08);
+  border: 1px solid rgba(255, 224, 174, 0.24);
+  border-radius: 9999px;
+  padding: 3px 9px;
+  color: rgba(246, 236, 220, 0.68);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tk27-gallery-col-dot:hover {
+  color: #ffffff;
+  border-color: rgba(255, 224, 174, 0.62);
+}
+
+.tk27-gallery-col-dot.active {
+  background: #f5d8a4;
+  color: #161513;
+  border-color: #f5d8a4;
+}
+
+/* Bottom-Right Subtle Scroll Hint */
+.tk27-gallery-hint-right {
+  position: fixed;
+  right: 28px;
+  bottom: 26px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.tk27-gallery-hint-keys {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ==========================================================================
+   FULLSCREEN LIGHTBOX MODAL (Inspecting Clicked Artwork)
+   ========================================================================== */
+.tk27-gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(4, 4, 6, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 76px;
+  box-sizing: border-box;
+  animation: tk27-lb-fade 0.2s ease;
+}
+
+@keyframes tk27-lb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
     opacity: 1;
-    /* Solid opacity to block background stars */
+  }
 }
 
-.marquee-track {
-    display: flex;
-    gap: 20px;
-    width: max-content;
-    animation: scrollLeftToRight 50s linear infinite;
+.tk27-lightbox-stage {
+  max-width: min(1060px, 82vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
 }
 
-.marquee-track.reverse {
-    animation: scrollRightToLeft 100s linear infinite; /* Slowed down */
+.tk27-lightbox-stage img {
+  max-width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+  background: #0d0d10;
 }
 
-/* Use slower animation as requested */
-@keyframes scrollLeftToRight {
-    0% {
-        transform: translateX(-50%);
-    }
-
-    100% {
-        transform: translateX(0);
-    }
+.tk27-lightbox-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #ffffff;
 }
 
-@keyframes scrollRightToLeft {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-50%);
-    }
+.tk27-lightbox-caption h3 {
+  margin: 0 0 3px;
+  font-family: 'Space Grotesk', 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
-.marquee-item {
-    width: 280px;
-    /* Decreased width */
-    height: 180px;
-    /* Decreased height */
-    background-color: white;
-    border-radius: 10px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
-    transition: all 0.3s ease;
-    /* Smooth transition */
-    cursor: pointer;
+.tk27-lightbox-caption p {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
 }
 
-.marquee-item:hover {
-    transform: scale(1.1);
-    /* Pop up */
-    box-shadow: 0 0 20px rgba(68, 136, 255, 0.8);
-    /* Blue glow */
-    z-index: 5;
-    /* Bring to front */
+.tk27-lightbox-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.65);
+  flex-shrink: 0;
 }
 
-.marquee-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.tk27-lightbox-close {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-/* Overlay Layer (Stable Video) */
-.video-overlay {
-    position: absolute;
-    top: 45%;
-    transform: translateY(-50%);
-    z-index: 10;
-    width: 600px;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(10px);
-    padding: 12px;
-    border-radius: 20px;
-    border: 1px solid #4488ff;
-    box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
-    transition: all 0.3s ease;
+.tk27-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.6);
 }
 
-.video-overlay:hover {
-    transform: translateY(-50%) scale(1.05);
-    /* Pop up (maintain vertical center) */
-    box-shadow: 0 0 40px rgba(68, 136, 255, 0.6), 0 0 10px #4488ff;
-    /* Stronger glow */
-    border-color: #88caff;
-    z-index: 20;
+.tk27-lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-/* Positioning Modifiers */
-.overlay-left {
-    left: 5%;
+.tk27-lightbox-nav:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-50%) scale(1.06);
 }
 
-.overlay-center {
-    left: 50%;
-    transform: translate(-50%, -50%);
+.tk27-lightbox-nav.prev {
+  left: 24px;
 }
 
-.overlay-center:hover {
-    transform: translate(-50%, -50%) scale(1.05);
+.tk27-lightbox-nav.next {
+  right: 24px;
 }
 
-.overlay-right {
-    right: 5%;
-}
+/* Responsive Adjustments */
+@media screen and (max-width: 900px) {
+  .tk27-gallery-info-card {
+    display: none;
+  }
 
-/* Video inside overlay */
-.overlay-video-container {
-    width: 100%;
-    aspect-ratio: 16/9;
-    border-radius: 10px;
-    overflow: hidden;
-    background: black;
-}
+  .tk27-gallery-hint-right {
+    display: none;
+  }
 
-.overlay-video-container iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-}
+  .tk27-gallery-lightbox {
+    padding: 24px 16px;
+  }
 
-/* Video end screen overlay */
-.video-end-screen {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.9);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
-    backdrop-filter: blur(8px);
-    border-radius: 10px;
-    animation: fadeInEndScreen 0.5s ease-out forwards;
-}
+  .tk27-lightbox-nav {
+    top: auto;
+    bottom: 20px;
+    transform: none;
+  }
 
-@keyframes fadeInEndScreen {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-.end-screen-content {
-    text-align: center;
-}
-
-.end-screen-content h3 {
-    font-family: 'Orbitron', sans-serif;
-    color: #4488ff;
-    font-size: 1.5rem;
-    margin-bottom: 25px;
-    text-shadow: 0 0 15px rgba(68, 136, 255, 0.5);
-    letter-spacing: 1px;
-}
-
-.play-again-btn {
-    background: linear-gradient(90deg, #4488ff, #00c6ff);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 50px;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: bold;
-    font-size: 0.9rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 auto;
-    transition: all 0.3s ease;
-    box-shadow: 0 0 20px rgba(68, 136, 255, 0.3);
-}
-
-.play-again-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 30px rgba(68, 136, 255, 0.6);
-    filter: brightness(1.1);
-}
-
-.play-again-btn svg {
-    font-size: 0.8rem;
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-    .gallery-row {
-        height: 280px;
-        margin-bottom: 20px;
-    }
-
-    .video-overlay {
-        width: 400px;
-    }
-}
-
-@media (max-width: 768px) {
-    .gallery-title {
-        font-size: 1.5rem;
-    }
-
-    .gallery-row {
-        height: 220px;
-    }
-
-    .marquee-layer {
-        height: 130px;
-    }
-
-    .marquee-track {
-        gap: 10px;
-    }
-
-    .marquee-item {
-        width: 180px;
-        height: 120px;
-    }
-
-    .video-overlay {
-        width: 85%;
-        max-width: 300px;
-        padding: 6px;
-        border-width: 1px;
-    }
-
-    .overlay-left,
-    .overlay-right,
-    .overlay-center {
-        left: 50% !important;
-        right: auto !important;
-        transform: translate(-50%, -50%) !important;
-    }
-
-    .video-overlay:hover {
-        transform: translate(-50%, -50%) scale(1.03) !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .gallery-row {
-        height: 180px;
-    }
-
-    .marquee-item {
-        width: 150px;
-        height: 100px;
-    }
-
-    .video-overlay {
-        max-width: 260px;
-        padding: 4px;
-    }
+  .tk27-lightbox-nav:hover {
+    transform: scale(1.06);
+  }
 }

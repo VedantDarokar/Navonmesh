@@ -79,6 +79,23 @@ const Navbar = () => {
           </button>
         </li>
         <li>
+          <button type="button" onClick={() => jumpToChapter(0.938)}>
+            MAP
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className={location.pathname === "/team" ? "active" : ""}
+            onClick={() => {
+              setIsMenuOpen(false);
+              navigate("/team");
+            }}
+          >
+            TEAM
+          </button>
+        </li>
+        <li>
           <button type="button" onClick={() => jumpToChapter(0.91)}>
             SPONSORS
           </button>

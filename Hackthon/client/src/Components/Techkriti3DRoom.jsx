@@ -4,52 +4,77 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 import TechTreeCanvas from "./TechTreeCanvas";
 import {
-  ROOM2_EVENTS,
-  getActiveRoom2Event,
-  findCrossedRoom2Stop,
-  findNearbyRoom2Stop,
-  peekRoomReturnProgress,
-  saveRoomReturnTarget,
-  clearRoomReturnTarget,
+    ROOM2_EVENTS,
+    getActiveRoom2Event,
+    findCrossedRoom2Stop,
+    findNearbyRoom2Stop,
+    peekRoomReturnProgress,
+    saveRoomReturnTarget,
+    clearRoomReturnTarget,
 } from "../utils/roomNavigation";
 import {
-  createMuralTexture,
-  createParquetFloorMaps,
-  createFlutedWoodWallTexture,
-  createWalnutFrameMaps,
-  createWoodWainscotingHeaderTexture,
-  createChapter1IntroTexture,
-  createObsidianMarbleFloorTexture,
-  createRoom2GalleryWallTexture,
-  createBulbGlowTexture,
-  createWarmSpotlightBeamTexture,
-  createWarmWallPoolTexture,
-  createChapter2IntroTexture,
-  createPosterLabelTexture,
-  createCreamMarbleFloorTexture,
-  createLuxuryCrimsonCarpetTexture,
-  createTaupePlasterVaultTexture,
-  createSconceUpDownGlowTexture,
-  createPortalHackathonPanelTexture,
-  createStoneFloorTexture,
-  createTravertineWallTexture,
-  createShrineBackdropTexture,
-  createDivineBlessingsTopHeaderTexture,
-  createGajananHeaderTexture,
-  createVerticalCoveWashTexture,
-  createCalacattaMarbleTexture,
-  createSanctuaryMarbleWallTexture,
-  createSanctuaryMarbleFloorTexture,
-  createChromaKeyedHaarTextures,
-  createDivaFlameTexture,
-  createIncenseSmokeTexture,
-  createAccommodationWallTexture,
-  createGalleryWallTitleTexture,
-  createGalleryMarqueeRowTexture,
-  createGalleryVideoPlaceholderTexture,
-  createCyberFloorTexture,
-  createHologramWingTexture,
-  createRegisterPanelTexture,
+    createMuralTexture,
+    createParquetFloorMaps,
+    createFlutedWoodWallTexture,
+    createWalnutFrameMaps,
+    createWoodWainscotingHeaderTexture,
+    createChapter1IntroTexture,
+    createObsidianMarbleFloorTexture,
+    createRoom2GalleryWallTexture,
+    createBulbGlowTexture,
+    createWarmSpotlightBeamTexture,
+    createWarmWallPoolTexture,
+    createChapter2IntroTexture,
+    createPosterLabelTexture,
+    createCreamMarbleFloorTexture,
+    createLuxuryCrimsonCarpetTexture,
+    createTaupePlasterVaultTexture,
+    createSconceUpDownGlowTexture,
+    createPortalHackathonPanelTexture,
+    createStoneFloorTexture,
+    createTravertineWallTexture,
+    createShrineBackdropTexture,
+    createDivineBlessingsTopHeaderTexture,
+    createGajananHeaderTexture,
+    createVerticalCoveWashTexture,
+    createCalacattaMarbleTexture,
+    createSanctuaryMarbleWallTexture,
+    createSanctuaryMarbleFloorTexture,
+    createChromaKeyedHaarTextures,
+    createDivaFlameTexture,
+    createIncenseSmokeTexture,
+    createAccommodationWallTexture,
+    createGalleryWallTitleTexture,
+    createGalleryMarqueeRowTexture,
+    createGalleryVideoPlaceholderTexture,
+    createCyberFloorTexture,
+    createHologramWingTexture,
+    createRegisterPanelTexture,
+    DEFAULT_CENTER_WALL_STAFF,
+    DEFAULT_LEFT_WALL_CORE_TEAM,
+    ROOM4_CEILING_SPEC,
+    ROOM4_CAMPUS_MAP_LAYOUT,
+    ROOM4_CAMPUS_VENUES,
+    createCyberMarbleFloorTexture,
+    createCyberBackWallTexture,
+    createCoreTeamBackWallTexture,
+    createCoreTeamChamberBackdropTexture,
+    createCampusMapChamberBackdropTexture,
+    createCampusVenueButtonTexture,
+    createCampusMapScreenController,
+    createCyberCeilingUpperBaseTexture,
+    createCyberCeilingOuterFrameTexture,
+    createCyberCeilingCenterIslandTexture,
+    createCyberCeilingDarkRecessTexture,
+    createCeilingCobaltGlowStripTexture,
+    createCenterChamberBackdropTexture,
+    createNavonmesh3DEmblemTexture,
+    createStaffPhotoTexture,
+    createStaffNameplateTexture,
+    createStaffCardGlassTexture,
+    createGunmetalTexture,
+    createNeonGlowStripTexture,
+    createCoolWallWashTexture,
 } from "../utils/roomTextures";
 import divineBlessingsImg from "../assets/divine_blessings.png";
 import navonmeshLogoImg from "../assets/navonmesh_official_logo.png";
@@ -87,8 +112,6 @@ const muralOriginImg = resolveTechkritiAsset("mural_origin");
 const muralGravityImg = resolveTechkritiAsset("mural_gravity");
 const muralIdeasImg = resolveTechkritiAsset("mural_ideas");
 const muralSpaceImg = resolveTechkritiAsset("mural_space");
-const muralNetworkImg = resolveTechkritiAsset("mural_network");
-const muralNextImg = resolveTechkritiAsset("mural_next");
 
 // Room 2 Wall 1 — 5 Flagship Events
 const eventSrijanImg = resolveTechkritiAsset("event_srijan");
@@ -207,18 +230,21 @@ const CAMERA_KEYFRAMES = [
     { p: 0.824, pos: [52.2, 2.18, -40.55], look: [58.5, 2.24, -40.55] },
     // 00:59: Glide right to the right-side Twisted Spiral Portal 3 Entrance (z = -33.6) and fly through
     { p: 0.838, pos: [54.6, 2.08, -33.6], look: [68.0, 2.08, -33.6] },
-    { p: 0.858, pos: [70.2, 2.05, -33.6], look: [80.6, 2.45, -33.6] },
-    // 01:00: Room 4/5 Entry — Framing Floating Holographic "REGISTER NOW"
-    { p: 0.872, pos: [72.6, 2.1, -33.6], look: [80.6, 2.45, -33.6] },
-    // 01:01 - 01:02: Pan left to "CHAPTER 04 / THE NETWORK AGE"
-    { p: 0.896, pos: [76.5, 2.1, -36.5], look: [78.2, 2.3, -43.05] },
-    // 01:03 - 01:05: Swing across Hologram toward Right Wall
-    { p: 0.914, pos: [73.2, 2.1, -33.6], look: [80.6, 2.45, -33.6] },
-    // 01:06 - 01:08: Pan right to "CHAPTER 05 / THE NEXT AGE"
-    { p: 0.934, pos: [76.5, 2.1, -30.7], look: [78.2, 2.3, -24.15] },
-    // 01:09 - 01:10: Final Symmetrical Center Framing on "REGISTER NOW" + Both Side Walls
-    { p: 0.954, pos: [71.4, 2.15, -33.6], look: [80.6, 2.45, -33.6] },
-    { p: 1.0, pos: [71.4, 2.15, -33.6], look: [80.6, 2.45, -33.6] },
+    { p: 0.858, pos: [70.4, 2.16, -33.6], look: [80.6, 2.38, -33.6] },
+    // 01:00: Room 4 Entry — Zoom right into Center Faculty & Mentors Wall (HD close-up + push-in)
+    { p: 0.870, pos: [74.95, 2.50, -33.6], look: [80.6, 2.53, -33.6] },
+    { p: 0.879, pos: [75.20, 2.51, -33.6], look: [80.6, 2.53, -33.6] },
+    // 01:01 - 01:02: Pan left & glide close into Left Wall ("CORE TEAM" — zooms nearer while scrolling)
+    { p: 0.892, pos: [74.8, 2.54, -37.25], look: [74.8, 2.57, -43.05] },
+    { p: 0.905, pos: [74.8, 2.55, -37.50], look: [74.8, 2.57, -43.05] },
+    // 01:03 - 01:05: Smooth swing across Center Faculty Wall toward Right Wall
+    { p: 0.916, pos: [73.6, 2.42, -33.6], look: [80.6, 2.50, -33.6] },
+    // 01:06 - 01:08: Pan right & glide extra close into Right Wall ("SSGMCE CAMPUS MAP" — HD map zoom)
+    { p: 0.928, pos: [74.8, 2.48, -29.68], look: [74.8, 2.49, -24.15] },
+    { p: 0.943, pos: [74.8, 2.47, -29.52], look: [74.8, 2.48, -24.15] },
+    // 01:09 - 01:10: Final Symmetrical HD Close-Up Framing on Center Faculty & Mentors Wall
+    { p: 0.954, pos: [75.10, 2.50, -33.6], look: [80.6, 2.53, -33.6] },
+    { p: 1.0, pos: [75.10, 2.50, -33.6], look: [80.6, 2.53, -33.6] },
 ];
 
 function sampleCameraPath(progress) {
@@ -1787,7 +1813,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
         const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
         renderer.setClearColor(0x05060a, 1);
         renderer.setSize(width, height);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.12;
         container.appendChild(renderer.domElement);
@@ -4178,20 +4204,391 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
         scene.add(portal3Light);
 
         // ========================================================================
-        // ROOM 4 & 5: "THE NETWORK AGE" + "REGISTER NOW" + "THE NEXT AGE" (00:58 - 01:10)
-        // x: 69.0..88.0, z: -43.1..-24.1 (Aligned dead-center with right-side Portal 3 at z = -33.6!)
+        // ROOM 4 & 5: "THE NETWORK AGE" + 3D ARCHITECTURAL CYBER STAFF HALL + "THE NEXT AGE"
+        // x: 69.0..80.6 (front hall), z: -43.05..-24.15 (18.9m wide, 5.2m tall, fully enclosed)
         // ========================================================================
-        const cyberFloorTex = createCyberFloorTexture();
-        const r4Floor = new THREE.Mesh(
-            new THREE.PlaneGeometry(19.0, 19.0),
-            new THREE.MeshStandardMaterial({ map: cyberFloorTex, roughness: 0.3, metalness: 0.1 })
+        // Local Warm Luxury Studio PMREM Environment Map (walnut wood, antique bronze & champagne highlights)
+        const pmremGen = new THREE.PMREMGenerator(renderer);
+        const envStudioScene = new THREE.Scene();
+        envStudioScene.background = new THREE.Color(0x463628);
+        const envTopBox = new THREE.Mesh(
+            new THREE.PlaneGeometry(18, 18),
+            new THREE.MeshBasicMaterial({ color: 0xfff3de, side: THREE.DoubleSide })
         );
-        r4Floor.rotation.x = -Math.PI / 2;
-        r4Floor.position.set(78.5, 0, -33.6);
-        scene.add(r4Floor);
+        envTopBox.rotation.x = Math.PI / 2;
+        envTopBox.position.y = 6;
+        envStudioScene.add(envTopBox);
+        const envFrontFill = new THREE.Mesh(
+            new THREE.PlaneGeometry(20, 10),
+            new THREE.MeshBasicMaterial({ color: 0xdecbb2, side: THREE.DoubleSide })
+        );
+        envFrontFill.position.z = -8;
+        envStudioScene.add(envFrontFill);
+        [-9, 9].forEach((ex) => {
+            const sideStrip = new THREE.Mesh(
+                new THREE.PlaneGeometry(8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xe6b87c, side: THREE.DoubleSide })
+            );
+            sideStrip.rotation.y = Math.PI / 2;
+            sideStrip.position.x = ex;
+            envStudioScene.add(sideStrip);
+        });
+        const envFloorBounce = new THREE.Mesh(
+            new THREE.PlaneGeometry(18, 18),
+            new THREE.MeshBasicMaterial({ color: 0xb8a692, side: THREE.DoubleSide })
+        );
+        envFloorBounce.rotation.x = -Math.PI / 2;
+        envFloorBounce.position.y = -6;
+        envStudioScene.add(envFloorBounce);
+        const r4StudioEnvRT = pmremGen.fromScene(envStudioScene, 0.04);
+        const r4StudioEnvMap = r4StudioEnvRT.texture;
+        pmremGen.dispose();
+        const r4DisposableTextures = [];
 
-        // Clean sleek white-slate entry back wall around Portal 3
-        const cyberWallMat = new THREE.MeshStandardMaterial({ color: 0xbac7d2, roughness: 0.45 });
+        // 1. Mirror-Polished Warm Cream-Taupe Veined Marble Floor (Real-time Reflector + Veined Marble Glaze)
+        const cyberMarbleFloorTex = createCyberMarbleFloorTexture();
+        const r4Reflector = new Reflector(new THREE.PlaneGeometry(19.0, 19.0), {
+            clipBias: 0.003,
+            textureWidth: Math.min(1024, Math.max(512, Math.floor(window.innerWidth * window.devicePixelRatio * 0.5))),
+            textureHeight: Math.min(1024, Math.max(512, Math.floor(window.innerHeight * window.devicePixelRatio * 0.5))),
+            color: 0xd8ccc0,
+        });
+        r4Reflector.rotation.x = -Math.PI / 2;
+        r4Reflector.position.set(78.5, 0.0, -33.6);
+        scene.add(r4Reflector);
+
+        const r4FloorGlaze = new THREE.Mesh(
+            new THREE.PlaneGeometry(19.0, 19.0),
+            new THREE.MeshBasicMaterial({
+                map: cyberMarbleFloorTex,
+                transparent: true,
+                opacity: 0.42,
+                depthWrite: false,
+            })
+        );
+        r4FloorGlaze.rotation.x = -Math.PI / 2;
+        r4FloorGlaze.position.set(78.5, 0.005, -33.6);
+        scene.add(r4FloorGlaze);
+
+        // 2. SIMPLE AESTHETIC BROWN + CREAM ARCHITECTURAL POP FALSE CEILING
+        // Clean 2-tier Cream POP outer border -> Rich Walnut-Brown recessed coffer ->
+        // Floating Cream POP center panel with warm-brown trim + ONLY 1 subtle faint warm cove + 6 calm lights
+        const C4 = ROOM4_CEILING_SPEC;
+        const r4CeilingGroup = new THREE.Group();
+        const r4CeilingHalosGroup = new THREE.Group();
+        const r4DownlightOffsets = [-7.46, -4.25, -1.42, 1.42, 4.25, 7.46];
+
+        const makeRectShape = (hw, hd) => {
+            const s = new THREE.Shape();
+            s.moveTo(-hw, -hd);
+            s.lineTo(hw, -hd);
+            s.lineTo(hw, hd);
+            s.lineTo(-hw, hd);
+            s.closePath();
+            return s;
+        };
+
+        const makeRectHolePath = (hw, hd) => {
+            const p = new THREE.Path();
+            p.moveTo(-hw, -hd);
+            p.lineTo(-hw, hd);
+            p.lineTo(hw, hd);
+            p.lineTo(hw, -hd);
+            p.closePath();
+            return p;
+        };
+
+        const makeRoundedRectCeilingShape = (hw, hd, r) => {
+            const cr = Math.min(r, hw, hd);
+            const s = new THREE.Shape();
+            s.moveTo(-hw + cr, -hd);
+            s.lineTo(hw - cr, -hd);
+            s.quadraticCurveTo(hw, -hd, hw, -hd + cr);
+            s.lineTo(hw, hd - cr);
+            s.quadraticCurveTo(hw, hd, hw - cr, hd);
+            s.lineTo(-hw + cr, hd);
+            s.quadraticCurveTo(-hw, hd, -hw, hd - cr);
+            s.lineTo(-hw, -hd + cr);
+            s.quadraticCurveTo(-hw, -hd, -hw + cr, -hd);
+            s.closePath();
+            return s;
+        };
+
+        // Map (sx, sy, sz) in shape space -> world (+sy along X, +sz UP along Y, +sx along Z)
+        const buildCeilingSlabGeo = (shape, depth, bevel, uvHalfW, uvHalfD) => {
+            const innerDepth = bevel > 0 ? Math.max(0.004, depth - bevel * 2) : depth;
+            const geo =
+                depth > 0
+                    ? new THREE.ExtrudeGeometry(shape, {
+                        depth: innerDepth,
+                        bevelEnabled: bevel > 0,
+                        bevelThickness: bevel,
+                        bevelSize: bevel,
+                        bevelSegments: 2,
+                        curveSegments: 20,
+                    })
+                    : new THREE.ShapeGeometry(shape, 20);
+            if (depth > 0 && bevel > 0) {
+                geo.translate(0, 0, bevel);
+            }
+            const pos = geo.attributes.position;
+            const uv = geo.attributes.uv;
+            for (let i = 0; i < pos.count; i++) {
+                const sx = pos.getX(i);
+                const sy = pos.getY(i);
+                uv.setXY(
+                    i,
+                    (sx / uvHalfW) * 0.5 + 0.5,
+                    1.0 - ((sy / uvHalfD) * 0.5 + 0.5)
+                );
+            }
+            uv.needsUpdate = true;
+            geo.rotateX(-Math.PI / 2);
+            geo.rotateY(-Math.PI / 2);
+            return geo;
+        };
+
+        const roomHalfW = (C4.roomMaxZ - C4.roomMinZ) / 2; // 9.45m
+        const roomHalfD = (C4.roomMaxX - C4.roomMinX) / 2; // 5.80m
+        const roomCenterX = (C4.roomMinX + C4.roomMaxX) / 2; // 74.8m
+        const cofferHalfW = 7.25; // clean centered brown coffer (14.5m x 7.8m)
+        const cofferHalfD = 3.90;
+        const centerPopHalfW = 5.15; // clean centered floating cream POP panel (10.3m x 5.2m)
+        const centerPopHalfD = 2.60;
+        const yPopBase = 5.20;
+        const yBrownCoffer = 5.185;
+        const yOuterCreamPop = 5.04;
+        const yCenterCreamPop = 5.075;
+
+        // 2A. Full-room matte warm-cream upper structural slab (flush with all 4 walls at y = 5.20)
+        const cyberCeilingUpperTex = createCyberCeilingUpperBaseTexture();
+        const r4UpperBaseMesh = new THREE.Mesh(
+            buildCeilingSlabGeo(makeRectShape(roomHalfW, roomHalfD), 0, 0, roomHalfW, roomHalfD),
+            new THREE.MeshBasicMaterial({
+                map: cyberCeilingUpperTex,
+                toneMapped: false,
+                side: THREE.DoubleSide,
+            })
+        );
+        r4UpperBaseMesh.position.set(roomCenterX, yPopBase, C4.centerZ);
+        r4CeilingGroup.add(r4UpperBaseMesh);
+
+        // 2B. Rich Warm Walnut-Brown Recessed Coffer Tray (clean brown band framing the floating cream POP panel)
+        const brownCofferTex = createCyberCeilingDarkRecessTexture();
+        const r4BrownCofferMesh = new THREE.Mesh(
+            buildCeilingSlabGeo(
+                makeRectShape(cofferHalfW + 0.08, cofferHalfD + 0.08),
+                0,
+                0,
+                cofferHalfW + 0.08,
+                cofferHalfD + 0.08
+            ),
+            new THREE.MeshBasicMaterial({
+                map: brownCofferTex,
+                toneMapped: false,
+                side: THREE.DoubleSide,
+            })
+        );
+        r4BrownCofferMesh.position.set(roomCenterX, yBrownCoffer, C4.centerZ);
+        r4CeilingGroup.add(r4BrownCofferMesh);
+
+        // 2C. Clean Outer Dropped Warm-Cream POP Border (rectangular coffer opening, no busy jagged notches)
+        const outerPopShape = makeRectShape(roomHalfW, roomHalfD);
+        outerPopShape.holes.push(makeRectHolePath(cofferHalfW, cofferHalfD));
+
+        const outerFrameTex = createCyberCeilingOuterFrameTexture();
+        const outerPopFaceMat = new THREE.MeshBasicMaterial({
+            map: outerFrameTex,
+            toneMapped: false,
+        });
+        const outerPopVerticalMat = new THREE.MeshStandardMaterial({
+            color: 0x5c3c26, // rich warm walnut-brown vertical coffer step wall for crisp Brown+Cream contrast
+            emissive: 0x26150a,
+            emissiveIntensity: 0.25,
+            roughness: 0.50,
+            metalness: 0.08,
+        });
+        const r4OuterFrameMesh = new THREE.Mesh(
+            buildCeilingSlabGeo(
+                outerPopShape,
+                yPopBase - yOuterCreamPop,
+                0.006,
+                roomHalfW,
+                roomHalfD
+            ),
+            [outerPopFaceMat, outerPopVerticalMat]
+        );
+        r4OuterFrameMesh.position.set(roomCenterX, yOuterCreamPop, C4.centerZ);
+        r4CeilingGroup.add(r4OuterFrameMesh);
+
+        // 2D. Clean Floating Warm-Cream Center POP Panel with Warm Walnut-Brown Edge Molding
+        const centerPopShape = makeRoundedRectCeilingShape(centerPopHalfW, centerPopHalfD, 0.24);
+        const centerIslandTex = createCyberCeilingCenterIslandTexture();
+        const centerPopFaceMat = new THREE.MeshBasicMaterial({
+            map: centerIslandTex,
+            toneMapped: false,
+        });
+        const centerPopEdgeMat = new THREE.MeshStandardMaterial({
+            color: 0x543622,
+            emissive: 0x221309,
+            emissiveIntensity: 0.24,
+            roughness: 0.46,
+            metalness: 0.08,
+        });
+        const r4CenterIslandMesh = new THREE.Mesh(
+            buildCeilingSlabGeo(
+                centerPopShape,
+                yBrownCoffer - yCenterCreamPop,
+                0.008,
+                centerPopHalfW,
+                centerPopHalfD
+            ),
+            [centerPopFaceMat, centerPopEdgeMat]
+        );
+        r4CenterIslandMesh.position.set(roomCenterX, yCenterCreamPop, C4.centerZ);
+        r4CeilingGroup.add(r4CenterIslandMesh);
+
+        // 2E. ONLY ONE Subtle Faint Warm Cove LED Strip tucked cleanly inside the recessed brown coffer rim
+        const ceilLedCoreMat = new THREE.MeshBasicMaterial({
+            color: 0xf4dcba,
+            transparent: true,
+            opacity: 0.54,
+            toneMapped: false,
+        });
+        const ceilCobaltGlowTex = createCeilingCobaltGlowStripTexture();
+        r4DisposableTextures.push(ceilCobaltGlowTex);
+        const ceilCobaltHaloMat = new THREE.MeshBasicMaterial({
+            map: ceilCobaltGlowTex,
+            color: 0xdca052,
+            transparent: true,
+            opacity: 0.22,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        });
+
+        const addSinglePopCoveLoop = (xzPts, yPos) => {
+            for (let i = 0; i < xzPts.length; i++) {
+                const [x1, z1] = xzPts[i];
+                const [x2, z2] = xzPts[(i + 1) % xzPts.length];
+                const dx = x2 - x1;
+                const dz = z2 - z1;
+                const len = Math.hypot(dx, dz);
+                if (len < 0.001) continue;
+                const angleY = -Math.atan2(dz, dx);
+                const mx = (x1 + x2) / 2;
+                const mz = (z1 + z2) / 2;
+
+                const core = new THREE.Mesh(
+                    new THREE.BoxGeometry(len, 0.009, 0.012),
+                    ceilLedCoreMat
+                );
+                core.position.set(mx, yPos, mz);
+                core.rotation.y = angleY;
+                r4CeilingGroup.add(core);
+
+                const haloGeo = new THREE.PlaneGeometry(len + 0.04, 0.14);
+                haloGeo.rotateX(Math.PI / 2);
+                const halo = new THREE.Mesh(haloGeo, ceilCobaltHaloMat);
+                halo.position.set(mx, yPos - 0.004, mz);
+                halo.rotation.y = angleY;
+                r4CeilingHalosGroup.add(halo);
+            }
+        };
+
+        // Single understated recessed warm cove lining the brown coffer opening
+        addSinglePopCoveLoop(
+            [
+                [roomCenterX - cofferHalfD + 0.02, C4.centerZ - cofferHalfW + 0.02],
+                [roomCenterX - cofferHalfD + 0.02, C4.centerZ + cofferHalfW - 0.02],
+                [roomCenterX + cofferHalfD - 0.02, C4.centerZ + cofferHalfW - 0.02],
+                [roomCenterX + cofferHalfD - 0.02, C4.centerZ - cofferHalfW + 0.02],
+            ],
+            yOuterCreamPop + 0.032
+        );
+
+        // 2F. Minimalist 6 Recessed Warm Downlights (down from 15! Clean, calm, uncluttered luxury POP)
+        const r4PinOuterRimMat = new THREE.MeshBasicMaterial({ color: 0x6e513b, toneMapped: false });
+        const r4PinBezelMat = new THREE.MeshBasicMaterial({ color: 0xe8dccb, toneMapped: false });
+        const r4PinCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff8ea, toneMapped: false });
+        const r4PinHaloMat = new THREE.MeshBasicMaterial({
+            map: bulbGlowTex,
+            color: 0xf6d8aa,
+            transparent: true,
+            opacity: 0.26,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        });
+
+        const addCeilingPotLight = (wx, wy, wz, scale = 0.88) => {
+            const outerRim = new THREE.Mesh(
+                new THREE.RingGeometry(0.078 * scale, 0.098 * scale, 24),
+                r4PinOuterRimMat
+            );
+            outerRim.rotation.x = Math.PI / 2;
+            outerRim.position.set(wx, wy + 0.001, wz);
+            r4CeilingGroup.add(outerRim);
+
+            const bezel = new THREE.Mesh(
+                new THREE.RingGeometry(0.058 * scale, 0.080 * scale, 24),
+                r4PinBezelMat
+            );
+            bezel.rotation.x = Math.PI / 2;
+            bezel.position.set(wx, wy, wz);
+            r4CeilingGroup.add(bezel);
+
+            const disc = new THREE.Mesh(
+                new THREE.CircleGeometry(0.060 * scale, 20),
+                r4PinCoreMat
+            );
+            disc.rotation.x = Math.PI / 2;
+            disc.position.set(wx, wy - 0.002, wz);
+            r4CeilingGroup.add(disc);
+
+            const halo = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.42 * scale, 0.42 * scale),
+                r4PinHaloMat
+            );
+            halo.rotation.x = Math.PI / 2;
+            halo.position.set(wx, wy - 0.010, wz);
+            r4CeilingHalosGroup.add(halo);
+        };
+
+        // 4 balanced outer-cream POP border downlights (2 left, 2 right) + 2 subtle center-panel downlights = 6 total
+        [
+            [roomCenterX - 1.9, yOuterCreamPop - 0.002, C4.centerZ - 8.35],
+            [roomCenterX + 2.3, yOuterCreamPop - 0.002, C4.centerZ - 8.35],
+            [roomCenterX - 1.9, yOuterCreamPop - 0.002, C4.centerZ + 8.35],
+            [roomCenterX + 2.3, yOuterCreamPop - 0.002, C4.centerZ + 8.35],
+            [roomCenterX + 0.3, yCenterCreamPop - 0.002, C4.centerZ - 2.65],
+            [roomCenterX + 0.3, yCenterCreamPop - 0.002, C4.centerZ + 2.65],
+        ].forEach(([wx, wy, wz]) => addCeilingPotLight(wx, wy, wz, 0.88));
+
+        scene.add(r4CeilingGroup);
+        scene.add(r4CeilingHalosGroup);
+
+        // Soft warm champagne ambient bounce light illuminating Room 4 wood & floor
+        const r4CeilingCoveLight = new THREE.PointLight(0xf6dec0, 1.15, 22, 1.35);
+        r4CeilingCoveLight.position.set(roomCenterX, 4.65, C4.centerZ);
+        scene.add(r4CeilingCoveLight);
+
+        // Exclude additive ceiling halos from Room 4 marble floor mirror pass so reflection stays crisp
+        const origR4ReflectorBeforeRender = r4Reflector.onBeforeRender;
+        r4Reflector.onBeforeRender = function (...args) {
+            r4CeilingHalosGroup.visible = false;
+            origR4ReflectorBeforeRender.apply(this, args);
+            r4CeilingHalosGroup.visible = true;
+        };
+
+        // Clean warm cream-beige entry back wall around Portal 3 (matches Room 4 plaster walls)
+        const cyberWallMat = new THREE.MeshStandardMaterial({
+            color: 0xd2c3ae,
+            roughness: 0.65,
+            metalness: 0.04,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 0.45,
+        });
         const r4BackLeft = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 5.2), cyberWallMat);
         r4BackLeft.rotation.y = Math.PI / 2;
         r4BackLeft.position.set(69.0, 2.6, -39.35);
@@ -4202,108 +4599,1297 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
         r4BackRight.position.set(69.0, 2.6, -27.85);
         scene.add(r4BackRight);
 
-        // LEFT WALL MURAL: "CHAPTER 04 / THE NETWORK AGE" (00:59 - 01:02)
-        const networkMuralTex = createMuralTexture({
-            imageSrc: muralNetworkImg,
-            eyebrow: "CHAPTER 04",
-            eyebrowColor: "#54c8ff",
-            titleLines: ["THE NETWORK AGE"],
-            subtitle: "Build, break, repeat — hackathons, workshops and competitions",
-            subtitleStyle: "sans",
-            layout: "bottom-left",
-            scrimSide: "bottom",
-        });
-
-        const networkMural = new THREE.Mesh(
-            new THREE.PlaneGeometry(19.0, 5.2),
-            new THREE.MeshBasicMaterial({ map: networkMuralTex })
-        );
-        networkMural.position.set(78.5, 2.6, -43.05);
-        scene.add(networkMural);
-
-        // RIGHT WALL MURAL: "CHAPTER 05 / THE NEXT AGE" (01:05 - 01:09)
-        const nextMuralTex = createMuralTexture({
-            imageSrc: muralNextImg,
-            eyebrow: "CHAPTER 05",
-            eyebrowColor: "#54c8ff",
-            titleLines: ["THE NEXT AGE"],
-            subtitle: "Asia's largest technical & entrepreneurial festival — the 33rd edition",
-            subtitleStyle: "sans",
-            layout: "bottom-left",
-            scrimSide: "bottom",
-        });
-
-        const nextMural = new THREE.Mesh(
-            new THREE.PlaneGeometry(19.0, 5.2),
-            new THREE.MeshBasicMaterial({ map: nextMuralTex })
-        );
-        nextMural.rotation.y = Math.PI;
-        nextMural.position.set(78.5, 2.6, -24.15);
-        scene.add(nextMural);
-
-        // Clean sleek cyber wall header beams
-        const cyberBeamMat = new THREE.MeshStandardMaterial({ color: 0x162230, roughness: 0.7 });
-        const r4LeftBeam = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.24, 0.25), cyberBeamMat);
-        r4LeftBeam.position.set(78.5, 5.25, -43.05);
-        scene.add(r4LeftBeam);
-        const r4RightBeam = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.24, 0.25), cyberBeamMat);
-        r4RightBeam.position.set(78.5, 5.25, -24.15);
-        scene.add(r4RightBeam);
-
-        // CENTER FLOATING HOLOGRAPHIC "REGISTER NOW" ASSEMBLY (00:58 - 01:10)
+        // ========================================================================
+        // TRUE 3D ARCHITECTURAL CYBER STAFF WALL (18.9m wide x 5.2m tall)
+        // Exact studio-grade architectural finishing matching reference render
+        // ========================================================================
         const holoGroup = new THREE.Group();
-        holoGroup.position.set(80.6, 2.62, -33.6);
-        holoGroup.rotation.y = -Math.PI / 2; // Faces -X (toward entering camera)
+        holoGroup.position.set(80.6, 0, -33.6);
+        holoGroup.rotation.y = -Math.PI / 2;
 
-        // Back Translucent Glowing Cyan Glass Wing Panel (Neural Network + Humanoid Robot)
-        const wingTex = createHologramWingTexture();
-        const holoWings = new THREE.Mesh(
-            new THREE.PlaneGeometry(9.6, 4.15),
+        const makeRoundedRectShape = (w, h, r) => {
+            const shape = new THREE.Shape();
+            const hw = w / 2;
+            const hh = h / 2;
+            const cr = Math.min(r, hw, hh);
+            shape.moveTo(-hw + cr, -hh);
+            shape.lineTo(hw - cr, -hh);
+            shape.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+            shape.lineTo(hw, hh - cr);
+            shape.quadraticCurveTo(hw, hh, hw - cr, hh);
+            shape.lineTo(-hw + cr, hh);
+            shape.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+            shape.lineTo(-hw, -hh + cr);
+            shape.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+            return shape;
+        };
+
+        const makeNormalizedShapeGeo = (shape, w, h, offsetX = 0, offsetY = 0) => {
+            const geo = new THREE.ShapeGeometry(shape, 12);
+            const pos = geo.attributes.position;
+            const uv = geo.attributes.uv;
+            for (let i = 0; i < pos.count; i++) {
+                uv.setXY(i, (pos.getX(i) - offsetX + w / 2) / w, (pos.getY(i) - offsetY + h / 2) / h);
+            }
+            uv.needsUpdate = true;
+            return geo;
+        };
+
+        // 3A. Luminous Studio-Lit Brushed Silver-White Base Wall (edge-to-edge 18.9m x 5.2m)
+        const cyberBackWallTex = createCyberBackWallTexture();
+        const cyberBaseWall = new THREE.Mesh(
+            new THREE.PlaneGeometry(18.9, 5.2),
+            new THREE.MeshBasicMaterial({ map: cyberBackWallTex, toneMapped: false })
+        );
+        cyberBaseWall.position.set(0, 2.6, 0.0);
+        holoGroup.add(cyberBaseWall);
+
+        // 3B. 6 Soft Warm-Ivory Parabolic Studio Downlight Wall-Wash Cones
+        const coolWallWashTex = createCoolWallWashTexture();
+        const r4WallWashMat = new THREE.MeshBasicMaterial({
+            map: coolWallWashTex,
+            transparent: true,
+            opacity: 0.38,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+        });
+        r4DownlightOffsets.forEach((dx) => {
+            const wash = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 3.3), r4WallWashMat);
+            wash.position.set(dx, 3.62, 0.008);
+            holoGroup.add(wash);
+        });
+
+        // 3C. Sleek Narrow 3D Vertical Fluted Dark Espresso-Walnut Wood Slat Columns (flush into side walls at ±9.45)
+        const gunmetalTex = createGunmetalTexture();
+        const slatBackingMat = new THREE.MeshStandardMaterial({
+            color: 0x160c06,
+            roughness: 0.78,
+            metalness: 0.08,
+        });
+        const slatRibMat = new THREE.MeshStandardMaterial({
+            map: gunmetalTex,
+            color: 0x61422c,
+            emissive: 0x1c1008,
+            emissiveIntensity: 0.32,
+            roughness: 0.42,
+            metalness: 0.16,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 0.9,
+        });
+        const slatRibGeo = new THREE.BoxGeometry(0.062, 5.2, 0.14);
+
+        [-1, 1].forEach((side) => {
+            const backing = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 5.2), slatBackingMat);
+            backing.position.set(side * 8.95, 2.6, 0.006);
+            holoGroup.add(backing);
+
+            for (let sx = 8.48; sx <= 9.42; sx += 0.104) {
+                const rib = new THREE.Mesh(slatRibGeo, slatRibMat);
+                rib.position.set(side * sx, 2.6, 0.075);
+                holoGroup.add(rib);
+            }
+        });
+
+        // 3D. Extruded 3D Beveled Smoked-Walnut Architectural Wing Panels
+        const armorMat = new THREE.MeshStandardMaterial({
+            map: gunmetalTex,
+            color: 0x6b4830,
+            emissive: 0x1e1108,
+            emissiveIntensity: 0.34,
+            metalness: 0.14,
+            roughness: 0.42,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 0.85,
+        });
+        const armorInnerMat = new THREE.MeshStandardMaterial({
+            map: gunmetalTex,
+            color: 0x523522,
+            emissive: 0x170d06,
+            emissiveIntensity: 0.30,
+            metalness: 0.12,
+            roughness: 0.46,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 0.75,
+        });
+        const makeExtrudedPlate = (pts, depth, bevel, mat, zOffset = 0) => {
+            const s = new THREE.Shape();
+            pts.forEach(([px, py], idx) => (idx === 0 ? s.moveTo(px, py) : s.lineTo(px, py)));
+            s.closePath();
+            const g = new THREE.ExtrudeGeometry(s, {
+                depth,
+                bevelEnabled: bevel > 0,
+                bevelThickness: bevel,
+                bevelSize: bevel,
+                bevelSegments: 3,
+            });
+            const m = new THREE.Mesh(g, mat);
+            m.position.z = zOffset;
+            holoGroup.add(m);
+            return m;
+        };
+
+        // Top-Left: sleek diagonal architectural gunmetal notch (keeps bright silver exposed at far top-left under downlight!)
+        makeExtrudedPlate(
+            [
+                [-6.78, 4.66],
+                [-5.95, 5.20],
+                [-3.95, 5.20],
+                [-4.35, 4.66],
+            ],
+            0.09,
+            0.02,
+            armorMat,
+            0.005
+        );
+
+        // Top-Right: angular dark gunmetal corner plate catching the right-side warm ceiling downlight
+        makeExtrudedPlate(
+            [
+                [5.15, 5.20],
+                [8.44, 5.20],
+                [8.44, 4.98],
+                [7.55, 4.44],
+                [5.52, 4.44],
+            ],
+            0.095,
+            0.022,
+            armorMat,
+            0.005
+        );
+
+        // Bottom-Left & Bottom-Right stepped diagonal plinth armor plates with raised inner machined step
+        [-1, 1].forEach((side) => {
+            makeExtrudedPlate(
+                [
+                    [side * 8.44, 0.00],
+                    [side * 5.05, 0.00],
+                    [side * 6.82, 1.72],
+                    [side * 8.44, 1.72],
+                ],
+                0.105,
+                0.022,
+                armorMat,
+                0.005
+            );
+            makeExtrudedPlate(
+                [
+                    [side * 8.32, 0.14],
+                    [side * 5.42, 0.14],
+                    [side * 6.92, 1.54],
+                    [side * 8.32, 1.54],
+                ],
+                0.032,
+                0.012,
+                armorInnerMat,
+                0.12
+            );
+        });
+
+        // 3E. Faint Warm Champagne-Amber 3D Recessed Cove LED Strips (delicate & understated, NOT too bright)
+        const neonCoreMat = new THREE.MeshBasicMaterial({
+            color: 0xf7e1be,
+            transparent: true,
+            opacity: 0.72,
+            toneMapped: false,
+        });
+        const neonGlowTex = createNeonGlowStripTexture();
+        const neonHaloMat = new THREE.MeshBasicMaterial({
+            map: neonGlowTex,
+            color: 0xdf9e4c,
+            transparent: true,
+            opacity: 0.30,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        });
+        const softRimCoreMat = new THREE.MeshBasicMaterial({
+            color: 0xe4c08b,
+            transparent: true,
+            opacity: 0.46,
+            toneMapped: false,
+        });
+        const softRimHaloMat = new THREE.MeshBasicMaterial({
+            map: neonGlowTex,
+            color: 0xd69444,
+            transparent: true,
+            opacity: 0.20,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        });
+        const neonJointGeo = new THREE.SphereGeometry(0.009, 8, 8);
+
+        const addNeonPolyline = (
+            pts,
+            zPos,
+            coreRadius = 0.0085,
+            haloWidth = 0.20,
+            soft = false,
+            targetGroup = holoGroup
+        ) => {
+            const cMat = soft ? softRimCoreMat : neonCoreMat;
+            const hMat = soft ? softRimHaloMat : neonHaloMat;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const [x1, y1] = pts[i];
+                const [x2, y2] = pts[i + 1];
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const len = Math.hypot(dx, dy);
+                if (len < 0.001) continue;
+                const angle = Math.atan2(dy, dx);
+                const mx = (x1 + x2) / 2;
+                const my = (y1 + y2) / 2;
+
+                const core = new THREE.Mesh(
+                    new THREE.BoxGeometry(len, coreRadius * 2, coreRadius * 2),
+                    cMat
+                );
+                core.position.set(mx, my, zPos);
+                core.rotation.z = angle;
+                targetGroup.add(core);
+
+                const halo = new THREE.Mesh(new THREE.PlaneGeometry(len + 0.10, haloWidth), hMat);
+                halo.position.set(mx, my, zPos - 0.006);
+                halo.rotation.z = angle;
+                targetGroup.add(halo);
+            }
+            if (!soft) {
+                pts.forEach(([px, py]) => {
+                    const joint = new THREE.Mesh(neonJointGeo, cMat);
+                    joint.position.set(px, py, zPos);
+                    targetGroup.add(joint);
+                });
+            }
+        };
+
+        // Left & right vertical boundary warm cove strips bordering the fluted walnut columns
+        addNeonPolyline([[-8.44, 0.05], [-8.44, 5.18]], 0.14, 0.0085, 0.22);
+        addNeonPolyline([[8.44, 0.05], [8.44, 5.18]], 0.14, 0.0085, 0.22);
+
+        // Upper-left sculpted diagonal warm cove contour across the textured sandstone wing
+        addNeonPolyline([[-8.44, 3.56], [-6.78, 4.66], [-4.35, 4.66]], 0.135, 0.008, 0.20);
+
+        // Upper-right stepped diagonal warm cove contour tracing the top-right walnut corner
+        addNeonPolyline([[8.44, 4.98], [7.55, 4.44], [5.52, 4.44]], 0.135, 0.008, 0.20);
+
+        // Lower-left & lower-right diagonal plinth warm cove contours
+        addNeonPolyline([[-8.44, 1.72], [-6.82, 1.72], [-5.05, 0.05]], 0.142, 0.0085, 0.22);
+        addNeonPolyline([[8.44, 1.72], [6.82, 1.72], [5.05, 0.05]], 0.142, 0.0085, 0.22);
+
+        // Subtle continuous warm floor plinth LED bar
+        addNeonPolyline([[-8.44, 0.05], [8.44, 0.05]], 0.142, 0.009, 0.22);
+
+        // 3F. Left Wing: Floating 3D Brushed Champagne-Silver & Bronze "NAVONMESH '27" Emblem
+        const navonmeshEmblemTex = createNavonmesh3DEmblemTexture();
+        r4DisposableTextures.push(navonmeshEmblemTex);
+        const leftGlowBackdrop = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.0, 2.4),
             new THREE.MeshBasicMaterial({
-                map: wingTex,
+                map: bulbGlowTex,
+                color: 0xeec992,
                 transparent: true,
-                opacity: 0.88,
-                side: THREE.DoubleSide,
+                opacity: 0.20,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
             })
         );
-        holoWings.position.set(0, 0, -0.22);
-        holoGroup.add(holoWings);
+        leftGlowBackdrop.position.set(-6.58, 2.90, 0.02);
+        holoGroup.add(leftGlowBackdrop);
 
-        // Front Dark Midnight-Blue Interactive Register Screen
-        const registerPanelTex = createRegisterPanelTexture();
-        const registerPanel = new THREE.Mesh(
-            new THREE.PlaneGeometry(6.15, 3.55),
-            new THREE.MeshBasicMaterial({ map: registerPanelTex })
+        const navonmeshSign = new THREE.Mesh(
+            new THREE.PlaneGeometry(3.65, 1.60),
+            new THREE.MeshBasicMaterial({
+                map: navonmeshEmblemTex,
+                transparent: true,
+                toneMapped: false,
+            })
         );
-        registerPanel.position.set(0, 0.04, 0.06);
-        holoGroup.add(registerPanel);
-        stateRef.current.registerPanelMesh = registerPanel;
+        navonmeshSign.position.set(-6.58, 2.90, 0.11);
+        holoGroup.add(navonmeshSign);
+
+        // 3G. Right Wing: Warm Golden 3D Wireframe Edison Lightbulb + Brushed Antique-Bronze 3D Gear
+        const bulbGroup = new THREE.Group();
+        bulbGroup.position.set(6.58, 2.98, 0.06);
+
+        // Subtle soft warm-amber radial glow behind the wireframe bulb
+        const bulbWallHalo = new THREE.Mesh(
+            new THREE.PlaneGeometry(2.6, 2.8),
+            new THREE.MeshBasicMaterial({
+                map: bulbGlowTex,
+                color: 0xe6aa56,
+                transparent: true,
+                opacity: 0.30,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+            })
+        );
+        bulbWallHalo.position.set(0, 0.14, -0.025);
+        bulbGroup.add(bulbWallHalo);
+
+        // Classic smooth rounded Edison bulb silhouette in 3D geodesic wireframe
+        const bulbVerts = [];
+        const bulbRings = [
+            { y: 0.86, r: 0.001, segs: 1 },
+            { y: 0.78, r: 0.36, segs: 10 },
+            { y: 0.56, r: 0.64, segs: 14 },
+            { y: 0.26, r: 0.71, segs: 14 },
+            { y: -0.04, r: 0.60, segs: 12 },
+            { y: -0.32, r: 0.38, segs: 10 },
+            { y: -0.56, r: 0.24, segs: 8 },
+            { y: -0.72, r: 0.20, segs: 8 },
+        ];
+        const ringNodes = bulbRings.map((ring) => {
+            const pts = [];
+            for (let i = 0; i < ring.segs; i++) {
+                const a = (i / ring.segs) * Math.PI * 2;
+                const vx = Math.cos(a) * ring.r;
+                const vz = 0.05 + Math.abs(Math.sin(a)) * ring.r * 0.42;
+                pts.push(new THREE.Vector3(vx, ring.y, vz));
+            }
+            return pts;
+        });
+
+        for (let r = 0; r < ringNodes.length; r++) {
+            const curr = ringNodes[r];
+            for (let i = 0; i < curr.length; i++) {
+                if (curr.length > 1) {
+                    const nextPt = curr[(i + 1) % curr.length];
+                    bulbVerts.push(curr[i].x, curr[i].y, curr[i].z, nextPt.x, nextPt.y, nextPt.z);
+                }
+                if (r < ringNodes.length - 1) {
+                    const below = ringNodes[r + 1];
+                    const bIdx1 = Math.floor((i / curr.length) * below.length) % below.length;
+                    const bIdx2 = (bIdx1 + 1) % below.length;
+                    bulbVerts.push(curr[i].x, curr[i].y, curr[i].z, below[bIdx1].x, below[bIdx1].y, below[bIdx1].z);
+                    bulbVerts.push(curr[i].x, curr[i].y, curr[i].z, below[bIdx2].x, below[bIdx2].y, below[bIdx2].z);
+                }
+            }
+        }
+        const filamentCenter = new THREE.Vector3(0, 0.24, 0.22);
+        [2, 3, 4].forEach((ri) => {
+            ringNodes[ri].forEach((pt, idx) => {
+                if (idx % 3 === 0) {
+                    bulbVerts.push(filamentCenter.x, filamentCenter.y, filamentCenter.z, pt.x, pt.y, pt.z);
+                }
+            });
+        });
+
+        const bulbLineGeo = new THREE.BufferGeometry();
+        bulbLineGeo.setAttribute("position", new THREE.Float32BufferAttribute(bulbVerts, 3));
+        const bulbWire = new THREE.LineSegments(
+            bulbLineGeo,
+            new THREE.LineBasicMaterial({
+                color: 0xf4cb88,
+                transparent: true,
+                opacity: 0.86,
+                toneMapped: false,
+            })
+        );
+        bulbGroup.add(bulbWire);
+
+        // Warm champagne-cream 3D constellation node dots
+        const bulbNodeGeo = new THREE.SphereGeometry(0.016, 8, 8);
+        const bulbNodeMat = new THREE.MeshBasicMaterial({ color: 0xfff5df, toneMapped: false });
+        ringNodes.forEach((pts) => {
+            pts.forEach((pt) => {
+                const dot = new THREE.Mesh(bulbNodeGeo, bulbNodeMat);
+                dot.position.copy(pt);
+                bulbGroup.add(dot);
+            });
+        });
+
+        // 4 Stacked Warm-Gold 3D Screw-Base Coils + contact tip
+        const screwMat = new THREE.MeshBasicMaterial({ color: 0xeac280, toneMapped: false });
+        [0, 1, 2, 3].forEach((idx) => {
+            const rad = 0.20 - idx * 0.015;
+            const coil = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.016, 8, 26), screwMat);
+            coil.rotation.x = Math.PI / 2;
+            coil.scale.set(1, 0.45, 1);
+            coil.position.set(0, -0.77 - idx * 0.068, 0.09);
+            bulbGroup.add(coil);
+        });
+        const bulbTip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), screwMat);
+        bulbTip.scale.set(1.2, 0.55, 0.55);
+        bulbTip.position.set(0, -1.03, 0.09);
+        bulbGroup.add(bulbTip);
+        holoGroup.add(bulbGroup);
+
+        // Gleaming Multi-Tier Brushed Antique-Bronze 3D 10-Tooth Gear (lower-right corner)
+        const makeSteelGearShape = (outerR, innerR, holeR, teeth) => {
+            const s = new THREE.Shape();
+            const step = (Math.PI * 2) / teeth;
+            for (let i = 0; i < teeth; i++) {
+                const a0 = i * step;
+                const a1 = a0 + step * 0.18;
+                const a2 = a0 + step * 0.30;
+                const a3 = a0 + step * 0.70;
+                const a4 = a0 + step * 0.82;
+                if (i === 0) s.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+                s.lineTo(Math.cos(a1) * innerR, Math.sin(a1) * innerR);
+                s.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+                s.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+                s.lineTo(Math.cos(a4) * innerR, Math.sin(a4) * innerR);
+            }
+            s.closePath();
+            const hole = new THREE.Path();
+            hole.absarc(0, 0, holeR, 0, Math.PI * 2, true);
+            s.holes.push(hole);
+            return s;
+        };
+
+        const cyberGearGroup = new THREE.Group();
+        cyberGearGroup.position.set(7.42, 1.08, 0.13);
+
+        const cyberGearMat = new THREE.MeshStandardMaterial({
+            map: gunmetalTex,
+            color: 0xb69776,
+            emissive: 0x362415,
+            emissiveIntensity: 0.44,
+            metalness: 0.52,
+            roughness: 0.28,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 1.45,
+        });
+        const gearOuterBody = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(makeSteelGearShape(0.60, 0.46, 0.26, 10), {
+                depth: 0.08,
+                bevelEnabled: true,
+                bevelThickness: 0.02,
+                bevelSize: 0.02,
+                bevelSegments: 3,
+            }),
+            cyberGearMat
+        );
+        cyberGearGroup.add(gearOuterBody);
+
+        const gearCollar = new THREE.Mesh(
+            new THREE.TorusGeometry(0.32, 0.032, 12, 32),
+            new THREE.MeshStandardMaterial({
+                color: 0xd4b998,
+                emissive: 0x302013,
+                emissiveIntensity: 0.36,
+                metalness: 0.48,
+                roughness: 0.24,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 1.45,
+            })
+        );
+        gearCollar.position.z = 0.095;
+        cyberGearGroup.add(gearCollar);
+        const cyberGearMesh = cyberGearGroup;
+        holoGroup.add(cyberGearGroup);
+
+        // 3H. Center Stepped-Crown 3D Dark Smoked-Walnut Display Chamber (9.50m wide x 4.42m tall, y=0.36..4.78)
+        const chamberW = 9.50;
+        const chamberH = 4.42;
+        const chamberCY = 2.57; // spans y = 0.36..4.78
+        const makeSteppedChamberShape = (inset = 0) => {
+            const hw = chamberW / 2 - inset;
+            const hh = chamberH / 2 - inset;
+            const c = Math.max(0.1, 0.36 - inset * 0.5);
+            const shoulderY = hh - 0.26;
+            const crownHalfW = 1.92;
+            const slopeW = 0.28;
+            const s = new THREE.Shape();
+            s.moveTo(-hw + c, -hh);
+            s.lineTo(hw - c, -hh);
+            s.lineTo(hw, -hh + c);
+            s.lineTo(hw, shoulderY - 0.50);
+            s.lineTo(hw - 0.50, shoulderY);
+            s.lineTo(crownHalfW + slopeW, shoulderY);
+            s.lineTo(crownHalfW, hh);
+            s.lineTo(-crownHalfW, hh);
+            s.lineTo(-crownHalfW - slopeW, shoulderY);
+            s.lineTo(-hw + 0.50, shoulderY);
+            s.lineTo(-hw, shoulderY - 0.50);
+            s.lineTo(-hw, -hh + c);
+            s.closePath();
+            return s;
+        };
+
+        const chamberShape = makeSteppedChamberShape(0);
+        const chamberHousing = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(chamberShape, {
+                depth: 0.14,
+                bevelEnabled: true,
+                bevelThickness: 0.022,
+                bevelSize: 0.022,
+                bevelSegments: 3,
+            }),
+            new THREE.MeshStandardMaterial({
+                map: gunmetalTex,
+                color: 0x4b3120,
+                emissive: 0x160c06,
+                emissiveIntensity: 0.30,
+                metalness: 0.16,
+                roughness: 0.40,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.9,
+            })
+        );
+        chamberHousing.position.set(0, chamberCY, 0.005);
+        holoGroup.add(chamberHousing);
+
+        // Front smoked-walnut wood backdrop + classy wide-tracked warm-ivory section dividers
+        const chamberBackdropTex = createCenterChamberBackdropTexture();
+        r4DisposableTextures.push(chamberBackdropTex);
+        const chamberFace = new THREE.Mesh(
+            makeNormalizedShapeGeo(makeSteppedChamberShape(0.02), chamberW - 0.04, chamberH - 0.04),
+            new THREE.MeshBasicMaterial({ map: chamberBackdropTex, toneMapped: false })
+        );
+        chamberFace.position.set(0, chamberCY, 0.171);
+        holoGroup.add(chamberFace);
+        stateRef.current.registerPanelMesh = chamberFace;
+
+        // Very faint warm-amber backlight outline around the 12 stepped chamber vertices
+        const chamberPerimeterPts = chamberShape.curves.map((c) => [c.v1.x, c.v1.y + chamberCY]);
+        if (chamberPerimeterPts.length > 0) {
+            chamberPerimeterPts.push(chamberPerimeterPts[0]);
+            addNeonPolyline(chamberPerimeterPts, 0.172, 0.005, 0.16, true);
+        }
+
+        // 3I. 17 Individual Smoked-Espresso Glass 3D Beveled Staff Plaques (Native Full-Res Original Photos!)
+        const plaqueBodyMat = new THREE.MeshStandardMaterial({
+            color: 0x26160d,
+            metalness: 0.22,
+            roughness: 0.36,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 0.85,
+        });
+        const plaqueShadowMat = new THREE.MeshBasicMaterial({
+            color: 0x0c0603,
+            transparent: true,
+            opacity: 0.58,
+            depthWrite: false,
+        });
+        const cardGlassTopTex = createStaffCardGlassTexture(true);
+        const cardGlassStdTex = createStaffCardGlassTexture(false);
+        r4DisposableTextures.push(cardGlassTopTex, cardGlassStdTex);
+
+        const addStaffPlaque3D = (
+            person,
+            cx,
+            cy,
+            cardW,
+            cardH,
+            photoW,
+            photoH,
+            isTop,
+            targetGroup = holoGroup,
+            baseZ = 0.172
+        ) => {
+            const cardGroup = new THREE.Group();
+            cardGroup.position.set(cx, cy, baseZ);
+
+            // Soft ambient drop shadow behind floating 3D plaque
+            const shadowShape = makeRoundedRectShape(cardW + 0.05, cardH + 0.05, 0.07);
+            const shadowMesh = new THREE.Mesh(new THREE.ShapeGeometry(shadowShape, 8), plaqueShadowMat);
+            shadowMesh.position.set(0.022, -0.028, 0.001);
+            cardGroup.add(shadowMesh);
+
+            // Real 3D Extruded Beveled Card Plaque Housing
+            const cardShape = makeRoundedRectShape(cardW, cardH, 0.06);
+            const cardBody = new THREE.Mesh(
+                new THREE.ExtrudeGeometry(cardShape, {
+                    depth: 0.032,
+                    bevelEnabled: true,
+                    bevelThickness: 0.009,
+                    bevelSize: 0.009,
+                    bevelSegments: 2,
+                }),
+                plaqueBodyMat
+            );
+            cardBody.position.z = 0.004;
+            cardGroup.add(cardBody);
+
+            // Sleek Smoked-Glass Bezel Face with Muted Steel-Blue Rim & Top Glass Sheen
+            const glassFace = new THREE.Mesh(
+                makeNormalizedShapeGeo(cardShape, cardW, cardH),
+                new THREE.MeshBasicMaterial({
+                    map: isTop ? cardGlassTopTex : cardGlassStdTex,
+                    transparent: true,
+                    toneMapped: false,
+                })
+            );
+            glassFace.position.z = 0.047;
+            cardGroup.add(glassFace);
+
+            // High-DPI Aspect-Matched Sharpened Portrait Texture (toneMapped: false)
+            const photoTex = createStaffPhotoTexture(person.image, photoW / photoH);
+            r4DisposableTextures.push(photoTex);
+
+            const photoGeo = makeNormalizedShapeGeo(makeRoundedRectShape(photoW, photoH, 0.036), photoW, photoH);
+            const photoMesh = new THREE.Mesh(
+                photoGeo,
+                new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false })
+            );
+            const photoTopPad = 0.044;
+            const photoCenterY = (cardH - photoH) / 2 - photoTopPad;
+            photoMesh.position.set(0, photoCenterY, 0.050);
+            cardGroup.add(photoMesh);
+
+            // Crisp High-DPI Aspect-Matched Nameplate directly below photo
+            const nameplateW = cardW - 0.04;
+            const nameplateH = Math.max(0.28, cardH - photoH - 0.072);
+            const nameplateTex = createStaffNameplateTexture(
+                person.name,
+                person.role,
+                isTop,
+                nameplateW / nameplateH
+            );
+            r4DisposableTextures.push(nameplateTex);
+            const nameplateMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(nameplateW, nameplateH),
+                new THREE.MeshBasicMaterial({
+                    map: nameplateTex,
+                    transparent: true,
+                    toneMapped: false,
+                })
+            );
+            nameplateMesh.position.set(0, -cardH / 2 + nameplateH / 2 + 0.020, 0.050);
+            cardGroup.add(nameplateMesh);
+
+            targetGroup.add(cardGroup);
+        };
+
+        // Row 1 (Topmost): Dr. S. B. Somani (Principal) & Dr. S. S. Jadhao (Convener)
+        const topMentors = DEFAULT_CENTER_WALL_STAFF.mentors;
+        const topCardW = 1.48;
+        const topCardH = 1.12;
+        const topGap = 0.34;
+        const topTotalW = topMentors.length * topCardW + (topMentors.length - 1) * topGap;
+        topMentors.forEach((person, idx) => {
+            const cx = -topTotalW / 2 + topCardW / 2 + idx * (topCardW + topGap);
+            addStaffPlaque3D(person, cx, 4.08, topCardW, topCardH, 0.96, 0.74, true);
+        });
+
+        // Row 2 (Middle): All 7 HODs
+        const hodList = DEFAULT_CENTER_WALL_STAFF.hods;
+        const hodCardW = 1.14;
+        const hodCardH = 1.16;
+        const hodGap = 0.14;
+        const hodTotalW = hodList.length * hodCardW + (hodList.length - 1) * hodGap;
+        hodList.forEach((person, idx) => {
+            const cx = -hodTotalW / 2 + hodCardW / 2 + idx * (hodCardW + hodGap);
+            addStaffPlaque3D(person, cx, 2.56, hodCardW, hodCardH, 0.92, 0.76, false);
+        });
+
+        // Row 3 (Bottom): All 8 Faculty Advisors
+        const facList = DEFAULT_CENTER_WALL_STAFF.faculty;
+        const facCardW = 1.00;
+        const facCardH = 1.14;
+        const facGap = 0.125;
+        const facTotalW = facList.length * facCardW + (facList.length - 1) * facGap;
+        facList.forEach((person, idx) => {
+            const cx = -facTotalW / 2 + facCardW / 2 + idx * (facCardW + facGap);
+            addStaffPlaque3D(person, cx, 1.04, facCardW, facCardH, 0.84, 0.74, false);
+        });
 
         scene.add(holoGroup);
 
-        // Floating Crisp White/Cyan Ambient Data Particles inside Room 4/5 (00:58 - 01:10)
-        const snowCount = 240;
-        const snowPos = new Float32Array(snowCount * 3);
-        for (let i = 0; i < snowCount; i++) {
-            snowPos[i * 3] = 69.5 + Math.random() * 18;
-            snowPos[i * 3 + 1] = 0.25 + Math.random() * 5.2;
-            snowPos[i * 3 + 2] = -42.6 + Math.random() * 18;
-        }
-        const snowGeo = new THREE.BufferGeometry();
-        snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-        const room4Snow = new THREE.Points(
-            snowGeo,
-            new THREE.PointsMaterial({ color: 0xe6f8ff, size: 0.09, transparent: true, opacity: 0.85 })
-        );
-        scene.add(room4Snow);
+        // ========================================================================
+        // TRUE 3D ARCHITECTURAL CYBER CORE TEAM WALL (LEFT SIDE WALL, 11.6m x 5.2m)
+        // Spans exact Room 4 interior x = 69.0..80.6 at z = -43.05, facing +Z
+        // Row 1: Institute Coordinators | Executive Council | Management Heads
+        // Rows 2 & 3: All remaining Core Team Coordinators
+        // ========================================================================
+        const coreTeamGroup = new THREE.Group();
+        coreTeamGroup.position.set(74.8, 0, -43.05);
 
-        const r4Light1 = new THREE.PointLight(0xd8f3ff, 2.8, 32);
-        r4Light1.position.set(75.5, 4.6, -33.6);
+        // 4A. Luminous Studio-Lit Brushed Silver-White Base Wall (11.6m x 5.2m)
+        const coreTeamBackWallTex = createCoreTeamBackWallTexture();
+        r4DisposableTextures.push(coreTeamBackWallTex);
+        const coreTeamBaseWall = new THREE.Mesh(
+            new THREE.PlaneGeometry(11.6, 5.2),
+            new THREE.MeshBasicMaterial({ map: coreTeamBackWallTex, toneMapped: false })
+        );
+        coreTeamBaseWall.position.set(0, 2.6, 0.0);
+        coreTeamGroup.add(coreTeamBaseWall);
+
+        // 4B. 3 Matte-Black Cylindrical Surface-Mounted Ceiling Spotlights + 4 Balanced Wall-Wash Cones
+        const ctSpotBodyMat = new THREE.MeshStandardMaterial({
+            color: 0x161618,
+            metalness: 0.35,
+            roughness: 0.42,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 0.9,
+        });
+        const ctSpotLensMat = new THREE.MeshBasicMaterial({ color: 0xffecc6, toneMapped: false });
+        const ctSpotWashMat = new THREE.MeshBasicMaterial({
+            map: coolWallWashTex,
+            transparent: true,
+            opacity: 0.58,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+        });
+
+        [-3.94, -1.28, 1.28, 3.94].forEach((dx) => {
+            const wash = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.2), r4WallWashMat);
+            wash.position.set(dx, 3.62, 0.008);
+            coreTeamGroup.add(wash);
+        });
+
+        // 4C. Sleek 3D Vertical Fluted Dark Metallic Slat Columns bordering the Core Team Chamber
+        // Right flank stops cleanly at +5.62m so it meets the Center Wall slats at x=80.455m without colliding
+        const ctSlatRibGeo = new THREE.BoxGeometry(0.058, 5.2, 0.12);
+        const ctLeftSlatBacking = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 5.2), slatBackingMat);
+        ctLeftSlatBacking.position.set(-5.46, 2.6, 0.006);
+        coreTeamGroup.add(ctLeftSlatBacking);
+        for (let sx = -5.73; sx <= -5.21; sx += 0.102) {
+            const rib = new THREE.Mesh(ctSlatRibGeo, slatRibMat);
+            rib.position.set(sx, 2.6, 0.065);
+            coreTeamGroup.add(rib);
+        }
+
+        const ctRightSlatBacking = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 5.2), slatBackingMat);
+        ctRightSlatBacking.position.set(5.40, 2.6, 0.006);
+        coreTeamGroup.add(ctRightSlatBacking);
+        for (let sx = 5.23; sx <= 5.62; sx += 0.095) {
+            const rib = new THREE.Mesh(ctSlatRibGeo, slatRibMat);
+            rib.position.set(sx, 2.6, 0.065);
+            coreTeamGroup.add(rib);
+        }
+
+        // 4D. Electric-Blue 3D Neon LED Cove Channels (vertical borders + continuous floor plinth LED)
+        addNeonPolyline([[-5.14, 0.05], [-5.14, 5.18]], 0.128, 0.011, 0.34, false, coreTeamGroup);
+        addNeonPolyline([[5.14, 0.05], [5.14, 5.18]], 0.128, 0.011, 0.34, false, coreTeamGroup);
+        addNeonPolyline([[-5.14, 0.05], [5.14, 0.05]], 0.130, 0.012, 0.34, false, coreTeamGroup);
+
+        // 4E. Chamfered 3D Obsidian-Navy Core Team Display Chamber (9.96m wide x 4.66m tall, y=0.26..4.92)
+        const ctChamberW = 9.96;
+        const ctChamberH = 4.66;
+        const ctChamberCY = 2.59;
+        const makeCoreTeamChamberShape = (inset = 0) => {
+            const hw = ctChamberW / 2 - inset;
+            const hh = ctChamberH / 2 - inset;
+            const c = Math.max(0.08, 0.20 - inset * 0.5);
+            const s = new THREE.Shape();
+            s.moveTo(-hw + c, -hh);
+            s.lineTo(hw - c, -hh);
+            s.lineTo(hw, -hh + c);
+            s.lineTo(hw, hh - c);
+            s.lineTo(hw - c, hh);
+            s.lineTo(-hw + c, hh);
+            s.lineTo(-hw, hh - c);
+            s.lineTo(-hw, -hh + c);
+            s.closePath();
+            return s;
+        };
+
+        const ctChamberShape = makeCoreTeamChamberShape(0);
+        const ctChamberHousing = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(ctChamberShape, {
+                depth: 0.12,
+                bevelEnabled: true,
+                bevelThickness: 0.02,
+                bevelSize: 0.02,
+                bevelSegments: 3,
+            }),
+            new THREE.MeshStandardMaterial({
+                color: 0x0b192e,
+                metalness: 0.45,
+                roughness: 0.28,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 1.1,
+            })
+        );
+        ctChamberHousing.position.set(0, ctChamberCY, 0.005);
+        coreTeamGroup.add(ctChamberHousing);
+
+        const ctBackdropTex = createCoreTeamChamberBackdropTexture();
+        r4DisposableTextures.push(ctBackdropTex);
+        const ctChamberFace = new THREE.Mesh(
+            makeNormalizedShapeGeo(
+                makeCoreTeamChamberShape(0.02),
+                ctChamberW - 0.04,
+                ctChamberH - 0.04
+            ),
+            new THREE.MeshBasicMaterial({ map: ctBackdropTex, toneMapped: false })
+        );
+        ctChamberFace.position.set(0, ctChamberCY, 0.151);
+        coreTeamGroup.add(ctChamberFace);
+
+        // Soft diffused electric-blue backlight rim outlining all 8 chamfered vertices
+        const ctPerimeterPts = ctChamberShape.curves.map((c) => [c.v1.x, c.v1.y + ctChamberCY]);
+        if (ctPerimeterPts.length > 0) {
+            ctPerimeterPts.push(ctPerimeterPts[0]);
+            addNeonPolyline(ctPerimeterPts, 0.152, 0.006, 0.26, true, coreTeamGroup);
+        }
+
+        // 4E. 2 Lush 3D Potted Indoor Plants in Matte Cream Ceramic Planters flanking both fluted walnut columns
+        const planterPotMat = new THREE.MeshStandardMaterial({
+            color: 0xdccdb9,
+            emissive: 0x3b3126,
+            emissiveIntensity: 0.24,
+            roughness: 0.68,
+            metalness: 0.04,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 0.65,
+        });
+        const planterSoilMat = new THREE.MeshStandardMaterial({ color: 0x261a11, roughness: 0.95 });
+        const leafMats = [
+            new THREE.MeshStandardMaterial({ color: 0x2d5424, emissive: 0x0d1c0a, emissiveIntensity: 0.35, roughness: 0.52, side: THREE.DoubleSide }),
+            new THREE.MeshStandardMaterial({ color: 0x3f6e2f, emissive: 0x13240d, emissiveIntensity: 0.35, roughness: 0.48, side: THREE.DoubleSide }),
+            new THREE.MeshStandardMaterial({ color: 0x528539, emissive: 0x182c10, emissiveIntensity: 0.35, roughness: 0.45, side: THREE.DoubleSide }),
+        ];
+
+        // Tapered smooth botanical palm/dracaena leaf geometry curving gently outward
+        const makeCurvedLeafGeo = (len, width, arch) => {
+            const segs = 7;
+            const positions = [];
+            const indices = [];
+            for (let i = 0; i <= segs; i++) {
+                const t = i / segs;
+                const y = t * len;
+                const z = Math.pow(t, 1.85) * arch;
+                const hw = Math.sin(Math.pow(t, 0.72) * Math.PI) * (width * 0.5);
+                positions.push(-hw, y, z, hw, y, z);
+                if (i < segs) {
+                    const a = i * 2;
+                    indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+                }
+            }
+            const g = new THREE.BufferGeometry();
+            g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+            g.setIndex(indices);
+            g.computeVertexNormals();
+            return g;
+        };
+
+        const potProfile = [
+            new THREE.Vector2(0.0, 0.0),
+            new THREE.Vector2(0.165, 0.0),
+            new THREE.Vector2(0.205, 0.14),
+            new THREE.Vector2(0.215, 0.38),
+            new THREE.Vector2(0.205, 0.52),
+            new THREE.Vector2(0.185, 0.53),
+            new THREE.Vector2(0.175, 0.48),
+        ];
+        const planterPotGeo = new THREE.LatheGeometry(potProfile, 24);
+        const leafGeos = [
+            makeCurvedLeafGeo(0.95, 0.13, 0.46),
+            makeCurvedLeafGeo(1.18, 0.12, 0.38),
+            makeCurvedLeafGeo(0.76, 0.11, 0.52),
+        ];
+
+        const buildLuxuryPottedPlant = (px, pz, seed, targetGroup = coreTeamGroup) => {
+            const pGroup = new THREE.Group();
+            pGroup.position.set(px, 0.0, pz);
+
+            // Soft contact shadow on matte brown floor under planter
+            const shadowDisc = new THREE.Mesh(
+                new THREE.CircleGeometry(0.32, 20),
+                new THREE.MeshBasicMaterial({ color: 0x1a120a, transparent: true, opacity: 0.32, depthWrite: false })
+            );
+            shadowDisc.rotation.x = -Math.PI / 2;
+            shadowDisc.position.y = 0.008;
+            pGroup.add(shadowDisc);
+
+            // Matte cream ceramic cylindrical planter pot
+            const pot = new THREE.Mesh(planterPotGeo, planterPotMat);
+            pGroup.add(pot);
+
+            // Dark potting soil disc inside top rim
+            const soil = new THREE.Mesh(new THREE.CircleGeometry(0.18, 16), planterSoilMat);
+            soil.rotation.x = -Math.PI / 2;
+            soil.position.y = 0.485;
+            pGroup.add(soil);
+
+            // 3 tiers of lush arching green foliage leaves (~28 blades)
+            const tiers = [
+                { count: 10, tilt: 0.48, scale: 0.92, geoIdx: 2, yBase: 0.47 },
+                { count: 11, tilt: 0.30, scale: 1.04, geoIdx: 0, yBase: 0.48 },
+                { count: 8, tilt: 0.14, scale: 1.00, geoIdx: 1, yBase: 0.50 },
+            ];
+            tiers.forEach((tier, tIdx) => {
+                for (let i = 0; i < tier.count; i++) {
+                    const angle = (i / tier.count) * Math.PI * 2 + tIdx * 0.55 + seed;
+                    const blade = new THREE.Mesh(
+                        leafGeos[tier.geoIdx],
+                        leafMats[(i + tIdx) % leafMats.length]
+                    );
+                    const rOff = 0.03 + (i % 3) * 0.022;
+                    blade.position.set(Math.sin(angle) * rOff, tier.yBase, Math.cos(angle) * rOff);
+                    blade.rotation.order = "YXZ";
+                    blade.rotation.y = angle;
+                    blade.rotation.x = tier.tilt + ((i % 3) - 1) * 0.05;
+                    blade.scale.setScalar(tier.scale * (0.92 + (i % 4) * 0.05));
+                    pGroup.add(blade);
+                }
+            });
+            targetGroup.add(pGroup);
+        };
+
+        buildLuxuryPottedPlant(-5.38, 0.42, 0.3);
+        buildLuxuryPottedPlant(5.26, 0.42, 1.9);
+
+        // 4F. 17 Individual 3D Smoked-Glass Beveled Core Team Plaques (Native Full-Res Photos!)
+        // Row 1 (6 Leadership Members in 3 exact pairs):
+        // [Rutuja Deshmukh, Atharva Tayade] | [Nihal Kankal, Vedant Darokar] | [Abhishek Kanherkar, Gayatri Rode]
+        const ctRow1X = [-3.84, -2.44, -0.70, 0.70, 2.44, 3.84];
+        DEFAULT_LEFT_WALL_CORE_TEAM.row1.forEach((person, idx) => {
+            addStaffPlaque3D(
+                person,
+                ctRow1X[idx],
+                3.71,
+                1.26,
+                1.14,
+                0.92,
+                0.75,
+                true,
+                coreTeamGroup,
+                0.152
+            );
+        });
+
+        // Row 2 (6 Remaining Coordinators)
+        const ctRow2List = DEFAULT_LEFT_WALL_CORE_TEAM.row2;
+        const ctCardW = 1.24;
+        const ctCardH = 1.14;
+        const ctRow2Gap = 0.22;
+        const ctRow2TotalW = ctRow2List.length * ctCardW + (ctRow2List.length - 1) * ctRow2Gap;
+        ctRow2List.forEach((person, idx) => {
+            const cx = -ctRow2TotalW / 2 + ctCardW / 2 + idx * (ctCardW + ctRow2Gap);
+            addStaffPlaque3D(
+                person,
+                cx,
+                2.21,
+                ctCardW,
+                ctCardH,
+                0.90,
+                0.74,
+                false,
+                coreTeamGroup,
+                0.152
+            );
+        });
+
+        // Row 3 (5 Remaining Coordinators, centered symmetrically)
+        const ctRow3List = DEFAULT_LEFT_WALL_CORE_TEAM.row3;
+        const ctRow3Gap = 0.26;
+        const ctRow3TotalW = ctRow3List.length * ctCardW + (ctRow3List.length - 1) * ctRow3Gap;
+        ctRow3List.forEach((person, idx) => {
+            const cx = -ctRow3TotalW / 2 + ctCardW / 2 + idx * (ctCardW + ctRow3Gap);
+            addStaffPlaque3D(
+                person,
+                cx,
+                0.93,
+                ctCardW,
+                ctCardH,
+                0.90,
+                0.74,
+                false,
+                coreTeamGroup,
+                0.152
+            );
+        });
+
+        scene.add(coreTeamGroup);
+
+        // ========================================================================
+        // TRUE 3D ARCHITECTURAL WALNUT & BEIGE CAMPUS MAP WALL (RIGHT SIDE WALL, 11.6m x 5.2m)
+        // Spans exact Room 4 interior x = 69.0..80.6 at z = -24.15, facing -Z (rotation.y = PI)
+        // Exact architectural twin of Room 4 infrastructure: warm cream-beige plaster +
+        // 3 matte-black spotlights + fluted dark walnut slats + 2 lush potted indoor plants +
+        // chamfered smoked-walnut board + 6 interactive 3D venue buttons + illuminated campus map
+        // ========================================================================
+        const campusMapGroup = new THREE.Group();
+        campusMapGroup.position.set(74.8, 0, -24.15);
+        campusMapGroup.rotation.y = Math.PI;
+
+        // 5A. Matching Warm Cream-Beige Architectural Plaster Base Wall (11.6m x 5.2m)
+        const cmBaseWall = new THREE.Mesh(
+            new THREE.PlaneGeometry(11.6, 5.2),
+            new THREE.MeshBasicMaterial({ map: coreTeamBackWallTex, toneMapped: false })
+        );
+        cmBaseWall.position.set(0, 2.6, 0.0);
+        campusMapGroup.add(cmBaseWall);
+
+        // 5B. 3 Matching Matte-Black Cylindrical Surface-Mounted Ceiling Spotlights + Warm Cones
+        [-3.36, 0.0, 3.36].forEach((sx) => {
+            const canister = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.19, 24), ctSpotBodyMat);
+            canister.position.set(sx, 4.96, 0.24);
+            campusMapGroup.add(canister);
+
+            const lens = new THREE.Mesh(new THREE.CircleGeometry(0.068, 20), ctSpotLensMat);
+            lens.rotation.x = Math.PI / 2;
+            lens.position.set(sx, 4.864, 0.24);
+            campusMapGroup.add(lens);
+
+            const wash = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.0), ctSpotWashMat);
+            wash.position.set(sx, 3.62, 0.010);
+            campusMapGroup.add(wash);
+        });
+
+        // 5C. Mirror-Matched 3D Vertical Fluted Dark Espresso-Walnut Slat Columns
+        // Left flank borders Center Wall (slats stop at -5.60m, cleanly clear of Center Wall ribs at -5.655m)
+        const cmLeftSlatBacking = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 5.2), slatBackingMat);
+        cmLeftSlatBacking.position.set(-5.38, 2.6, 0.006);
+        campusMapGroup.add(cmLeftSlatBacking);
+        for (let sx = -5.60; sx <= -5.18; sx += 0.095) {
+            const rib = new THREE.Mesh(ctSlatRibGeo, slatRibMat);
+            rib.position.set(sx, 2.6, 0.065);
+            campusMapGroup.add(rib);
+        }
+
+        // Right flank borders Entry Back Wall cleanly to +5.73m
+        const cmRightSlatBacking = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 5.2), slatBackingMat);
+        cmRightSlatBacking.position.set(5.46, 2.6, 0.006);
+        campusMapGroup.add(cmRightSlatBacking);
+        for (let sx = 5.21; sx <= 5.73; sx += 0.102) {
+            const rib = new THREE.Mesh(ctSlatRibGeo, slatRibMat);
+            rib.position.set(sx, 2.6, 0.065);
+            campusMapGroup.add(rib);
+        }
+
+        // 5D. Raised Chamfered 3D Smoked-Walnut Campus Map Display Board (9.96m x 4.66m, y=0.26..4.92)
+        const cmChamberHousing = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(ctChamberShape, {
+                depth: 0.12,
+                bevelEnabled: true,
+                bevelThickness: 0.022,
+                bevelSize: 0.022,
+                bevelSegments: 3,
+            }),
+            new THREE.MeshStandardMaterial({
+                map: gunmetalTex,
+                color: 0x523421,
+                emissive: 0x1a0e07,
+                emissiveIntensity: 0.28,
+                metalness: 0.14,
+                roughness: 0.42,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.85,
+            })
+        );
+        cmChamberHousing.position.set(0, ctChamberCY, 0.005);
+        campusMapGroup.add(cmChamberHousing);
+
+        const cmBackdropTex = createCampusMapChamberBackdropTexture();
+        r4DisposableTextures.push(cmBackdropTex);
+        const cmChamberFace = new THREE.Mesh(
+            makeNormalizedShapeGeo(
+                makeCoreTeamChamberShape(0.02),
+                ctChamberW - 0.04,
+                ctChamberH - 0.04
+            ),
+            new THREE.MeshBasicMaterial({ map: cmBackdropTex, toneMapped: false })
+        );
+        cmChamberFace.position.set(0, ctChamberCY, 0.151);
+        campusMapGroup.add(cmChamberFace);
+
+        // 5E. 2 Matching Lush 3D Potted Indoor Plants in Matte Cream Ceramic Planters
+        buildLuxuryPottedPlant(-5.26, 0.42, 1.1, campusMapGroup);
+        buildLuxuryPottedPlant(5.38, 0.42, 2.7, campusMapGroup);
+
+        // 5F. Left Console: 6 Real 3D Extruded Beveled Interactive Venue Selector Tiles
+        const cmBtnCX = -3.48;
+        const cmBtnW = 2.62;
+        const cmBtnH = 0.51;
+        const cmBtnTopY = 3.92;
+        const cmBtnPitch = 0.60;
+        const cmBtnShape = makeRoundedRectShape(cmBtnW, cmBtnH, 0.065);
+        const cmBtnShadowShape = makeRoundedRectShape(cmBtnW + 0.05, cmBtnH + 0.05, 0.075);
+        const cmBtnBodyGeo = new THREE.ExtrudeGeometry(cmBtnShape, {
+            depth: 0.028,
+            bevelEnabled: true,
+            bevelThickness: 0.008,
+            bevelSize: 0.008,
+            bevelSegments: 2,
+        });
+        const cmBtnFaceGeo = makeNormalizedShapeGeo(cmBtnShape, cmBtnW, cmBtnH);
+        const cmBtnShadowGeo = new THREE.ShapeGeometry(cmBtnShadowShape, 8);
+
+        let activeCampusVenueId = "all";
+        let hoveredCampusVenueId = null;
+        const campusMapButtonItems = [];
+        const campusMapClickTargets = [];
+
+        ROOM4_CAMPUS_VENUES.forEach((venue, idx) => {
+            const btnGroup = new THREE.Group();
+            const by = cmBtnTopY - idx * cmBtnPitch;
+            btnGroup.position.set(cmBtnCX, by, 0.152);
+
+            const shadowMesh = new THREE.Mesh(cmBtnShadowGeo, plaqueShadowMat);
+            shadowMesh.position.set(0.02, -0.024, 0.001);
+            btnGroup.add(shadowMesh);
+
+            const bodyMesh = new THREE.Mesh(cmBtnBodyGeo, plaqueBodyMat);
+            bodyMesh.position.z = 0.004;
+            btnGroup.add(bodyMesh);
+
+            const normalTex = createCampusVenueButtonTexture(venue, false);
+            const activeTex = createCampusVenueButtonTexture(venue, true);
+            r4DisposableTextures.push(normalTex, activeTex);
+            const faceMat = new THREE.MeshBasicMaterial({
+                map: normalTex,
+                transparent: true,
+                toneMapped: false,
+            });
+            const faceMesh = new THREE.Mesh(cmBtnFaceGeo, faceMat);
+            faceMesh.position.z = 0.044;
+            faceMesh.userData.campusVenueId = venue.id;
+            btnGroup.add(faceMesh);
+
+            campusMapGroup.add(btnGroup);
+            campusMapClickTargets.push(faceMesh);
+            campusMapButtonItems.push({
+                id: venue.id,
+                group: btnGroup,
+                faceMat,
+                normalTex,
+                activeTex,
+                currentZ: 0.152,
+            });
+        });
+
+        // 5G. Right Display Panel: 3D Framed Illuminated SSGMCE Campus Blueprint Screen
+        const cmMapCX = 1.42;
+        const cmMapCY = 2.38;
+        const cmMapFrameW = 6.72;
+        const cmMapFrameH = 3.88;
+        const cmMapInnerW = 6.56;
+        const cmMapInnerH = 3.74;
+
+        const cmMapShadow = new THREE.Mesh(
+            new THREE.ShapeGeometry(makeRoundedRectShape(cmMapFrameW + 0.07, cmMapFrameH + 0.07, 0.08), 8),
+            plaqueShadowMat
+        );
+        cmMapShadow.position.set(cmMapCX + 0.025, cmMapCY - 0.032, 0.153);
+        campusMapGroup.add(cmMapShadow);
+
+        const cmMapFrameShape = makeRoundedRectShape(cmMapFrameW, cmMapFrameH, 0.07);
+        const cmMapFrameBody = new THREE.Mesh(
+            new THREE.ExtrudeGeometry(cmMapFrameShape, {
+                depth: 0.034,
+                bevelEnabled: true,
+                bevelThickness: 0.010,
+                bevelSize: 0.010,
+                bevelSegments: 2,
+            }),
+            plaqueBodyMat
+        );
+        cmMapFrameBody.position.set(cmMapCX, cmMapCY, 0.156);
+        campusMapGroup.add(cmMapFrameBody);
+
+        // Thin brushed champagne-gold metallic architectural bezel around the map viewport
+        const cmGoldRimMat = new THREE.MeshStandardMaterial({
+            color: 0xd9b885,
+            emissive: 0x4e3518,
+            emissiveIntensity: 0.25,
+            roughness: 0.30,
+            metalness: 0.72,
+            envMap: r4StudioEnvMap,
+            envMapIntensity: 1.15,
+        });
+        const cmRimT = 0.024;
+        const cmRimD = 0.014;
+        const cmRimZ = 0.198;
+        const cmRimTop = new THREE.Mesh(new THREE.BoxGeometry(cmMapInnerW + cmRimT * 2, cmRimT, cmRimD), cmGoldRimMat);
+        cmRimTop.position.set(cmMapCX, cmMapCY + cmMapInnerH / 2 + cmRimT / 2, cmRimZ);
+        campusMapGroup.add(cmRimTop);
+        const cmRimBot = new THREE.Mesh(new THREE.BoxGeometry(cmMapInnerW + cmRimT * 2, cmRimT, cmRimD), cmGoldRimMat);
+        cmRimBot.position.set(cmMapCX, cmMapCY - cmMapInnerH / 2 - cmRimT / 2, cmRimZ);
+        campusMapGroup.add(cmRimBot);
+        const cmRimLeft = new THREE.Mesh(new THREE.BoxGeometry(cmRimT, cmMapInnerH, cmRimD), cmGoldRimMat);
+        cmRimLeft.position.set(cmMapCX - cmMapInnerW / 2 - cmRimT / 2, cmMapCY, cmRimZ);
+        campusMapGroup.add(cmRimLeft);
+        const cmRimRight = new THREE.Mesh(new THREE.BoxGeometry(cmRimT, cmMapInnerH, cmRimD), cmGoldRimMat);
+        cmRimRight.position.set(cmMapCX + cmMapInnerW / 2 + cmRimT / 2, cmMapCY, cmRimZ);
+        campusMapGroup.add(cmRimRight);
+
+        const campusMapScreenCtrl = createCampusMapScreenController();
+        r4DisposableTextures.push(campusMapScreenCtrl.texture);
+        const campusMapScreenMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(cmMapInnerW, cmMapInnerH),
+            new THREE.MeshBasicMaterial({ map: campusMapScreenCtrl.texture, toneMapped: false })
+        );
+        campusMapScreenMesh.position.set(cmMapCX, cmMapCY, 0.203);
+        campusMapGroup.add(campusMapScreenMesh);
+
+        // Delicate warm champagne architectural light sheen gliding gently across the blueprint display
+        const cmScanSheenMat = new THREE.MeshBasicMaterial({
+            map: neonGlowTex,
+            color: 0xf4cf92,
+            transparent: true,
+            opacity: 0.14,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        });
+        const cmScanSheen = new THREE.Mesh(new THREE.PlaneGeometry(cmMapInnerW - 0.04, 0.20), cmScanSheenMat);
+        cmScanSheen.position.set(cmMapCX, cmMapCY, 0.206);
+        campusMapGroup.add(cmScanSheen);
+
+        // Up to 3 reusable 3D pulsing champagne-gold target beacon rings floating over active venue pin(s)
+        const cmBeaconRingGeo = new THREE.RingGeometry(0.055, 0.082, 32);
+        const cmBeaconRings = [0, 1, 2].map(() => {
+            const mat = new THREE.MeshBasicMaterial({
+                color: 0xf5c156,
+                transparent: true,
+                opacity: 0.0,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+            });
+            const ring = new THREE.Mesh(cmBeaconRingGeo, mat);
+            ring.position.set(cmMapCX, cmMapCY, 0.208);
+            ring.visible = false;
+            campusMapGroup.add(ring);
+            return { mesh: ring, mat };
+        });
+
+        const blueprintUVToLocalXY = (u, v) => {
+            const L = ROOM4_CAMPUS_MAP_LAYOUT;
+            const px = L.bpX + u * L.bpW;
+            const py = L.bpY + v * L.bpH;
+            const su = px / L.canvasW;
+            const sv = 1.0 - py / L.canvasH;
+            return [
+                cmMapCX + (su - 0.5) * cmMapInnerW,
+                cmMapCY + (sv - 0.5) * cmMapInnerH,
+            ];
+        };
+
+        const setActiveCampusVenue = (nextVenueId) => {
+            activeCampusVenueId = nextVenueId || "all";
+            campusMapScreenCtrl.setActiveVenue(activeCampusVenueId);
+
+            campusMapButtonItems.forEach((btn) => {
+                const isAct = btn.id === activeCampusVenueId;
+                btn.faceMat.map = isAct ? btn.activeTex : btn.normalTex;
+                btn.faceMat.needsUpdate = true;
+            });
+
+            const activeVenue = ROOM4_CAMPUS_VENUES.find((v) => v.id === activeCampusVenueId) || null;
+            cmBeaconRings.forEach((b, idx) => {
+                if (activeVenue && activeVenue.markers[idx]) {
+                    const m = activeVenue.markers[idx];
+                    const [bx, by] = blueprintUVToLocalXY(m.u, m.v);
+                    b.mesh.position.set(bx, by, 0.208);
+                    b.mat.color.set(activeVenue.color);
+                    b.mesh.visible = true;
+                } else {
+                    b.mesh.visible = false;
+                    b.mat.opacity = 0;
+                }
+            });
+        };
+
+        scene.add(campusMapGroup);
+
+        // Studio Overhead Warm-White & Side Ice-Blue Architectural Lights
+        const r4Light1 = new THREE.PointLight(0xfff1dc, 3.0, 30, 1.15);
+        r4Light1.position.set(76.2, 4.65, -33.6);
         scene.add(r4Light1);
 
-        const r4Light2 = new THREE.PointLight(0x6ad4ff, 2.2, 24);
-        r4Light2.position.set(80.2, 3.0, -33.6);
-        scene.add(r4Light2);
+        const r4LightLeft = new THREE.PointLight(0xf3d7b4, 2.4, 26, 1.2);
+        r4LightLeft.position.set(74.8, 3.6, -39.6);
+        scene.add(r4LightLeft);
+
+        const r4LightRight = new THREE.PointLight(0xf3d7b4, 2.6, 26, 1.2);
+        r4LightRight.position.set(74.8, 3.2, -27.2);
+        scene.add(r4LightRight);
 
         // ========================================================================
         // RAYCASTER FOR CLICKING THE 3D "REGISTER NOW" HOLOGRAM PANEL
@@ -4313,17 +5899,56 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
 
         const handleCanvasClick = (e) => {
             const p = stateRef.current.currentProgress;
+            const inCampusMapZone = p >= 0.918 && p <= 0.952;
             const inRegisterZone = p >= 0.855 && p <= 0.96;
             const inAccomZone = p >= 0.758 && p <= 0.785;
             const inShrineSpotZone = p >= 0.70 && p <= 0.79;
             const inRoom2Left = p >= 0.368 && p <= 0.498;
             const inRoom2Right = p >= 0.542 && p <= 0.656;
-            if (!inRegisterZone && !inAccomZone && !inShrineSpotZone && !inRoom2Left && !inRoom2Right) return;
+            if (!inCampusMapZone && !inRegisterZone && !inAccomZone && !inShrineSpotZone && !inRoom2Left && !inRoom2Right) return;
 
             const rect = renderer.domElement.getBoundingClientRect();
             pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
             raycaster.setFromCamera(pointer, camera);
+
+            if (inCampusMapZone) {
+                const btnHits = raycaster.intersectObjects(campusMapClickTargets, false);
+                if (btnHits.length > 0) {
+                    const clickedId = btnHits[0].object.userData.campusVenueId;
+                    if (clickedId) {
+                        setActiveCampusVenue(activeCampusVenueId === clickedId ? "all" : clickedId);
+                        return;
+                    }
+                }
+                const mapHits = raycaster.intersectObject(campusMapScreenMesh, false);
+                if (mapHits.length > 0 && mapHits[0].uv) {
+                    const L = ROOM4_CAMPUS_MAP_LAYOUT;
+                    const px = mapHits[0].uv.x * L.canvasW;
+                    const py = (1.0 - mapHits[0].uv.y) * L.canvasH;
+                    const u = (px - L.bpX) / L.bpW;
+                    const v = (py - L.bpY) / L.bpH;
+                    let closestVenueId = null;
+                    let closestDist = 0.085;
+                    ROOM4_CAMPUS_VENUES.forEach((venue) => {
+                        venue.markers.forEach((m) => {
+                            const dist = Math.hypot(m.u - u, m.v - v);
+                            if (dist < closestDist) {
+                                closestDist = dist;
+                                closestVenueId = venue.id;
+                            }
+                        });
+                    });
+                    if (closestVenueId) {
+                        setActiveCampusVenue(activeCampusVenueId === closestVenueId ? "all" : closestVenueId);
+                        return;
+                    }
+                    if (activeCampusVenueId !== "all") {
+                        setActiveCampusVenue("all");
+                        return;
+                    }
+                }
+            }
 
             if (inShrineSpotZone && stateRef.current.shrineSpotTargets.length > 0) {
                 const hits = raycaster.intersectObjects(stateRef.current.shrineSpotTargets, false);
@@ -4370,6 +5995,32 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
         };
         renderer.domElement.addEventListener("click", handleCanvasClick);
 
+        const handleCanvasPointerMove = (e) => {
+            const p = stateRef.current.currentProgress;
+            if (p < 0.918 || p > 0.952) {
+                if (hoveredCampusVenueId !== null) {
+                    hoveredCampusVenueId = null;
+                    renderer.domElement.style.cursor = "";
+                }
+                return;
+            }
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+
+            const hits = raycaster.intersectObjects(campusMapClickTargets, false);
+            if (hits.length > 0) {
+                hoveredCampusVenueId = hits[0].object.userData.campusVenueId || null;
+                renderer.domElement.style.cursor = "pointer";
+            } else {
+                const mapHits = raycaster.intersectObject(campusMapScreenMesh, false);
+                hoveredCampusVenueId = null;
+                renderer.domElement.style.cursor = mapHits.length > 0 ? "pointer" : "";
+            }
+        };
+        renderer.domElement.addEventListener("mousemove", handleCanvasPointerMove);
+
         // ========================================================================
         // ANIMATION LOOP (60FPS LERPED CAMERA, GEARS, PARTICLES, DYNAMIC SPOTLIGHTS)
         // ========================================================================
@@ -4395,9 +6046,25 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             const camSample = sampleCameraPath(s.currentProgress);
             camera.position.set(camSample.pos[0], camSample.pos[1], camSample.pos[2]);
 
-            // Subtle delicate cursor look parallax (exact museum feel of reference video)
-            const px = s.smoothMouseX * 0.42;
-            const py = s.smoothMouseY * 0.24;
+            // Aspect-safe dynamic Room 4 FOV: keeps 56° max zoom on 16:9+ and widens gently on narrower screens
+            const inRoom4Weight = THREE.MathUtils.smoothstep(s.currentProgress, 0.856, 0.870);
+            const baseHalfTanV = Math.tan(THREE.MathUtils.degToRad(28));
+            const minTightAspect = 1.76;
+            const neededHalfTanV =
+                camera.aspect < minTightAspect
+                    ? baseHalfTanV * (minTightAspect / Math.max(camera.aspect, 0.75))
+                    : baseHalfTanV;
+            const room4Fov = Math.min(78, THREE.MathUtils.radToDeg(2 * Math.atan(neededHalfTanV)));
+            const nextFov = 56 + (room4Fov - 56) * inRoom4Weight;
+            if (Math.abs(camera.fov - nextFov) > 0.02) {
+                camera.fov = nextFov;
+                camera.updateProjectionMatrix();
+            }
+
+            // Subtle delicate cursor look parallax (damped in Room 4 close-ups so edge plaques/buttons stay steady)
+            const room4ParallaxDamp = 1 - 0.72 * THREE.MathUtils.smoothstep(s.currentProgress, 0.860, 0.872);
+            const px = s.smoothMouseX * 0.42 * room4ParallaxDamp;
+            const py = s.smoothMouseY * 0.24 * room4ParallaxDamp;
             lookTarget.set(camSample.look[0], camSample.look[1] + py, camSample.look[2]);
 
             // Apply horizontal look offset perpendicular to camera forward vector
@@ -4447,8 +6114,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             bigGear.rotation.z = -elapsed * 0.24;
             smallGear.rotation.z = elapsed * 0.24 * (16 / 11);
 
-            // Gentle levitation of the floating holographic Register Now panel
-            holoGroup.position.y = 2.62 + Math.sin(elapsed * 1.4) * 0.045;
+            // Fixed architectural center wall aligned to floor (y=0) and side walls
 
             // Graceful slow rotation & subtle living shimmer on the twin Room 3 ceiling Jhumars
             shrineJhumars.forEach((jhumar, idx) => {
@@ -4494,10 +6160,11 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 w.mat.opacity = fadeIn * fadeOut * 0.34;
             }
 
-            // Enable Room 2, Portal 2 & Room 3 real-time marble floor reflections only when nearby for optimal FPS
+            // Enable Room 2, Portal 2, Room 3 & Room 4 real-time marble floor reflections only when nearby for optimal FPS
             r2Reflector.visible = s.currentProgress >= 0.24 && s.currentProgress <= 0.72;
             portal2Reflector.visible = s.currentProgress >= 0.62 && s.currentProgress <= 0.78;
             r3Reflector.visible = s.currentProgress >= 0.69 && s.currentProgress <= 0.86;
+            r4Reflector.visible = s.currentProgress >= 0.82;
 
             // Soften Room 3 floor reflection when facing Accommodation or Gallery walls so UI & wall stay crisp
             let accomReflectFade = 0;
@@ -4593,13 +6260,35 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 focusSpotLight.intensity += (0 - focusSpotLight.intensity) * lerpSpeed;
             }
 
-            // Gently float Room 4/5 white/cyan data particles
-            const sArr = room4Snow.geometry.attributes.position.array;
-            for (let i = 0; i < snowCount; i++) {
-                sArr[i * 3 + 1] += dt * (0.12 + (i % 4) * 0.025);
-                if (sArr[i * 3 + 1] > 5.4) sArr[i * 3 + 1] = 0.25;
+            // Subtle continuous rotation on Room 4 right-wing 3D extruded brushed-steel gear
+            cyberGearMesh.rotation.z = -elapsed * 0.22;
+
+            // Room 4 Right Wall Campus Map: tactile 3D button lift, warm scan sheen & pulsing active target rings
+            if (s.currentProgress >= 0.84) {
+                const btnLerp = Math.min(1, dt * 10.0);
+                campusMapButtonItems.forEach((btn) => {
+                    const isAct = btn.id === activeCampusVenueId;
+                    const isHov = btn.id === hoveredCampusVenueId;
+                    const targetZ = isAct ? 0.184 : isHov ? 0.172 : 0.152;
+                    btn.currentZ += (targetZ - btn.currentZ) * btnLerp;
+                    btn.group.position.z = btn.currentZ;
+                });
+
+                // Subtle warm champagne scan sweep across the framed blueprint viewport
+                const sweepT = (elapsed * 0.18) % 1.0;
+                const sweepY = cmMapCY + 1.52 - sweepT * 3.04;
+                cmScanSheen.position.y = sweepY;
+                cmScanSheenMat.opacity = Math.sin(sweepT * Math.PI) * 0.06;
+
+                // Pulsing 3D target beacon rings hovering over locked venue marker(s)
+                cmBeaconRings.forEach((b, idx) => {
+                    if (!b.mesh.visible) return;
+                    const phase = (elapsed * 0.85 + idx * 0.22) % 1.0;
+                    const sc = 0.85 + phase * 1.95;
+                    b.mesh.scale.set(sc, sc, 1);
+                    b.mat.opacity = (1.0 - phase) * 0.78;
+                });
             }
-            room4Snow.geometry.attributes.position.needsUpdate = true;
 
             renderer.render(scene, camera);
         };
@@ -4612,6 +6301,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             const h = container.clientHeight || window.innerHeight;
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
+            renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5));
             renderer.setSize(w, h);
         };
         window.addEventListener("resize", handleResize);
@@ -4620,6 +6310,8 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             cancelAnimationFrame(animId);
             window.removeEventListener("resize", handleResize);
             renderer.domElement.removeEventListener("click", handleCanvasClick);
+            renderer.domElement.removeEventListener("mousemove", handleCanvasPointerMove);
+            renderer.domElement.style.cursor = "";
             if (r2Reflector && typeof r2Reflector.dispose === "function") {
                 r2Reflector.dispose();
             }
@@ -4628,6 +6320,13 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             }
             if (r3Reflector && typeof r3Reflector.dispose === "function") {
                 r3Reflector.dispose();
+            }
+            if (r4Reflector && typeof r4Reflector.dispose === "function") {
+                r4Reflector.dispose();
+            }
+            r4DisposableTextures.forEach((t) => t?.dispose?.());
+            if (r4StudioEnvRT && typeof r4StudioEnvRT.dispose === "function") {
+                r4StudioEnvRT.dispose();
             }
             if (container && renderer.domElement.parentNode === container) {
                 container.removeChild(renderer.domElement);
@@ -4665,12 +6364,15 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
     // Bottom-left Chapter Indicator Label & Accent Color
     let chapterLabel = "THE AGE OF GRAVITY";
     let chapterTheme = "amber";
-    if (progress >= 0.914) {
-        chapterLabel = "THE NEXT AGE";
-        chapterTheme = "cyan";
+    if (progress >= 0.918 && progress < 0.950) {
+        chapterLabel = "CAMPUS MAP";
+        chapterTheme = "amber";
+    } else if (progress >= 0.884 && progress < 0.918) {
+        chapterLabel = "CORE TEAM";
+        chapterTheme = "amber";
     } else if (progress >= 0.85) {
         chapterLabel = "THE NETWORK AGE";
-        chapterTheme = "cyan";
+        chapterTheme = "amber";
     } else if (progress >= 0.67) {
         chapterLabel = "THE SPACE AGE";
         chapterTheme = "coral";
@@ -4714,7 +6416,21 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                             excellence.
                         </p>
 
-                        {/* Circuit Board Micro-Trace & IC Chip Decoration + REGISTER NOW Pill */}
+                        {/* Highlight Perks: Prize Pool & Free Accommodation */}
+                        <div className="tk27-hero-highlights">
+                            <div className="tk27-highlight-pill tk27-highlight-prize">
+                                <span className="tk27-highlight-dot" aria-hidden="true" />
+                                <span className="tk27-highlight-val">₹1.5 LAKH+</span>
+                                <span className="tk27-highlight-label">PRIZE POOL</span>
+                            </div>
+                            <div className="tk27-highlight-pill tk27-highlight-accom">
+                                <span className="tk27-highlight-dot" aria-hidden="true" />
+                                <span className="tk27-highlight-val">FREE</span>
+                                <span className="tk27-highlight-label">ACCOMMODATION</span>
+                            </div>
+                        </div>
+
+                        {/* Circuit Board Micro-Trace & IC Chip Decoration + Hero CTA Pills */}
                         <div className="tk27-hero-cta-zone">
                             <svg
                                 className="tk27-cta-pcb-svg"

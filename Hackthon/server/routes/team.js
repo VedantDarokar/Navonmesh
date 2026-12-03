@@ -8,6 +8,18 @@ const { signTeamToken } = require('../utils/authMiddleware');
 // Configurable Problem Statement edit deadline (e.g. Oct 25, 2026 23:59 IST)
 const PS_CHANGE_DEADLINE = new Date('2026-10-25T23:59:59+05:30');
 
+const MAX_PPT_BYTES = 25 * 1024 * 1024; // 25 MB
+const ALLOWED_PPT_EXTENSIONS = ['.ppt', '.pptx', '.pdf'];
+
+const getPptEventFolder = (eventName) => {
+    const low = String(eventName || '').toLowerCase();
+    if (low.includes('srijan') || low.includes('hackathon')) return 'SRIJAN (Hackathon)';
+    if (low.includes('ankur') || low.includes('expo') || low.includes('project')) return 'ANKUR (Project Competition)';
+    if (low.includes('udbhav') || low.includes('conference')) return 'UDBHAV (Student Conference)';
+    if (low.includes('pitching')) return 'PITCHING COMPETITION';
+    return eventName ? String(eventName).trim() : 'General';
+};
+
 // Helper to safely find team by Team ID or MongoDB _id without CastError
 const findTeamById = async (idOrCode) => {
     if (!idOrCode) return null;
@@ -163,7 +175,8 @@ router.post('/login', async (req, res) => {
                 utrNumber: team.utrNumber,
                 certificatesUnlocked: Boolean(team.certificatesUnlocked),
                 groupNo: team.groupNo,
-                tableNo: team.tableNo
+                tableNo: team.tableNo,
+                pptSubmission: team.pptSubmission || null
             }
         });
 
@@ -202,7 +215,8 @@ router.get('/profile/:teamId', async (req, res) => {
                 utrNumber: team.utrNumber,
                 certificatesUnlocked: Boolean(team.certificatesUnlocked),
                 groupNo: team.groupNo,
-                tableNo: team.tableNo
+                tableNo: team.tableNo,
+                pptSubmission: team.pptSubmission || null
             }
         });
     } catch (err) {
@@ -546,6 +560,109 @@ router.post('/backfill-credentials', async (req, res) => {
     } catch (err) {
         console.error('Backfill error:', err);
         res.status(500).json({ error: err.message });
+    }
+});
+
+// 9. POST /api/team/upload-ppt - Upload team presentation directly to 5 TB Google Drive via Apps Script
+router.post('/upload-ppt', async (req, res) => {
+    try {
+        const { teamId, fileName, mimeType, base64Data } = req.body || {};
+
+        if (!teamId || !fileName || !base64Data) {
+            return res.status(400).json({ error: 'Team ID, file name, and file content are required.' });
+        }
+
+        const team = await findTeamById(teamId);
+        if (!team) {
+            return res.status(404).json({ error: 'Team not found.' });
+        }
+
+        const cleanFileName = String(fileName).trim();
+        const dotIdx = cleanFileName.lastIndexOf('.');
+        const ext = dotIdx >= 0 ? cleanFileName.slice(dotIdx).toLowerCase() : '';
+        if (!ALLOWED_PPT_EXTENSIONS.includes(ext)) {
+            return res.status(400).json({
+                error: 'Invalid file format. Only .ppt, .pptx, and .pdf files are accepted.'
+            });
+        }
+
+        // Strip data URL prefix if present
+        const pureBase64 = String(base64Data).includes(',')
+            ? String(base64Data).split(',')[1]
+            : String(base64Data);
+
+        const decodedBytes = Buffer.from(pureBase64, 'base64').length;
+        if (decodedBytes <= 0 || decodedBytes > MAX_PPT_BYTES) {
+            return res.status(400).json({
+                error: 'File size must be greater than 0 bytes and at most 25 MB.'
+            });
+        }
+
+        const appsScriptUrl = process.env.GOOGLE_APPS_SCRIPT_PPT_URL;
+        if (!appsScriptUrl) {
+            return res.status(503).json({
+                error: 'Google Drive PPT uploader is not configured yet. Please set GOOGLE_APPS_SCRIPT_PPT_URL in server/.env.'
+            });
+        }
+
+        const driveRes = await fetch(appsScriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            redirect: 'follow',
+            body: JSON.stringify({
+                secret: process.env.GOOGLE_APPS_SCRIPT_PPT_SECRET || '',
+                folderId: process.env.GOOGLE_DRIVE_PPT_FOLDER_ID || '',
+                eventFolder: getPptEventFolder(team.event),
+                teamId: team.teamId || String(team._id),
+                teamName: team.teamName,
+                fileName: cleanFileName,
+                mimeType: mimeType || 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                previousFileId: team.pptSubmission?.fileId || '',
+                base64Data: pureBase64
+            })
+        });
+
+        const driveText = await driveRes.text();
+        let driveJson;
+        try {
+            driveJson = JSON.parse(driveText);
+        } catch {
+            console.error('Apps Script non-JSON response:', driveText.slice(0, 300));
+            return res.status(502).json({
+                error: 'Unexpected response from Google Drive uploader. Verify your Apps Script Web App deployment.'
+            });
+        }
+
+        if (!driveRes.ok || !driveJson.success) {
+            return res.status(502).json({
+                error: driveJson.error || 'Failed to save PPT to Google Drive.'
+            });
+        }
+
+        const pptSubmission = {
+            fileId: driveJson.fileId,
+            fileName: driveJson.fileName || cleanFileName,
+            fileSize: driveJson.fileSize || decodedBytes,
+            mimeType: mimeType || 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            viewUrl: driveJson.viewUrl,
+            downloadUrl: driveJson.downloadUrl,
+            uploadedAt: new Date(),
+            uploadedBy: team.leaderName || team.teamId
+        };
+
+        await Registration.updateOne(
+            { _id: team._id },
+            { $set: { pptSubmission } }
+        );
+
+        res.json({
+            success: true,
+            message: 'PPT uploaded to Google Drive successfully!',
+            pptSubmission
+        });
+    } catch (err) {
+        console.error('PPT upload error:', err);
+        res.status(500).json({ error: 'Server error uploading PPT.' });
     }
 });
 

@@ -1,19 +1,43 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaUserShield, FaUsers, FaQrcode, FaLock, FaSave, FaSignOutAlt, FaPlus, FaTrash, FaCheckCircle, FaExclamationTriangle, FaUtensils, FaClock, FaDownload } from 'react-icons/fa';
-import '../Styles/team_dashboard.css';
-import '../Styles/team_pass.css';
-import authStorage from '../utils/authStorage';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import {
+    FaUsers,
+    FaQrcode,
+    FaLock,
+    FaSave,
+    FaSignOutAlt,
+    FaPlus,
+    FaTrash,
+    FaCheckCircle,
+    FaExclamationTriangle,
+    FaUtensils,
+    FaDownload,
+    FaFilePowerpoint,
+    FaCloudUploadAlt,
+    FaExternalLinkAlt,
+    FaArrowLeft,
+    FaSyncAlt,
+    FaUniversity,
+    FaCrown,
+    FaLayerGroup,
+} from 'react-icons/fa';
+import Portal3DBackground from '../Components/Portal3DBackground';
 import PassSaveModal from '../Components/PassSaveModal';
+import navonmeshLogo from '../assets/navonmesh_official_logo.png';
+import { getApiUrl } from '../utils/apiConfig';
+import authStorage from '../utils/authStorage';
 import { savePassImage } from '../utils/passSaver';
+import '../Styles/team_dashboard.css';
 
 const TeamDashboard = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [team, setTeam] = useState(null);
-    const [activeTab, setActiveTab] = useState('members'); // 'members' | 'passes' | 'security'
+    const [activeTab, setActiveTab] = useState('members'); // 'members' | 'passes' | 'ppt' | 'security'
     const [loading, setLoading] = useState(false);
     const [saveSuccess, setSaveSuccess] = useState('');
     const [saveError, setSaveError] = useState('');
+    const [justLoggedIn] = useState(Boolean(location.state?.justLoggedIn));
 
     // Passes state
     const [passesData, setPassesData] = useState(null);
@@ -23,7 +47,7 @@ const TeamDashboard = () => {
         passDataUrl: '',
         passFile: null,
         participantName: '',
-        fileName: ''
+        fileName: '',
     });
 
     // Editable form state
@@ -40,7 +64,14 @@ const TeamDashboard = () => {
     const [passMsg, setPassMsg] = useState('');
     const [passErr, setPassErr] = useState('');
 
-    const API_URL = import.meta.env.VITE_API_URL || 'https://navonmesh2026.onrender.com';
+    // PPT Submission state
+    const [pptFile, setPptFile] = useState(null);
+    const [pptDragging, setPptDragging] = useState(false);
+    const [pptUploading, setPptUploading] = useState(false);
+    const [pptMsg, setPptMsg] = useState('');
+    const [pptErr, setPptErr] = useState('');
+
+    const API_URL = getApiUrl();
 
     useEffect(() => {
         const teamSession = authStorage.getTeamSession();
@@ -60,7 +91,7 @@ const TeamDashboard = () => {
                 authStorage.setTeamSession({
                     teamToken: localStorage.getItem('teamToken') || sessionStorage.getItem('teamToken'),
                     teamData: data.team,
-                    teamId: data.team.teamId
+                    teamId: data.team.teamId,
                 });
 
                 // Populate form
@@ -72,15 +103,16 @@ const TeamDashboard = () => {
                 setMembers(data.team.members || []);
 
                 // Load dynamic passes for this team
-                loadPasses(data.team.teamId || data.team.leaderPhone);
+                loadPasses(data.team.teamId || data.team.leaderPhone, data.team);
             }
         } catch (e) {
             console.error('Failed to reload team profile:', e);
         }
     };
 
-    const loadPasses = async (identifier) => {
-        const targetId = identifier || team?.teamId || team?.id || team?._id || team?.leaderPhone;
+    const loadPasses = async (identifier, teamOverride = null) => {
+        const activeTeam = teamOverride || team;
+        const targetId = identifier || activeTeam?.teamId || activeTeam?.id || activeTeam?._id || activeTeam?.leaderPhone;
         if (!targetId) return;
         setPassesLoading(true);
         try {
@@ -89,9 +121,9 @@ const TeamDashboard = () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     identifier: String(targetId).trim(),
-                    teamId: team?.teamId,
-                    id: team?.id || team?._id
-                })
+                    teamId: activeTeam?.teamId,
+                    id: activeTeam?.id || activeTeam?._id,
+                }),
             });
             const data = await res.json();
             if (res.ok && data.success) {
@@ -106,81 +138,114 @@ const TeamDashboard = () => {
 
     const downloadPassImage = (participant, currentTeam) => {
         const canvas = document.createElement('canvas');
-        canvas.width = 600;
-        canvas.height = 800;
+        canvas.width = 640;
+        canvas.height = 860;
         const ctx = canvas.getContext('2d');
 
-        // Dark gradient background
-        const grad = ctx.createLinearGradient(0, 0, 600, 800);
-        grad.addColorStop(0, '#0a0f1d');
-        grad.addColorStop(1, '#070b14');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 600, 800);
+        // Obsidian 3D Vault Gradient Background
+        const bgGrad = ctx.createLinearGradient(0, 0, 640, 860);
+        bgGrad.addColorStop(0, '#0c0907');
+        bgGrad.addColorStop(0.5, '#070609');
+        bgGrad.addColorStop(1, '#120b06');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 640, 860);
 
-        // Header band
-        const headerGrad = ctx.createLinearGradient(0, 0, 600, 140);
-        headerGrad.addColorStop(0, '#0ea5e9');
-        headerGrad.addColorStop(1, '#6366f1');
+        // Subtle Gold Outer Border Frame
+        ctx.strokeStyle = 'rgba(243, 190, 114, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(18, 18, 604, 824);
+
+        // Copper-Gold Header Band
+        const headerGrad = ctx.createLinearGradient(0, 0, 640, 160);
+        headerGrad.addColorStop(0, '#3a220e');
+        headerGrad.addColorStop(0.5, '#6a3e18');
+        headerGrad.addColorStop(1, '#2a1709');
         ctx.fillStyle = headerGrad;
-        ctx.fillRect(0, 0, 600, 140);
+        ctx.fillRect(20, 20, 600, 136);
+
+        // Gold Bottom Divider on Header
+        const lineGrad = ctx.createLinearGradient(40, 156, 600, 156);
+        lineGrad.addColorStop(0, 'rgba(243, 190, 114, 0.1)');
+        lineGrad.addColorStop(0.5, '#ffd38a');
+        lineGrad.addColorStop(1, 'rgba(243, 190, 114, 0.1)');
+        ctx.fillStyle = lineGrad;
+        ctx.fillRect(20, 154, 600, 3);
 
         // Title
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 30px "Orbitron", Arial, sans-serif';
+        ctx.fillStyle = '#ffe3b0';
+        ctx.font = 'bold 32px "Orbitron", Arial, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('NAVONMESH 2027', 300, 60);
+        ctx.fillText("NAVONMESH '27", 320, 74);
 
-        ctx.font = '16px Arial, sans-serif';
-        ctx.fillStyle = '#e0f2fe';
-        ctx.fillText('OFFICIAL DIGITAL MEAL PASS', 300, 95);
+        ctx.font = 'bold 14px Arial, sans-serif';
+        ctx.fillStyle = '#f6eee2';
+        ctx.fillText('OFFICIAL DYNAMIC QR PASS · SSGMCE SHEGAON', 320, 112);
 
         // Participant Name
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 26px Arial, sans-serif';
-        ctx.fillText(participant.name, 300, 200);
+        ctx.font = 'bold 28px Arial, sans-serif';
+        ctx.fillText(participant.name || 'Participant', 320, 218);
 
         // Role & Team
-        ctx.font = '18px Arial, sans-serif';
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillText(`${participant.role} • Team: ${currentTeam?.teamName || team?.teamName || ''}`, 300, 235);
+        ctx.font = 'bold 17px Arial, sans-serif';
+        ctx.fillStyle = '#f3be72';
+        ctx.fillText(`${participant.role || 'Member'}  •  Team: ${currentTeam?.teamName || team?.teamName || ''}`, 320, 254);
 
         // College
         ctx.font = '14px Arial, sans-serif';
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText(participant.college || team?.college || 'SSGMCE Shegaon', 300, 265);
+        ctx.fillStyle = '#b9afa2';
+        ctx.fillText(participant.college || team?.college || 'SSGMCE Shegaon', 320, 286);
 
         // QR Code
         const img = new Image();
         img.onload = async () => {
-            // White card for QR
+            // Gold-rimmed white card for QR
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.roundRect(160, 300, 280, 280, 16);
+            ctx.roundRect(170, 320, 300, 300, 18);
             ctx.fill();
 
-            ctx.drawImage(img, 175, 315, 250, 250);
+            ctx.strokeStyle = '#f3be72';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(170, 320, 300, 300, 18);
+            ctx.stroke();
 
-            // Participant ID
-            ctx.fillStyle = '#38bdf8';
+            ctx.drawImage(img, 188, 338, 264, 264);
+
+            // Participant ID Pill
+            ctx.fillStyle = 'rgba(243, 190, 114, 0.16)';
+            ctx.beginPath();
+            ctx.roundRect(190, 646, 260, 42, 21);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(243, 190, 114, 0.6)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffd38a';
             ctx.font = 'bold 18px monospace';
-            ctx.fillText(participant.participantId, 300, 620);
+            ctx.fillText(participant.participantId || 'NAV27-PASS', 320, 673);
 
-            // Rules
-            ctx.fillStyle = '#94a3b8';
+            // Meal rules
+            ctx.fillStyle = '#c8bfb2';
             ctx.font = '13px Arial, sans-serif';
-            ctx.fillText('Valid for 1 scan per meal slot (Breakfast, Lunch, Dinner)', 300, 665);
-            ctx.fillText('Breakfast: 8-9:30 AM | Lunch: 11 AM-2 PM | Dinner: 7-9:30 PM', 300, 690);
+            ctx.fillText('Valid for 1 scan per meal slot (Breakfast · Lunch · Dinner)', 320, 732);
+            ctx.fillStyle = '#f3be72';
+            ctx.fillText('Breakfast: 8:00–9:30 AM  |  Lunch: 11:00 AM–2:00 PM  |  Dinner: 7:00–9:30 PM', 320, 760);
 
-            const fileName = `MealPass_${(participant.name || 'Member').replace(/\s+/g, '_')}_${participant.participantId || 'ID'}.png`;
+            ctx.fillStyle = '#7e766b';
+            ctx.font = '12px monospace';
+            ctx.fillText(`SQUAD ID: ${currentTeam?.teamId || team?.teamId || 'NAV27'}  •  ${currentTeam?.event || team?.event || 'NAVONMESH'}`, 320, 808);
+
+            const fileName = `Navonmesh27_Pass_${(participant.name || 'Member').replace(/\s+/g, '_')}_${participant.participantId || 'ID'}.png`;
             const saveRes = await savePassImage(canvas, fileName, participant.name);
 
-            // Open PassSaveModal for visual preview, native Android Gallery sharing & saving
             setSelectedPassModal({
                 isOpen: true,
                 passDataUrl: saveRes.dataUrl || canvas.toDataURL('image/png'),
                 passFile: saveRes.file || null,
                 participantName: participant.name,
-                fileName: fileName
+                fileName,
             });
         };
         img.src = participant.qrCodeUrl;
@@ -191,7 +256,7 @@ const TeamDashboard = () => {
         passesData.participants.forEach((p, idx) => {
             setTimeout(() => {
                 downloadPassImage(p, passesData.team || team);
-            }, idx * 400);
+            }, idx * 450);
         });
     };
 
@@ -216,7 +281,7 @@ const TeamDashboard = () => {
     };
 
     const handleRemoveMember = (index) => {
-        if (window.confirm('Are you sure you want to remove this member?')) {
+        if (window.confirm('Are you sure you want to remove this member from your squad?')) {
             const updated = members.filter((_, i) => i !== index);
             setMembers(updated);
         }
@@ -240,8 +305,8 @@ const TeamDashboard = () => {
                     leaderPhone,
                     college,
                     members,
-                    problemStatement
-                })
+                    problemStatement,
+                }),
             });
 
             const data = await res.json();
@@ -277,13 +342,13 @@ const TeamDashboard = () => {
                 body: JSON.stringify({
                     teamId: team.teamId || team.id,
                     currentPassword,
-                    newPassword
-                })
+                    newPassword,
+                }),
             });
 
             const data = await res.json();
             if (res.ok && data.success) {
-                setPassMsg('✅ Password changed successfully!');
+                setPassMsg('Password updated successfully!');
                 setCurrentPassword('');
                 setNewPassword('');
             } else {
@@ -294,427 +359,763 @@ const TeamDashboard = () => {
         }
     };
 
+    const validateAndSetPptFile = (file) => {
+        setPptMsg('');
+        setPptErr('');
+        if (!file) {
+            setPptFile(null);
+            return;
+        }
+        const nameLower = file.name.toLowerCase();
+        if (!nameLower.endsWith('.ppt') && !nameLower.endsWith('.pptx') && !nameLower.endsWith('.pdf')) {
+            setPptErr('Please select a valid .ppt, .pptx, or .pdf file.');
+            setPptFile(null);
+            return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+            setPptErr('File size exceeds the 25 MB limit. Please compress images or export a smaller PDF/PPTX.');
+            setPptFile(null);
+            return;
+        }
+        setPptFile(file);
+    };
+
+    const handlePptFileChange = (e) => {
+        validateAndSetPptFile(e.target.files?.[0]);
+    };
+
+    const handlePptDrop = (e) => {
+        e.preventDefault();
+        setPptDragging(false);
+        const droppedFile = e.dataTransfer?.files?.[0];
+        validateAndSetPptFile(droppedFile);
+    };
+
+    const handlePptUpload = async (e) => {
+        e.preventDefault();
+        if (!pptFile || !team) return;
+
+        setPptMsg('');
+        setPptErr('');
+        setPptUploading(true);
+
+        try {
+            const base64Data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Failed to read selected file.'));
+                reader.readAsDataURL(pptFile);
+            });
+
+            const res = await fetch(`${API_URL}/api/team/upload-ppt`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    teamId: team.teamId || team.id,
+                    fileName: pptFile.name,
+                    mimeType: pptFile.type || 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                    base64Data,
+                }),
+            });
+
+            const data = await res.json();
+            if (res.ok && data.success) {
+                const updatedTeam = { ...team, pptSubmission: data.pptSubmission };
+                setTeam(updatedTeam);
+                authStorage.setTeamSession({
+                    teamToken: localStorage.getItem('teamToken') || sessionStorage.getItem('teamToken'),
+                    teamData: updatedTeam,
+                    teamId: updatedTeam.teamId,
+                });
+                setPptMsg('Presentation uploaded to official Google Drive successfully!');
+                setPptFile(null);
+            } else {
+                setPptErr(data.error || 'Failed to upload presentation.');
+            }
+        } catch (err) {
+            setPptErr(err.message || 'Network error while uploading presentation.');
+        } finally {
+            setPptUploading(false);
+        }
+    };
+
     if (!team) {
         return (
-            <div className="team-dashboard-loading">
-                <div className="loader-orbit"></div>
-                <p>Retrieving Team Roster...</p>
+            <div className="team-dashboard-3d-shell">
+                <Portal3DBackground variant="dashboard" />
+                <div className="team-dashboard-loading">
+                    <div className="loader-orbit" />
+                    <p>SYNCHRONIZING 3D COMMAND VAULT...</p>
+                </div>
             </div>
         );
     }
 
     const isPsLocked = (team.psChangeCount || 0) >= 1;
     const isDeadlinePassed = team.psDeadline && new Date() > new Date(team.psDeadline);
+    const totalSquadMembers = members.length + 1;
+    const passesCount = passesData?.participants?.length || totalSquadMembers;
+    const hasPptUploaded = Boolean(team.pptSubmission?.viewUrl);
 
     return (
-        <div className="team-dashboard-container">
-            {/* Header Strip */}
-            <header className="team-dash-header">
-                <div className="header-team-badge">
-                    <span className="squad-id-pill">{team.teamId || 'TEAM'}</span>
-                    <div>
-                        <h2>{team.teamName}</h2>
-                        <p className="event-meta">{team.event} • Navonmesh {team.edition || '2027'}</p>
-                    </div>
-                </div>
+        <div className="team-dashboard-3d-shell">
+            <Portal3DBackground variant="dashboard" />
+            <div className="dash-ambient-vignette" aria-hidden="true" />
 
-                <div className="dash-header-actions">
-                    <div className="dash-nav-pills">
+            {/* Top Floating HUD Bar */}
+            <header className="dash-top-hud">
+                <button
+                    type="button"
+                    className="dash-back-world-btn"
+                    onClick={() => navigate('/')}
+                >
+                    <FaArrowLeft />
+                    <span>3D WORLD</span>
+                </button>
+
+                <Link to="/" className="dash-brand-lockup">
+                    <img src={navonmeshLogo} alt="Navonmesh '27" className="dash-brand-logo" />
+                </Link>
+
+                <button
+                    type="button"
+                    className="dash-logout-pill"
+                    onClick={handleLogout}
+                    title="Sign Out"
+                >
+                    <FaSignOutAlt />
+                    <span>SIGN OUT</span>
+                </button>
+            </header>
+
+            <div className="team-dashboard-inner">
+                {/* 3D Welcome Hero Banner */}
+                <section className={`welcome-hero-banner ${justLoggedIn ? 'fresh-login' : ''}`}>
+                    <span className="hud-corner tl" aria-hidden="true" />
+                    <span className="hud-corner tr" aria-hidden="true" />
+                    <span className="hud-corner bl" aria-hidden="true" />
+                    <span className="hud-corner br" aria-hidden="true" />
+
+                    <div className="welcome-hero-top">
+                        <div className="welcome-identity">
+                            <div className="welcome-badges-row">
+                                <span className="squad-id-badge">{team.teamId || 'SQUAD'}</span>
+                                <span className="event-edition-badge">
+                                    {team.event} · NAVONMESH {team.edition || '2027'}
+                                </span>
+                            </div>
+                            <h1 className="welcome-team-heading">
+                                WELCOME, <span className="gold-text-accent">TEAM {team.teamName}</span>
+                            </h1>
+                            <div className="welcome-meta-strip">
+                                <span><FaCrown /> Leader: <strong>{team.leaderName}</strong></span>
+                                <span><FaUniversity /> {team.college || 'SSGMCE Shegaon'}</span>
+                            </div>
+                        </div>
+
+                        <div className="welcome-quick-actions">
+                            <button
+                                type="button"
+                                className="quick-gold-btn"
+                                onClick={() => {
+                                    setActiveTab('passes');
+                                    loadPasses(team?.teamId || team?.leaderPhone || team?.id);
+                                }}
+                            >
+                                <FaQrcode />
+                                <span>GET QR PASSES</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="quick-outline-btn"
+                                onClick={() => setActiveTab('ppt')}
+                            >
+                                <FaFilePowerpoint />
+                                <span>{hasPptUploaded ? 'VIEW / UPDATE PPT' : 'UPLOAD PPT'}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Telemetry Stat Strip */}
+                    <div className="welcome-stats-grid">
                         <button
-                            className={`dash-tab-btn ${activeTab === 'members' ? 'active' : ''}`}
+                            type="button"
+                            className={`telemetry-card ${activeTab === 'members' ? 'selected' : ''}`}
                             onClick={() => setActiveTab('members')}
                         >
-                            <FaUsers /> Team Roster & Details
+                            <div className="telemetry-icon"><FaUsers /></div>
+                            <div className="telemetry-info">
+                                <span className="telemetry-label">SQUAD ROSTER</span>
+                                <strong>{totalSquadMembers} / 4 Members</strong>
+                            </div>
                         </button>
+
                         <button
-                            className={`dash-tab-btn ${activeTab === 'passes' ? 'active' : ''}`}
+                            type="button"
+                            className={`telemetry-card ${activeTab === 'passes' ? 'selected' : ''}`}
                             onClick={() => {
                                 setActiveTab('passes');
                                 loadPasses(team?.teamId || team?.leaderPhone || team?.id);
                             }}
                         >
-                            <FaQrcode /> Meal Passes (QR)
+                            <div className="telemetry-icon"><FaQrcode /></div>
+                            <div className="telemetry-info">
+                                <span className="telemetry-label">DYNAMIC QR PASSES</span>
+                                <strong>{passesCount} Ready to Download</strong>
+                            </div>
                         </button>
+
                         <button
-                            className={`dash-tab-btn ${activeTab === 'security' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('security')}
+                            type="button"
+                            className={`telemetry-card ${activeTab === 'ppt' ? 'selected' : ''}`}
+                            onClick={() => setActiveTab('ppt')}
                         >
-                            <FaLock /> Security
+                            <div className="telemetry-icon"><FaFilePowerpoint /></div>
+                            <div className="telemetry-info">
+                                <span className="telemetry-label">PPT PRESENTATION</span>
+                                <strong className={hasPptUploaded ? 'status-ok' : 'status-pending'}>
+                                    {hasPptUploaded ? 'Submitted ✓' : 'Upload Pending'}
+                                </strong>
+                            </div>
+                        </button>
+
+                        <button
+                            type="button"
+                            className="telemetry-card"
+                            onClick={() => setActiveTab('members')}
+                        >
+                            <div className="telemetry-icon"><FaLayerGroup /></div>
+                            <div className="telemetry-info">
+                                <span className="telemetry-label">TRACK / STATEMENT</span>
+                                <strong>{team.problemStatement || team.event}</strong>
+                            </div>
                         </button>
                     </div>
+                </section>
 
-                    <button className="team-logout-btn" onClick={handleLogout} title="Logout">
-                        <FaSignOutAlt /> Logout
+                {/* 3D Command Navigation Dock */}
+                <nav className="dash-command-dock" aria-label="Team Portal Sections">
+                    <button
+                        type="button"
+                        className={`dock-tab-btn ${activeTab === 'members' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('members')}
+                    >
+                        <FaUsers />
+                        <span>Team Roster &amp; Editing</span>
                     </button>
-                </div>
-            </header>
+                    <button
+                        type="button"
+                        className={`dock-tab-btn ${activeTab === 'passes' ? 'active' : ''}`}
+                        onClick={() => {
+                            setActiveTab('passes');
+                            loadPasses(team?.teamId || team?.leaderPhone || team?.id);
+                        }}
+                    >
+                        <FaQrcode />
+                        <span>Dynamic QR Passes</span>
+                    </button>
+                    <button
+                        type="button"
+                        className={`dock-tab-btn ${activeTab === 'ppt' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('ppt')}
+                    >
+                        <FaFilePowerpoint />
+                        <span>Upload PPT</span>
+                        {hasPptUploaded && <span className="tab-check-dot" />}
+                    </button>
+                    <button
+                        type="button"
+                        className={`dock-tab-btn ${activeTab === 'security' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('security')}
+                    >
+                        <FaLock />
+                        <span>Security</span>
+                    </button>
+                </nav>
 
-            {/* Main Content Body */}
-            <main className="team-dash-content">
-                {saveSuccess && (
-                    <div className="dash-alert success">
-                        <FaCheckCircle /> {saveSuccess}
-                    </div>
-                )}
-                {saveError && (
-                    <div className="dash-alert error">
-                        <FaExclamationTriangle /> {saveError}
-                    </div>
-                )}
+                {/* Main Content Area */}
+                <main className="team-dash-content">
+                    {saveSuccess && (
+                        <div className="dash-alert success">
+                            <FaCheckCircle /> <span>{saveSuccess}</span>
+                        </div>
+                    )}
+                    {saveError && (
+                        <div className="dash-alert error">
+                            <FaExclamationTriangle /> <span>{saveError}</span>
+                        </div>
+                    )}
 
-                {/* Tab 1: Members & Details */}
-                {activeTab === 'members' && (
-                    <form onSubmit={handleSaveUpdates} className="team-update-form">
-                        {/* Section: General Info */}
-                        <div className="dash-card">
-                            <h3 className="section-title">General Team Information</h3>
-                            <div className="form-grid-2">
-                                <div className="form-group">
-                                    <label>Team Name</label>
-                                    <input
-                                        type="text"
-                                        value={teamName}
-                                        onChange={(e) => setTeamName(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>College / Institution</label>
-                                    <input
-                                        type="text"
-                                        value={college}
-                                        onChange={(e) => setCollege(e.target.value)}
-                                        required
-                                    />
+                    {/* TAB 1: TEAM ROSTER & MEMBER EDITING */}
+                    {activeTab === 'members' && (
+                        <form onSubmit={handleSaveUpdates} className="team-update-form">
+                            {/* General Team Info */}
+                            <div className="dash-3d-card">
+                                <h3 className="section-title">General Squad Information</h3>
+                                <div className="form-grid-2">
+                                    <div className="form-group">
+                                        <label>Team Name</label>
+                                        <input
+                                            type="text"
+                                            value={teamName}
+                                            onChange={(e) => setTeamName(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>College / Institution</label>
+                                        <input
+                                            type="text"
+                                            value={college}
+                                            onChange={(e) => setCollege(e.target.value)}
+                                            required
+                                        />
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* Section: Problem Statement (SINGLE-USE CHANGE RULE) */}
-                        {team.event && team.event.includes('Srijan') && (
-                            <div className="dash-card ps-card">
-                                <div className="ps-card-header">
+                            {/* Problem Statement (Single-Use Rule) */}
+                            {team.event && team.event.toLowerCase().includes('srijan') && (
+                                <div className="dash-3d-card ps-card">
+                                    <div className="ps-card-header">
+                                        <div>
+                                            <h3 className="section-title">Problem Statement Track</h3>
+                                            <p className="ps-rule-text">
+                                                <strong>Strict Rule:</strong> Changing problem statement is permitted <strong>ONLY ONCE</strong> per team before the deadline.
+                                            </p>
+                                        </div>
+                                        <span className={`ps-quota-badge ${isPsLocked ? 'locked' : 'available'}`}>
+                                            {isPsLocked ? '🔒 Change Quota Used (Locked)' : '✓ 1 Change Available'}
+                                        </span>
+                                    </div>
+
+                                    <div className="ps-input-group">
+                                        <select
+                                            value={problemStatement}
+                                            onChange={(e) => setProblemStatement(e.target.value)}
+                                            disabled={isPsLocked || isDeadlinePassed}
+                                            className={`ps-select ${isPsLocked ? 'disabled' : ''}`}
+                                        >
+                                            <option value="Student Innovation">Student Innovation (Open Innovation)</option>
+                                            <option value="Problem Statement 1">Problem Statement 1 (Coming Soon)</option>
+                                            <option value="Problem Statement 2">Problem Statement 2 (Coming Soon)</option>
+                                        </select>
+
+                                        {isPsLocked && (
+                                            <div className="locked-explainer">
+                                                🔒 Your team has already exercised its 1-time change quota to <strong>{problemStatement}</strong>.
+                                            </div>
+                                        )}
+                                        {isDeadlinePassed && !isPsLocked && (
+                                            <div className="locked-explainer deadline">
+                                                ⏰ Problem statement editing window closed on {new Date(team.psDeadline).toLocaleDateString()}.
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Team Leader Details */}
+                            <div className="dash-3d-card">
+                                <h3 className="section-title"><FaCrown /> Team Leader Details</h3>
+                                <div className="form-grid-3">
+                                    <div className="form-group">
+                                        <label>Leader Name</label>
+                                        <input
+                                            type="text"
+                                            value={leaderName}
+                                            onChange={(e) => setLeaderName(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Leader Mobile Number</label>
+                                        <input
+                                            type="tel"
+                                            value={leaderPhone}
+                                            onChange={(e) => setLeaderPhone(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Leader Email (Verified Anchor)</label>
+                                        <input
+                                            type="email"
+                                            value={team.leaderEmail}
+                                            disabled
+                                            className="locked-email-input"
+                                            title="Leader email cannot be changed as it is your verified team account"
+                                        />
+                                        <span className="email-lock-hint">🔒 Fixed registered address</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Team Members Editor */}
+                            <div className="dash-3d-card">
+                                <div className="members-section-header">
                                     <div>
-                                        <h3 className="section-title">Problem Statement Track</h3>
+                                        <h3 className="section-title"><FaUsers /> Team Members ({members.length} / 3 Additional)</h3>
                                         <p className="ps-rule-text">
-                                            ⚠️ <strong>Strict Rule:</strong> Changing problem statement is permitted <strong>ONLY ONCE</strong> per team before the event deadline.
+                                            Add, edit, or swap team members and update their contact details. Dynamic QR passes update automatically after saving.
                                         </p>
                                     </div>
-                                    <span className={`ps-quota-badge ${isPsLocked ? 'locked' : 'available'}`}>
-                                        {isPsLocked ? '🔒 Change Quota Used (Locked)' : '✓ 1 Change Available'}
+                                    {members.length < 3 && (
+                                        <button type="button" className="add-member-btn" onClick={handleAddMember}>
+                                            <FaPlus /> ADD TEAM MEMBER
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="members-inputs-list">
+                                    {members.length === 0 ? (
+                                        <div className="no-members-box">
+                                            No additional members registered yet. Click &ldquo;Add Team Member&rdquo; above to build your squad.
+                                        </div>
+                                    ) : (
+                                        members.map((m, idx) => (
+                                            <div key={idx} className="member-form-row">
+                                                <div className="member-index-pill">MEMBER {idx + 2}</div>
+                                                <div className="member-fields-grid">
+                                                    <div className="form-group">
+                                                        <label>Full Name</label>
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Full Name"
+                                                            value={m.name || ''}
+                                                            onChange={(e) => handleMemberChange(idx, 'name', e.target.value)}
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="form-group">
+                                                        <label>Email Address</label>
+                                                        <input
+                                                            type="email"
+                                                            placeholder="Email Address"
+                                                            value={m.email || ''}
+                                                            onChange={(e) => handleMemberChange(idx, 'email', e.target.value)}
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="form-group">
+                                                        <label>Mobile Number</label>
+                                                        <input
+                                                            type="tel"
+                                                            placeholder="10-digit Phone"
+                                                            value={m.phone || ''}
+                                                            onChange={(e) => handleMemberChange(idx, 'phone', e.target.value)}
+                                                            required
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    className="remove-member-btn"
+                                                    onClick={() => handleRemoveMember(idx)}
+                                                    title="Remove this member"
+                                                >
+                                                    <FaTrash />
+                                                </button>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Save Bar */}
+                            <div className="form-submit-bar">
+                                <button type="submit" className="save-changes-3d-btn" disabled={loading}>
+                                    <FaSave />
+                                    <span>{loading ? 'SYNCING UPDATES...' : 'SAVE ALL TEAM CHANGES'}</span>
+                                </button>
+                                <span className="sync-notice">
+                                    Updates sync instantly with the Admin Roster &amp; Dynamic QR Meal Passes.
+                                </span>
+                            </div>
+                        </form>
+                    )}
+
+                    {/* TAB 2: DYNAMIC QR PASSES */}
+                    {activeTab === 'passes' && (
+                        <div className="passes-tab-wrapper">
+                            <div className="dash-3d-card">
+                                <div className="meal-hub-intro">
+                                    <div>
+                                        <h3 className="section-title"><FaUtensils /> Dynamic Team QR Meal Passes</h3>
+                                        <p className="ps-rule-text">
+                                            Every squad member receives an individual dynamic QR pass. Download high-resolution passes below and present them at the dining counter during meal slots.
+                                        </p>
+                                    </div>
+                                    <div className="pass-hub-actions">
+                                        <button
+                                            type="button"
+                                            className="refresh-pass-btn"
+                                            onClick={() => loadPasses(team?.teamId || team?.leaderPhone || team?.id)}
+                                            disabled={passesLoading}
+                                        >
+                                            <FaSyncAlt />
+                                            <span>REFRESH</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="download-all-3d-btn"
+                                            onClick={downloadAllPasses}
+                                            disabled={!passesData || passesLoading}
+                                        >
+                                            <FaDownload />
+                                            <span>DOWNLOAD ALL PASSES</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="meal-timings-strip">
+                                    <div className="time-pill">🌅 <strong>Breakfast:</strong> 08:00 AM – 09:30 AM</div>
+                                    <div className="time-pill">🍛 <strong>Lunch:</strong> 11:00 AM – 02:00 PM</div>
+                                    <div className="time-pill">🌙 <strong>Dinner:</strong> 07:00 PM – 09:30 PM</div>
+                                </div>
+                            </div>
+
+                            {passesLoading ? (
+                                <div className="passes-loading-state">
+                                    <div className="loader-orbit" />
+                                    <p>GENERATING DYNAMIC QR PASSES...</p>
+                                </div>
+                            ) : passesData && passesData.participants && passesData.participants.length > 0 ? (
+                                <div className="passes-3d-grid">
+                                    {passesData.participants.map((p, idx) => (
+                                        <div key={p.participantId || idx} className="pass-3d-card">
+                                            <span className="hud-corner tl" aria-hidden="true" />
+                                            <span className="hud-corner br" aria-hidden="true" />
+
+                                            <div className="pass-3d-header">
+                                                <span className="pass-role-pill">{p.role}</span>
+                                                <span className="pass-id-tag">{p.participantId}</span>
+                                            </div>
+
+                                            <div className="pass-participant-meta">
+                                                <h3>{p.name}</h3>
+                                                <p>{p.college || team.college || 'SSGMCE Shegaon'}</p>
+                                            </div>
+
+                                            <div className="pass-qr-holo-frame">
+                                                <img src={p.qrCodeUrl} alt={`${p.name} Dynamic QR Pass`} className="pass-qr-img" />
+                                                <span className="qr-holo-badge">DYNAMIC QR · NAVONMESH &apos;27</span>
+                                            </div>
+
+                                            <div className="today-meal-box">
+                                                <span className="meal-box-label">TODAY&apos;S MEAL STATUS</span>
+                                                <div className="meal-pill-row">
+                                                    <span className={`meal-chip ${p.todayMeals?.breakfast ? 'claimed' : 'available'}`}>
+                                                        {p.todayMeals?.breakfast ? <FaCheckCircle /> : '○'} Breakfast
+                                                    </span>
+                                                    <span className={`meal-chip ${p.todayMeals?.lunch ? 'claimed' : 'available'}`}>
+                                                        {p.todayMeals?.lunch ? <FaCheckCircle /> : '○'} Lunch
+                                                    </span>
+                                                    <span className={`meal-chip ${p.todayMeals?.dinner ? 'claimed' : 'available'}`}>
+                                                        {p.todayMeals?.dinner ? <FaCheckCircle /> : '○'} Dinner
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                className="download-single-pass-btn"
+                                                onClick={() => downloadPassImage(p, passesData.team || team)}
+                                            >
+                                                <FaDownload />
+                                                <span>DOWNLOAD PASS ({(p.name || 'MEMBER').split(' ')[0].toUpperCase()})</span>
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="dash-3d-card empty-passes-box">
+                                    <p>No QR passes loaded yet. Click below to generate your team&apos;s dynamic QR passes.</p>
+                                    <button
+                                        type="button"
+                                        className="save-changes-3d-btn"
+                                        onClick={() => loadPasses(team?.teamId || team?.leaderPhone || team?.id)}
+                                    >
+                                        <FaSyncAlt />
+                                        <span>GENERATE QR PASSES</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* TAB 3: PPT SUBMISSION */}
+                    {activeTab === 'ppt' && (
+                        <div className="ppt-tab-wrapper">
+                            <div className="dash-3d-card">
+                                <div className="ppt-header-row">
+                                    <div>
+                                        <h3 className="section-title"><FaFilePowerpoint /> Official PPT Deck Submission</h3>
+                                        <p className="ps-rule-text">
+                                            Upload your team&apos;s presentation (<strong>.ppt</strong>, <strong>.pptx</strong>, or <strong>.pdf</strong>, max <strong>25 MB</strong>) for <strong>{team.event}</strong>. Files are synced directly to the official Navonmesh Google Drive vault. Re-uploading replaces your previous deck.
+                                        </p>
+                                    </div>
+                                    <span className={`ppt-pill-status ${hasPptUploaded ? 'uploaded' : 'pending'}`}>
+                                        {hasPptUploaded ? '✓ DECK SUBMITTED' : 'PENDING UPLOAD'}
                                     </span>
                                 </div>
 
-                                <div className="ps-input-group">
-                                    <select
-                                        value={problemStatement}
-                                        onChange={(e) => setProblemStatement(e.target.value)}
-                                        disabled={isPsLocked || isDeadlinePassed}
-                                        className={`ps-select ${isPsLocked ? 'disabled' : ''}`}
-                                    >
-                                        <option value="Student Innovation">Student Innovation (Open Innovation)</option>
-                                        <option value="Problem Statement 1">Problem Statement 1 (Coming Soon)</option>
-                                        <option value="Problem Statement 2">Problem Statement 2 (Coming Soon)</option>
-                                    </select>
-
-                                    {isPsLocked && (
-                                        <div className="locked-explainer">
-                                            🔒 Your team has already exercised its 1-time change quota to <strong>{problemStatement}</strong>. Changes can no longer be made.
-                                        </div>
-                                    )}
-                                    {isDeadlinePassed && !isPsLocked && (
-                                        <div className="locked-explainer deadline">
-                                            ⏰ Problem statement editing window closed on {new Date(team.psDeadline).toLocaleDateString()}.
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Section: Team Leader */}
-                        <div className="dash-card">
-                            <h3 className="section-title">Team Leader Details</h3>
-                            <div className="form-grid-3">
-                                <div className="form-group">
-                                    <label>Leader Name</label>
-                                    <input
-                                        type="text"
-                                        value={leaderName}
-                                        onChange={(e) => setLeaderName(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Leader Mobile Number</label>
-                                    <input
-                                        type="tel"
-                                        value={leaderPhone}
-                                        onChange={(e) => setLeaderPhone(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Leader Email (Identity Anchor - Immutable)</label>
-                                    <input
-                                        type="email"
-                                        value={team.leaderEmail}
-                                        disabled
-                                        className="locked-email-input"
-                                        title="Leader email cannot be changed as it is your official verified team account"
-                                    />
-                                    <span className="email-lock-hint">🔒 Fixed registered address</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Section: Team Members */}
-                        <div className="dash-card">
-                            <div className="members-section-header">
-                                <div>
-                                    <h3 className="section-title">Team Members ({members.length})</h3>
-                                    <p className="ps-rule-text">You can add, edit, or swap members and update their contact numbers.</p>
-                                </div>
-                                {members.length < 3 && (
-                                    <button type="button" className="add-member-btn" onClick={handleAddMember}>
-                                        <FaPlus /> Add Team Member
-                                    </button>
-                                )}
-                            </div>
-
-                            <div className="members-inputs-list">
-                                {members.length === 0 ? (
-                                    <div className="no-members-box">
-                                        No additional members registered yet. Click "Add Team Member" above to add your crew.
+                                {pptMsg && (
+                                    <div className="dash-alert success" style={{ marginTop: '16px' }}>
+                                        <FaCheckCircle /> <span>{pptMsg}</span>
                                     </div>
-                                ) : (
-                                    members.map((m, idx) => (
-                                        <div key={idx} className="member-form-row">
-                                            <div className="member-index-pill">Member {idx + 2}</div>
-                                            <div className="member-fields-grid">
-                                                <div className="form-group">
-                                                    <label>Full Name</label>
-                                                    <input
-                                                        type="text"
-                                                        placeholder="Full Name"
-                                                        value={m.name || ''}
-                                                        onChange={(e) => handleMemberChange(idx, 'name', e.target.value)}
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="form-group">
-                                                    <label>Email Address</label>
-                                                    <input
-                                                        type="email"
-                                                        placeholder="Email Address"
-                                                        value={m.email || ''}
-                                                        onChange={(e) => handleMemberChange(idx, 'email', e.target.value)}
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="form-group">
-                                                    <label>Mobile Number</label>
-                                                    <input
-                                                        type="tel"
-                                                        placeholder="10-digit Phone"
-                                                        value={m.phone || ''}
-                                                        onChange={(e) => handleMemberChange(idx, 'phone', e.target.value)}
-                                                        required
-                                                    />
-                                                </div>
+                                )}
+                                {pptErr && (
+                                    <div className="dash-alert error" style={{ marginTop: '16px' }}>
+                                        <FaExclamationTriangle /> <span>{pptErr}</span>
+                                    </div>
+                                )}
+
+                                {team.pptSubmission?.viewUrl && (
+                                    <div className="ppt-status-box">
+                                        <div className="ppt-status-info">
+                                            <span className="ppt-status-badge"><FaCheckCircle /> Officially Uploaded</span>
+                                            <div className="ppt-file-name">{team.pptSubmission.fileName}</div>
+                                            <div className="ppt-file-meta">
+                                                {team.pptSubmission.fileSize
+                                                    ? `${(team.pptSubmission.fileSize / (1024 * 1024)).toFixed(2)} MB • `
+                                                    : ''}
+                                                Uploaded {team.pptSubmission.uploadedAt
+                                                    ? new Date(team.pptSubmission.uploadedAt).toLocaleString()
+                                                    : 'recently'}
                                             </div>
+                                        </div>
+                                        <a
+                                            href={team.pptSubmission.viewUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="ppt-drive-link-btn"
+                                        >
+                                            <FaExternalLinkAlt />
+                                            <span>VIEW IN DRIVE</span>
+                                        </a>
+                                    </div>
+                                )}
+
+                                <form onSubmit={handlePptUpload} className="ppt-upload-form">
+                                    <label
+                                        className={`ppt-dropzone ${pptDragging ? 'dragging' : ''} ${pptFile ? 'has-file' : ''}`}
+                                        onDragOver={(e) => {
+                                            e.preventDefault();
+                                            setPptDragging(true);
+                                        }}
+                                        onDragLeave={() => setPptDragging(false)}
+                                        onDrop={handlePptDrop}
+                                    >
+                                        <div className="ppt-upload-orb">
+                                            <FaCloudUploadAlt />
+                                        </div>
+                                        <span className="ppt-dropzone-title">
+                                            {pptFile
+                                                ? pptFile.name
+                                                : hasPptUploaded
+                                                    ? 'Drag & drop or click to replace your presentation deck'
+                                                    : 'Drag & drop your .ppt, .pptx, or .pdf here — or click to browse'}
+                                        </span>
+                                        <span className="ppt-dropzone-sub">
+                                            {pptFile
+                                                ? `${(pptFile.size / (1024 * 1024)).toFixed(2)} MB ready to upload`
+                                                : 'Supported formats: .PPT, .PPTX, .PDF  •  Max file size: 25 MB'}
+                                        </span>
+                                        <input
+                                            type="file"
+                                            accept=".ppt,.pptx,.pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf"
+                                            onChange={handlePptFileChange}
+                                            style={{ display: 'none' }}
+                                        />
+                                    </label>
+
+                                    <div className="ppt-submit-row">
+                                        <button
+                                            type="submit"
+                                            className="save-changes-3d-btn"
+                                            disabled={!pptFile || pptUploading}
+                                        >
+                                            <FaCloudUploadAlt />
+                                            <span>
+                                                {pptUploading
+                                                    ? 'UPLOADING TO GOOGLE DRIVE...'
+                                                    : hasPptUploaded
+                                                        ? 'REPLACE PPT IN GOOGLE DRIVE'
+                                                        : 'UPLOAD PPT TO GOOGLE DRIVE'}
+                                            </span>
+                                        </button>
+                                        {pptFile && !pptUploading && (
                                             <button
                                                 type="button"
-                                                className="remove-member-btn"
-                                                onClick={() => handleRemoveMember(idx)}
-                                                title="Remove this member"
+                                                className="clear-file-btn"
+                                                onClick={() => setPptFile(null)}
                                             >
-                                                <FaTrash />
+                                                Clear Selection
                                             </button>
-                                        </div>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Save Action */}
-                        <div className="form-submit-bar">
-                            <button type="submit" className="save-changes-btn" disabled={loading}>
-                                <FaSave /> {loading ? 'SAVING UPDATES...' : 'SAVE ALL TEAM CHANGES'}
-                            </button>
-                            <span className="sync-notice">Changes instantly update the admin dashboard roster.</span>
-                        </div>
-                    </form>
-                )}
-
-                {/* Tab 2: Meal Passes */}
-                {activeTab === 'passes' && (
-                    <div className="passes-tab-wrapper" style={{ width: '100%', maxWidth: '1200px' }}>
-                        <div className="dash-card" style={{ marginBottom: '24px' }}>
-                            <div className="meal-hub-intro" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-                                <div>
-                                    <h3 className="section-title" style={{ margin: 0 }}><FaUtensils /> Team Member Meal Passes</h3>
-                                    <p className="ps-rule-text" style={{ marginTop: '8px' }}>
-                                        Every participant has an individual digital pass featuring their registered name and dynamic QR code. Present this QR at the mess/canteen counter during meal hours.
-                                    </p>
-                                </div>
-                                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                                    <button
-                                        type="button"
-                                        style={{
-                                            background: 'linear-gradient(135deg, #10b981, #059669)',
-                                            color: '#fff',
-                                            border: 'none',
-                                            padding: '11px 20px',
-                                            borderRadius: '8px',
-                                            cursor: 'pointer',
-                                            fontFamily: 'Orbitron, sans-serif',
-                                            fontSize: '0.8rem',
-                                            fontWeight: 'bold',
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: '8px',
-                                            boxShadow: '0 0 15px rgba(16, 185, 129, 0.35)'
-                                        }}
-                                        onClick={downloadAllPasses}
-                                        disabled={!passesData || passesLoading}
-                                    >
-                                        <FaDownload /> DOWNLOAD ALL PASSES
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="meal-timings-strip" style={{ marginTop: '16px' }}>
-                                <div className="time-pill">🌅 <strong>Breakfast:</strong> 08:00 AM – 09:30 AM</div>
-                                <div className="time-pill">🍛 <strong>Lunch:</strong> 11:00 AM – 02:00 PM</div>
-                                <div className="time-pill">🌙 <strong>Dinner:</strong> 07:00 PM – 09:30 PM</div>
-                            </div>
-                        </div>
-
-                        {passesLoading ? (
-                            <div style={{ textAlign: 'center', padding: '50px', color: '#38bdf8' }}>
-                                <div className="loader-orbit" style={{ margin: '0 auto 16px auto' }}></div>
-                                <p>Generating participant passes with latest member details...</p>
-                            </div>
-                        ) : passesData && passesData.participants && passesData.participants.length > 0 ? (
-                            <div className="passes-cards-grid">
-                                {passesData.participants.map((p, idx) => (
-                                    <div key={p.participantId || idx} className="individual-pass-card">
-                                        <div className="pass-card-header">
-                                            <div className="pass-role-tag">{p.role}</div>
-                                            <span className="pass-id-chip">{p.participantId}</span>
-                                        </div>
-
-                                        <div className="pass-participant-info">
-                                            <h3>{p.name}</h3>
-                                            <p className="college-sub">{p.college || team.college || 'SSGMCE Shegaon'}</p>
-                                        </div>
-
-                                        <div className="pass-qr-frame">
-                                            <img src={p.qrCodeUrl} alt={`${p.name} QR Pass`} className="qr-image" />
-                                            <span className="qr-badge">Single Dynamic QR</span>
-                                        </div>
-
-                                        {/* Today's Status */}
-                                        <div className="today-meal-status">
-                                            <span className="status-label">Today's Meals:</span>
-                                            <div className="meal-indicators">
-                                                <span className={`meal-indicator ${p.todayMeals?.breakfast ? 'claimed' : 'available'}`}>
-                                                    {p.todayMeals?.breakfast ? <FaCheckCircle /> : '○'} Breakfast
-                                                </span>
-                                                <span className={`meal-indicator ${p.todayMeals?.lunch ? 'claimed' : 'available'}`}>
-                                                    {p.todayMeals?.lunch ? <FaCheckCircle /> : '○'} Lunch
-                                                </span>
-                                                <span className={`meal-indicator ${p.todayMeals?.dinner ? 'claimed' : 'available'}`}>
-                                                    {p.todayMeals?.dinner ? <FaCheckCircle /> : '○'} Dinner
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            className="download-pass-btn"
-                                            onClick={() => downloadPassImage(p, passesData.team || team)}
-                                        >
-                                            <FaDownload /> DOWNLOAD PASS ({p.name.split(' ')[0]})
-                                        </button>
+                                        )}
                                     </div>
-                                ))}
+                                </form>
                             </div>
-                        ) : (
-                            <div style={{ textAlign: 'center', padding: '40px', color: '#94a3b8' }}>
-                                <p style={{ marginBottom: '14px', fontSize: '0.95rem' }}>
-                                    No passes loaded yet or generation in progress.
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => loadPasses(team?.teamId || team?.leaderPhone || team?.id)}
-                                    style={{
-                                        background: 'linear-gradient(135deg, #0284c7, #0369a1)',
-                                        color: '#fff',
-                                        border: 'none',
-                                        padding: '10px 22px',
-                                        borderRadius: '8px',
-                                        cursor: 'pointer',
-                                        fontFamily: 'Orbitron, sans-serif',
-                                        fontSize: '0.8rem',
-                                        fontWeight: 'bold',
-                                        letterSpacing: '1px',
-                                        boxShadow: '0 0 15px rgba(2, 132, 199, 0.4)'
-                                    }}
-                                >
-                                    🔄 REFRESH / GENERATE QR PASSES
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* Tab 3: Security & Password */}
-                {activeTab === 'security' && (
-                    <div className="security-tab-wrapper">
-                        <div className="dash-card">
-                            <h3 className="section-title"><FaLock /> Update Team Password</h3>
-                            <p className="ps-rule-text">
-                                Change your team password. All participants with your Team ID (<strong>{team.teamId}</strong>) will use this password to access this portal.
-                            </p>
-
-                            {passMsg && <div className="dash-alert success">{passMsg}</div>}
-                            {passErr && <div className="dash-alert error">{passErr}</div>}
-
-                            <form onSubmit={handleChangePassword} className="change-pass-form">
-                                <div className="form-group">
-                                    <label>Current Password</label>
-                                    <input
-                                        type="password"
-                                        placeholder="Enter current password"
-                                        value={currentPassword}
-                                        onChange={(e) => setCurrentPassword(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>New Password (min 6 characters)</label>
-                                    <input
-                                        type="password"
-                                        placeholder="Enter new password"
-                                        value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                                <button type="submit" className="save-pass-btn">
-                                    UPDATE PASSWORD
-                                </button>
-                            </form>
                         </div>
-                    </div>
-                )}
-            </main>
+                    )}
+
+                    {/* TAB 4: SECURITY */}
+                    {activeTab === 'security' && (
+                        <div className="security-tab-wrapper">
+                            <div className="dash-3d-card">
+                                <h3 className="section-title"><FaLock /> Update Team Password</h3>
+                                <p className="ps-rule-text">
+                                    Update the password for Team ID <strong>{team.teamId}</strong>. Share the updated password only with your squad members.
+                                </p>
+
+                                {passMsg && (
+                                    <div className="dash-alert success" style={{ marginTop: '14px' }}>
+                                        <FaCheckCircle /> <span>{passMsg}</span>
+                                    </div>
+                                )}
+                                {passErr && (
+                                    <div className="dash-alert error" style={{ marginTop: '14px' }}>
+                                        <FaExclamationTriangle /> <span>{passErr}</span>
+                                    </div>
+                                )}
+
+                                <form onSubmit={handleChangePassword} className="change-pass-form">
+                                    <div className="form-group">
+                                        <label>Current Password</label>
+                                        <input
+                                            type="password"
+                                            placeholder="Enter current password"
+                                            value={currentPassword}
+                                            onChange={(e) => setCurrentPassword(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>New Password (min 6 characters)</label>
+                                        <input
+                                            type="password"
+                                            placeholder="Enter new password"
+                                            value={newPassword}
+                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                    <button type="submit" className="save-changes-3d-btn">
+                                        <FaLock />
+                                        <span>UPDATE PASSWORD</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </main>
+            </div>
 
             {/* Modal for saving pass to Android Gallery / Web Share / Direct Download */}
             <PassSaveModal
                 isOpen={selectedPassModal.isOpen}
-                onClose={() => setSelectedPassModal(prev => ({ ...prev, isOpen: false }))}
+                onClose={() => setSelectedPassModal((prev) => ({ ...prev, isOpen: false }))}
                 passDataUrl={selectedPassModal.passDataUrl}
                 passFile={selectedPassModal.passFile}
                 participantName={selectedPassModal.participantName}

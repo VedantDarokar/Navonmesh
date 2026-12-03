@@ -1,0 +1,1629 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 7008
+>>
+stream
+0.200025 w
+0 G
+BT
+/F2 18 Tf
+20.6999999999999993 TL
+0.059 0.09 0.165 rg
+44. 789.8899999999999864 Td
+(Navonmesh 2027 - PPT Collection Setup Guide) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.278 0.333 0.412 rg
+44. 767.8899999999999864 Td
+(Complete step-by-step instructions to connect your 5 TB Google Drive storage to the Navonmesh website for) Tj
+T* (collecting team presentations \(SRIJAN, ANKUR, UDBHAV, PITCHING COMPETITION\).) Tj
+ET
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.055 0.455 0.565 rg
+44. 721.8899999999999864 Td
+(1. How It Works) Tj
+ET
+0.8 0.84 0.88 RG
+44. 715.8899999999999864 m
+551.2799999999999727 715.8899999999999864 l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 701.8899999999999864 Td
+(- Eligible teams \(SRIJAN, ANKUR, UDBHAV, PITCHING COMPETITION\) log into /team-login and open the "PPT) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 687.8899999999999864 Td
+(Submission" tab inside their Team Dashboard.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 670.8899999999999864 Td
+(- Teams can upload .ppt, .pptx, or .pdf files up to 25 MB. Re-uploading automatically replaces their previous file.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 653.8899999999999864 Td
+(- Your Node.js backend forwards the file to your Google Apps Script Web App, which saves it directly into your 5 TB) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 639.8899999999999864 Td
+(Google Drive organized by event folder and named "<TEAM_ID> - <TeamName> - <FileName>".) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 622.8899999999999864 Td
+(- Admins can open every team's PPT directly from the Admin Dashboard \(/admin\) via the "PPT" badge or team) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 608.8899999999999864 Td
+(detail modal.) Tj
+ET
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.055 0.455 0.565 rg
+44. 583.8899999999999864 Td
+(2. Create Your Google Drive Root Folder) Tj
+ET
+0.8 0.84 0.88 RG
+44. 577.8899999999999864 m
+551.2799999999999727 577.8899999999999864 l
+S
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 563.8899999999999864 Td
+(Step 1. Sign in to Google Drive) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 548.8899999999999864 Td
+(Open https://drive.google.com using your Google account that has the 5 TB storage plan.) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 531.8899999999999864 Td
+(Step 2. Create a Root Folder) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 516.8899999999999864 Td
+(Click "+ New" -> "New folder" and name it "Navonmesh 2027 PPTs" \(or any name you prefer\).) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 499.8899999999999864 Td
+(Step 3. Copy the Folder ID) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 484.8899999999999864 Td
+(Open that folder and look at the browser URL: https://drive.google.com/drive/folders/<FOLDER_ID>. Copy the) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 470.8899999999999864 Td
+(<FOLDER_ID> part after "/folders/".) Tj
+ET
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.055 0.455 0.565 rg
+44. 445.8899999999999864 Td
+(3. Deploy the Google Apps Script Web App) Tj
+ET
+0.8 0.84 0.88 RG
+44. 439.8899999999999864 m
+551.2799999999999727 439.8899999999999864 l
+S
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 425.8899999999999864 Td
+(Step 1. Open Google Apps Script) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 410.8899999999999864 Td
+(Go to https://script.google.com \(make sure you are signed into the SAME 5 TB Google account\) and click "New) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 396.8899999999999864 Td
+(project".) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 379.8899999999999864 Td
+(Step 2. Paste the Uploader Code) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 364.8899999999999864 Td
+(Delete any existing code in Code.gs and paste the complete script from Section 6 of this PDF \(also saved in) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 350.8899999999999864 Td
+(Hackthon/server/google_apps_script_ppt_uploader.gs\).) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 333.8899999999999864 Td
+(Step 3. Set Your Secret & Folder ID) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 318.8899999999999864 Td
+(In Code.gs, replace SHARED_SECRET with a strong random password \(e.g.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 304.8899999999999864 Td
+(navonmesh_ppt_2027_secret_987\) and optionally paste your Folder ID into DEFAULT_FOLDER_ID. Click Save) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 290.8899999999999864 Td
+(\(Ctrl+S\).) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 273.8899999999999864 Td
+(Step 4. Deploy as Web App) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 258.8899999999999864 Td
+(Click "Deploy" \(top right\) -> "New deployment" -> click the gear icon next to "Select type" -> choose "Web app".) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 241.8899999999999864 Td
+(Step 5. Set Permissions Correctly) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 226.8899999999999864 Td
+(Set Description: "Navonmesh PPT Uploader". Set "Execute as": Me \(your 5 TB Google account\). Set "Who has) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 212.8899999999999864 Td
+(access": Anyone. Click "Deploy".) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.059 0.09 0.165 rg
+44. 195.8899999999999864 Td
+(Step 6. Authorize & Copy URL) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 180.8899999999999864 Td
+(Click "Authorize access", choose your 5 TB Google account, click "Advanced" -> "Go to ... \(unsafe\)" -> "Allow".) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+58. 166.8899999999999864 Td
+(Copy the Web App URL ending in /exec.) Tj
+ET
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.055 0.455 0.565 rg
+44. 141.8899999999999864 Td
+(4. Configure Backend Environment Variables) Tj
+ET
+0.8 0.84 0.88 RG
+44. 135.8899999999999864 m
+551.2799999999999727 135.8899999999999864 l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 121.8899999999999864 Td
+(Add these three variables to Hackthon/server/.env \(and in your hosting dashboard such as Render -> Environment) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 107.8899999999999864 Td
+(-> Environment Variables\):) Tj
+ET
+0.95 0.96 0.98 rg
+44. 98.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 90.8899999999999864 Td
+(GOOGLE_APPS_SCRIPT_PPT_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec) Tj
+ET
+0.95 0.96 0.98 rg
+44. 87.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 79.8899999999999864 Td
+(GOOGLE_APPS_SCRIPT_PPT_SECRET=your_same_strong_secret) Tj
+ET
+0.95 0.96 0.98 rg
+44. 76.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 68.8899999999999864 Td
+(GOOGLE_DRIVE_PPT_FOLDER_ID=your_google_drive_folder_id) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 12864
+>>
+stream
+0.200025 w
+0.8 0.84 0.88 RG
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 793.8899999999999864 Td
+(After updating environment variables on Render or locally, restart/redeploy the Node.js server so the new values) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 779.8899999999999864 Td
+(take effect.) Tj
+ET
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.055 0.455 0.565 rg
+44. 754.8899999999999864 Td
+(5. Quick Test & Troubleshooting) Tj
+ET
+0.8 0.84 0.88 RG
+44. 748.8899999999999864 m
+551.2799999999999727 748.8899999999999864 l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 734.8899999999999864 Td
+(- Test: Log into /team-login with a SRIJAN/ANKUR/UDBHAV/PITCHING team, open "PPT Submission", upload a) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 720.8899999999999864 Td
+(sample .pptx or .pdf, and verify it appears inside your Google Drive event subfolder and in /admin.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 703.8899999999999864 Td
+(- Important: If you ever edit Code.gs later, you MUST click Deploy -> Manage deployments -> Edit \(pencil icon\) ->) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 689.8899999999999864 Td
+(Version: "New version" -> Deploy, otherwise Google keeps running the old code.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.118 0.161 0.231 rg
+44. 672.8899999999999864 Td
+(- File Size Limit: Maximum 25 MB per file \(.ppt, .pptx, .pdf\).) Tj
+ET
+BT
+/F2 12.5 Tf
+14.3749999999999982 TL
+0.055 0.455 0.565 rg
+44. 647.8899999999999864 Td
+(6. Complete Google Apps Script Code \(Code.gs\)) Tj
+ET
+0.8 0.84 0.88 RG
+44. 641.8899999999999864 m
+551.2799999999999727 641.8899999999999864 l
+S
+0.95 0.96 0.98 rg
+44. 635.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 627.8899999999999864 Td
+(/**) Tj
+ET
+0.95 0.96 0.98 rg
+44. 624.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 616.8899999999999864 Td
+( * NAVONMESH 2027 — Google Apps Script PPT Uploader \(5 TB Google Drive\)) Tj
+ET
+0.95 0.96 0.98 rg
+44. 613.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 605.8899999999999864 Td
+( *) Tj
+ET
+0.95 0.96 0.98 rg
+44. 602.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 594.8899999999999864 Td
+( * HOW TO DEPLOY \(takes ~2 minutes\):) Tj
+ET
+0.95 0.96 0.98 rg
+44. 591.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 583.8899999999999864 Td
+( * 1. Go to https://script.google.com \(signed in with your 5 TB Google account\)) Tj
+ET
+0.95 0.96 0.98 rg
+44. 580.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 572.8899999999999864 Td
+( * 2. Click "New project", paste this entire file into Code.gs, and save.) Tj
+ET
+0.95 0.96 0.98 rg
+44. 569.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 561.8899999999999864 Td
+( * 3. Create a folder in your Google Drive \(e.g. "Navonmesh 2027 PPTs"\) and copy its Folder ID) Tj
+ET
+0.95 0.96 0.98 rg
+44. 558.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 550.8899999999999864 Td
+( *    from the URL: https://drive.google.com/drive/folders/<FOLDER_ID>) Tj
+ET
+0.95 0.96 0.98 rg
+44. 547.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 539.8899999999999864 Td
+( * 4. Optional: Set DEFAULT_FOLDER_ID below \(or pass it via GOOGLE_DRIVE_PPT_FOLDER_ID in) Tj
+ET
+0.95 0.96 0.98 rg
+44. 536.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 528.8899999999999864 Td
+(server/.env\).) Tj
+ET
+0.95 0.96 0.98 rg
+44. 525.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 517.8899999999999864 Td
+( * 5. Set SHARED_SECRET below to match GOOGLE_APPS_SCRIPT_PPT_SECRET in server/.env.) Tj
+ET
+0.95 0.96 0.98 rg
+44. 514.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 506.8899999999999864 Td
+( * 6. Click "Deploy" -> "New deployment" -> Type: "Web app") Tj
+ET
+0.95 0.96 0.98 rg
+44. 503.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 495.8899999999999864 Td
+( *    - Execute as: "Me \(your 5 TB Google account\)") Tj
+ET
+0.95 0.96 0.98 rg
+44. 492.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 484.8899999999999864 Td
+( *    - Who has access: "Anyone") Tj
+ET
+0.95 0.96 0.98 rg
+44. 481.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 473.8899999999999864 Td
+( * 7. Click Deploy, authorize Drive access, and copy the Web App URL into) Tj
+ET
+0.95 0.96 0.98 rg
+44. 470.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 462.8899999999999864 Td
+( *    GOOGLE_APPS_SCRIPT_PPT_URL in Hackthon/server/.env.) Tj
+ET
+0.95 0.96 0.98 rg
+44. 459.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 451.8899999999999864 Td
+( */) Tj
+ET
+0.95 0.96 0.98 rg
+44. 448.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 440.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 437.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 429.8899999999999864 Td
+(const SHARED_SECRET = 'CHANGE_ME_TO_A_STRONG_SECRET';) Tj
+ET
+0.95 0.96 0.98 rg
+44. 426.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 418.8899999999999864 Td
+(const DEFAULT_FOLDER_ID = ''; // Optional: paste your root Google Drive Folder ID here) Tj
+ET
+0.95 0.96 0.98 rg
+44. 415.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 407.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 404.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 396.8899999999999864 Td
+(function doPost\(e\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 393.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 385.8899999999999864 Td
+(  try {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 382.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 374.8899999999999864 Td
+(    const payload = JSON.parse\(e.postData.contents || '{}'\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 371.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 363.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 360.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 352.8899999999999864 Td
+(    if \(SHARED_SECRET && payload.secret !== SHARED_SECRET\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 349.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 341.8899999999999864 Td
+(      return jsonResponse\({ success: false, error: 'Unauthorized secret' }\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 338.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 330.8899999999999864 Td
+(    }) Tj
+ET
+0.95 0.96 0.98 rg
+44. 327.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 319.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 316.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 308.8899999999999864 Td
+(    const folderId = payload.folderId || DEFAULT_FOLDER_ID;) Tj
+ET
+0.95 0.96 0.98 rg
+44. 305.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 297.8899999999999864 Td
+(    const rootFolder = folderId) Tj
+ET
+0.95 0.96 0.98 rg
+44. 294.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 286.8899999999999864 Td
+(      ? DriveApp.getFolderById\(folderId\)) Tj
+ET
+0.95 0.96 0.98 rg
+44. 283.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 275.8899999999999864 Td
+(      : getOrCreateSubfolder\(DriveApp.getRootFolder\(\), 'Navonmesh 2027 PPTs'\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 272.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 264.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 261.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 253.8899999999999864 Td
+(    const eventFolderName = sanitizeName\(payload.eventFolder || 'General'\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 250.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 242.8899999999999864 Td
+(    const eventFolder = getOrCreateSubfolder\(rootFolder, eventFolderName\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 239.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 231.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 228.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 220.8899999999999864 Td
+(    const bytes = Utilities.base64Decode\(payload.base64Data\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 217.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 209.8899999999999864 Td
+(    const mimeType = payload.mimeType ||) Tj
+ET
+0.95 0.96 0.98 rg
+44. 206.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 198.8899999999999864 Td
+('application/vnd.openxmlformats-officedocument.presentationml.presentation';) Tj
+ET
+0.95 0.96 0.98 rg
+44. 195.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 187.8899999999999864 Td
+(    const cleanFileName = buildDriveFileName\(payload.teamId, payload.teamName, payload.fileName\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 184.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 176.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 173.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 165.8899999999999864 Td
+(    const blob = Utilities.newBlob\(bytes, mimeType, cleanFileName\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 162.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 154.8899999999999864 Td
+(    const file = eventFolder.createFile\(blob\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 151.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 143.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 140.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 132.8899999999999864 Td
+(    // Allow organizers/judges with link to view the presentation) Tj
+ET
+0.95 0.96 0.98 rg
+44. 129.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 121.8899999999999864 Td
+(    file.setSharing\(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 118.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 110.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 107.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 99.8899999999999864 Td
+(    // Trash previous submission if team re-uploaded a newer PPT) Tj
+ET
+0.95 0.96 0.98 rg
+44. 96.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 88.8899999999999864 Td
+(    if \(payload.previousFileId\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 85.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 77.8899999999999864 Td
+(      try {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 74.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 66.8899999999999864 Td
+(        const oldFile = DriveApp.getFileById\(payload.previousFileId\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 63.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 55.8899999999999864 Td
+(        oldFile.setTrashed\(true\);) Tj
+ET
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 8461
+>>
+stream
+0.200025 w
+0.8 0.84 0.88 RG
+0.95 0.96 0.98 rg
+44. 801.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 793.8899999999999864 Td
+(      } catch \(ignore\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 790.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 782.8899999999999864 Td
+(        // Ignore if old file was already deleted or inaccessible) Tj
+ET
+0.95 0.96 0.98 rg
+44. 779.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 771.8899999999999864 Td
+(      }) Tj
+ET
+0.95 0.96 0.98 rg
+44. 768.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 760.8899999999999864 Td
+(    }) Tj
+ET
+0.95 0.96 0.98 rg
+44. 757.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 749.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 746.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 738.8899999999999864 Td
+(    return jsonResponse\({) Tj
+ET
+0.95 0.96 0.98 rg
+44. 735.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 727.8899999999999864 Td
+(      success: true,) Tj
+ET
+0.95 0.96 0.98 rg
+44. 724.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 716.8899999999999864 Td
+(      fileId: file.getId\(\),) Tj
+ET
+0.95 0.96 0.98 rg
+44. 713.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 705.8899999999999864 Td
+(      fileName: file.getName\(\),) Tj
+ET
+0.95 0.96 0.98 rg
+44. 702.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 694.8899999999999864 Td
+(      fileSize: file.getSize\(\),) Tj
+ET
+0.95 0.96 0.98 rg
+44. 691.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 683.8899999999999864 Td
+(      viewUrl: file.getUrl\(\),) Tj
+ET
+0.95 0.96 0.98 rg
+44. 680.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 672.8899999999999864 Td
+(      downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId\(\)) Tj
+ET
+0.95 0.96 0.98 rg
+44. 669.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 661.8899999999999864 Td
+(    }\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 658.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 650.8899999999999864 Td
+(  } catch \(err\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 647.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 639.8899999999999864 Td
+(    return jsonResponse\({ success: false, error: err.message || String\(err\) }\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 636.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 628.8899999999999864 Td
+(  }) Tj
+ET
+0.95 0.96 0.98 rg
+44. 625.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 617.8899999999999864 Td
+(}) Tj
+ET
+0.95 0.96 0.98 rg
+44. 614.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 606.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 603.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 595.8899999999999864 Td
+(function getOrCreateSubfolder\(parentFolder, name\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 592.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 584.8899999999999864 Td
+(  const folders = parentFolder.getFoldersByName\(name\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 581.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 573.8899999999999864 Td
+(  if \(folders.hasNext\(\)\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 570.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 562.8899999999999864 Td
+(    return folders.next\(\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 559.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 551.8899999999999864 Td
+(  }) Tj
+ET
+0.95 0.96 0.98 rg
+44. 548.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 540.8899999999999864 Td
+(  return parentFolder.createFolder\(name\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 537.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 529.8899999999999864 Td
+(}) Tj
+ET
+0.95 0.96 0.98 rg
+44. 526.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 518.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 515.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 507.8899999999999864 Td
+(function sanitizeName\(str\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 504.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 496.8899999999999864 Td
+(  return String\(str || ''\).replace\(/[\\\\/:*?"<>|]/g, '_'\).trim\(\) || 'General';) Tj
+ET
+0.95 0.96 0.98 rg
+44. 493.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 485.8899999999999864 Td
+(}) Tj
+ET
+0.95 0.96 0.98 rg
+44. 482.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 474.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 471.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 463.8899999999999864 Td
+(function buildDriveFileName\(teamId, teamName, originalName\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 460.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 452.8899999999999864 Td
+(  const safeId = sanitizeName\(teamId || 'TEAM'\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 449.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 441.8899999999999864 Td
+(  const safeTeam = sanitizeName\(teamName || 'Squad'\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 438.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 430.8899999999999864 Td
+(  const safeOrig = sanitizeName\(originalName || 'presentation.pptx'\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 427.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 419.8899999999999864 Td
+(  return safeId + ' - ' + safeTeam + ' - ' + safeOrig;) Tj
+ET
+0.95 0.96 0.98 rg
+44. 416.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 408.8899999999999864 Td
+(}) Tj
+ET
+0.95 0.96 0.98 rg
+44. 405.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 397.8899999999999864 Td
+( ) Tj
+ET
+0.95 0.96 0.98 rg
+44. 394.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 386.8899999999999864 Td
+(function jsonResponse\(obj\) {) Tj
+ET
+0.95 0.96 0.98 rg
+44. 383.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 375.8899999999999864 Td
+(  return ContentService) Tj
+ET
+0.95 0.96 0.98 rg
+44. 372.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 364.8899999999999864 Td
+(    .createTextOutput\(JSON.stringify\(obj\)\)) Tj
+ET
+0.95 0.96 0.98 rg
+44. 361.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 353.8899999999999864 Td
+(    .setMimeType\(ContentService.MimeType.JSON\);) Tj
+ET
+0.95 0.96 0.98 rg
+44. 350.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 342.8899999999999864 Td
+(}) Tj
+ET
+0.95 0.96 0.98 rg
+44. 339.8899999999999864 507.2799999999999727 -11. re
+f
+BT
+/F5 8.2 Tf
+9.4299999999999979 TL
+0.059 0.09 0.165 rg
+52. 331.8899999999999864 Td
+( ) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R ]
+/Count 3
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 9 0 R
+/F2 10 0 R
+/F3 11 0 R
+/F4 12 0 R
+/F5 13 0 R
+/F6 14 0 R
+/F7 15 0 R
+/F8 16 0 R
+/F9 17 0 R
+/F10 18 0 R
+/F11 19 0 R
+/F12 20 0 R
+/F13 21 0 R
+/F14 22 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+23 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/CreationDate (D:20261202230901+05'30')
+>>
+endobj
+24 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 25
+0000000000 65535 f 
+0000028916 00000 n 
+0000030749 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000007212 00000 n 
+0000007349 00000 n 
+0000020266 00000 n 
+0000020403 00000 n 
+0000028985 00000 n 
+0000029110 00000 n 
+0000029241 00000 n 
+0000029375 00000 n 
+0000029513 00000 n 
+0000029637 00000 n 
+0000029766 00000 n 
+0000029898 00000 n 
+0000030034 00000 n 
+0000030162 00000 n 
+0000030289 00000 n 
+0000030418 00000 n 
+0000030551 00000 n 
+0000030653 00000 n 
+0000031001 00000 n 
+0000031087 00000 n 
+trailer
+<<
+/Size 25
+/Root 24 0 R
+/Info 23 0 R
+/ID [ <370B64D8CBCC9EF2E172BA8D6EE7E2EE> <370B64D8CBCC9EF2E172BA8D6EE7E2EE> ]
+>>
+startxref
+31191
+%%EOF

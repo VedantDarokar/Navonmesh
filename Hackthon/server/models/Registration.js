@@ -62,7 +62,19 @@ const RegistrationSchema = new mongoose.Schema({
 
     // Admin Edits & Certificate Status
     psEdited: { type: Boolean, default: false },
-    certificatesUnlocked: { type: Boolean, default: false }
+    certificatesUnlocked: { type: Boolean, default: false },
+
+    // PPT Submission (stored in organizer's 5 TB Google Drive via Apps Script)
+    pptSubmission: {
+        fileId: { type: String },
+        fileName: { type: String },
+        fileSize: { type: Number },
+        mimeType: { type: String },
+        viewUrl: { type: String },
+        downloadUrl: { type: String },
+        uploadedAt: { type: Date },
+        uploadedBy: { type: String }
+    }
 });
 
 module.exports = mongoose.model('Registration', RegistrationSchema);

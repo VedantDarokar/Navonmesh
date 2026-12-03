@@ -1,4 +1,184 @@
 import * as THREE from "three";
+import principalImg from "../assets/principal.png";
+import jadhaoImg from "../assets/jadhao.png";
+import paraskarImg from "../assets/paraskar.jpeg";
+import trikalImg from "../assets/trikal.jpeg";
+import patilImg from "../assets/JMPatil.jpeg";
+import nawgageImg from "../assets/navgage .jpeg";
+import padiyaImg from "../assets/padiya .jpeg";
+import kucharImg from "../assets/pawan kuchar.jpeg";
+import taleImg from "../assets/anand tale .jpeg";
+import thuteImg from "../assets/thute.png";
+import kankaleImg from "../assets/kankale.png";
+import zamareImg from "../assets/zamare.png";
+import dharmaleImg from "../assets/dharmale.png";
+import buteImg from "../assets/bute.png";
+import gawandeImg from "../assets/gawande.png";
+import mishraImg from "../assets/mishra.png";
+import wahileImg from "../assets/ganesh_wahile.png";
+import rutujaImg from "../assets/rutuja_latest_v2.png";
+import atharvaTayadeImg from "../assets/atharva_tayade.png";
+import nihalImg from "../assets/nihal_latest.png";
+import vedantImg from "../assets/vedant_latest.png";
+import abhishekImg from "../assets/abhishek_new.png";
+import sanchitImg from "../assets/sanchit_new.png";
+import krushnaImg from "../assets/krushna.png";
+import tanmayImg from "../assets/tanmay.png";
+import ajinkyaImg from "../assets/ajinkya.png";
+import prarthnaImg from "../assets/prarthna.jpeg";
+import chakradharImg from "../assets/chakradhar.png";
+import hanzalaImg from "../assets/hanzala_khan.png";
+import ashishImg from "../assets/ashishIngle.png";
+import omKondeImg from "../assets/om_konde_latest.png";
+import shrinitImg from "../assets/shrinit_latest.png";
+import sushantAkhareImg from "../assets/sushant_akhare.png";
+import campusMapBlueprintImg from "../assets/campus_map_v2.png";
+
+export const ROOM4_CAMPUS_MAP_LAYOUT = {
+  canvasW: 2048,
+  canvasH: 1184,
+  bpX: 124,
+  bpY: 72,
+  bpW: 1800,
+  bpH: 1020,
+  entrance: { u: 0.165, v: 0.585 },
+  mainRoadV: 0.585,
+};
+
+export const ROOM4_CAMPUS_VENUES = [
+  {
+    id: "hackathon",
+    code: "01",
+    name: "HACKATHON VENUE",
+    shortLabel: "HACKATHON",
+    subtitle: "Gymnasium · Sports Complex-I",
+    detail: "GYMNASIUM (SPORTS COMPLEX-I)  •  STRAIGHT ALONG MAIN AVENUE FROM MAIN ENTRANCE",
+    color: "#f5c156",
+    markers: [
+      { u: 0.390, v: 0.635, label: "Gymnasium", overviewOffset: [0, 52], focusOffset: [0, -56] },
+    ],
+  },
+  {
+    id: "mess",
+    code: "02",
+    name: "MESS & CANTEEN",
+    shortLabel: "MESS & CANTEEN",
+    subtitle: "College Mess & Canteen",
+    detail: "COLLEGE MESS & CANTEEN  •  EAST CAMPUS PAST BOYS HOSTELS",
+    color: "#f0944d",
+    markers: [
+      { u: 0.782, v: 0.618, label: "Canteen", overviewOffset: [16, 52], focusOffset: [16, -54] },
+      { u: 0.645, v: 0.635, label: "College Mess", overviewOffset: null, focusOffset: [-10, 54] },
+    ],
+  },
+  {
+    id: "project",
+    code: "03",
+    name: "PROJECT COMPETITION",
+    shortLabel: "PROJECT COMP.",
+    subtitle: "Swadhyay Kaksha",
+    detail: "SWADHYAY KAKSHA  •  SOUTH-WEST BLOCK NEAR AUDITORIUM & RESEARCH CENTRE",
+    color: "#7cc7e8",
+    markers: [
+      { u: 0.272, v: 0.645, label: "Swadhyay Kaksha", overviewOffset: [-40, -52], focusOffset: [-20, -56] },
+    ],
+  },
+  {
+    id: "restrooms",
+    code: "04",
+    name: "REST ROOMS",
+    shortLabel: "REST ROOMS",
+    subtitle: "Academic, Sports & Hostel Blocks",
+    detail: "CAMPUS REST ROOMS  •  VIDYA BHAWAN, CENTRAL LIBRARY & HOSTEL ZONE (3 POINTS)",
+    color: "#6dd3a0",
+    markers: [
+      { u: 0.520, v: 0.625, label: "Central Restrooms", overviewOffset: [34, 54], focusOffset: [20, 54] },
+      { u: 0.355, v: 0.510, label: "Admin Restrooms", overviewOffset: null, focusOffset: [-18, -54] },
+      { u: 0.675, v: 0.548, label: "Hostel Restrooms", overviewOffset: null, focusOffset: [18, -54] },
+    ],
+  },
+  {
+    id: "conference",
+    code: "05",
+    name: "CONFERENCE VENUE",
+    shortLabel: "CONFERENCE",
+    subtitle: "Vidya Bhawan · Seminar Hall",
+    detail: "VIDYA BHAWAN & NEW SEMINAR HALL  •  CENTRAL ACADEMIC COMPLEX",
+    color: "#c4a8f0",
+    markers: [
+      { u: 0.452, v: 0.525, label: "Vidya Bhawan", overviewOffset: [10, -52], focusOffset: [-10, -56] },
+      { u: 0.598, v: 0.555, label: "Seminar Hall", overviewOffset: null, focusOffset: [24, 54] },
+    ],
+  },
+  {
+    id: "accommodation",
+    code: "06",
+    name: "ACCOMMODATION",
+    shortLabel: "HOSTELS",
+    subtitle: "3 Girls & 5 Boys Hostels",
+    detail: "RESIDENTIAL HOSTELS  •  3 GIRLS HOSTELS (NORTH) & 5 BOYS HOSTELS (SOUTH)",
+    color: "#ef9ab0",
+    markers: [
+      { u: 0.678, v: 0.500, label: "Girls Hostels", overviewOffset: [0, -52], focusOffset: [0, -54] },
+      { u: 0.720, v: 0.628, label: "Boys Hostels", overviewOffset: null, focusOffset: [12, 54] },
+    ],
+  },
+];
+
+export const DEFAULT_CENTER_WALL_STAFF = {
+  mentors: [
+    { name: "Dr. S. B. Somani", role: "Principal", image: principalImg },
+    { name: "Dr. S. S. Jadhao", role: "Convener", image: jadhaoImg },
+  ],
+  hods: [
+    { name: "Dr. S. R. Paraskar", role: "HOD, Electrical Engg.", image: paraskarImg },
+    { name: "Dr. S. P. Trikal", role: "HOD, Mechanical Engg.", image: trikalImg },
+    { name: "Dr. J. M. Patil", role: "HOD, CSE", image: patilImg },
+    { name: "Dr. D. D. Nawgaje", role: "HOD, E&TC", image: nawgageImg },
+    { name: "Dr. S. D. Padiya", role: "HOD, IT", image: padiyaImg },
+    { name: "Dr. P. M. Kuchar", role: "HOD, MBA", image: kucharImg },
+    { name: "Dr. A. S. Tale", role: "HOD, Applied Sci. & Hum.", image: taleImg },
+  ],
+  faculty: [
+    { name: "Dr. V. K. Thute", role: "Faculty Advisor", image: thuteImg },
+    { name: "Dr. R. S. Kankale", role: "Faculty Advisor", image: kankaleImg },
+    { name: "Dr. R. A. Zamare", role: "Faculty Advisor", image: zamareImg },
+    { name: "Dr. N. S. Dharmale", role: "Faculty Advisor", image: dharmaleImg },
+    { name: "Miss P. P. Bute", role: "Faculty Advisor", image: buteImg },
+    { name: "Dr. J. S. Gawande", role: "Faculty Advisor", image: gawandeImg },
+    { name: "Dr. S. M. Mishra", role: "Faculty Advisor", image: mishraImg },
+    { name: "Mr. Ganesh Wahile", role: "E-Cell Faculty Advisor", image: wahileImg },
+  ],
+};
+
+export const DEFAULT_LEFT_WALL_CORE_TEAM = {
+  // Row 1: Institute Coordinators | Executive Council | Management Heads
+  row1: [
+    { name: "Rutuja Deshmukh", role: "Institute Coordinator", image: rutujaImg },
+    { name: "Atharva Tayade", role: "Institute Coordinator", image: atharvaTayadeImg },
+    { name: "Nihal Kankal", role: "Executive Council", image: nihalImg },
+    { name: "Vedant Darokar", role: "Executive Council", image: vedantImg },
+    { name: "Abhishek Kanherkar", role: "Management Head", image: abhishekImg },
+    { name: "Gayatri Rode", role: "Management Head", image: rutujaImg },
+  ],
+  // Row 2: Remaining Coordinators (1st horizontal coordinator row)
+  row2: [
+    { name: "Sanchit Dangra", role: "Overall Head", image: sanchitImg },
+    { name: "Krushna Kokate", role: "HEAD (अंकुर)", image: krushnaImg },
+    { name: "Tanmay Kurhekar", role: "HEAD (उद्‌भव)", image: tanmayImg },
+    { name: "Ajinkya Surange", role: "Accommodation & Logistics Head", image: ajinkyaImg },
+    { name: "Prarthna Kale", role: "Event Co-Head", image: prarthnaImg },
+    { name: "Chakradhar Mahale", role: "Treasurer", image: chakradharImg },
+  ],
+  // Row 3: Remaining Coordinators (2nd horizontal coordinator row)
+  row3: [
+    { name: "Hanzala Khan", role: "Graphics Head", image: hanzalaImg },
+    { name: "Ashish Ingle", role: "Technical Head", image: ashishImg },
+    { name: "Om Konde", role: "Discipline Head", image: omKondeImg },
+    { name: "Shrinit Chavan", role: "Management Head", image: shrinitImg },
+    { name: "Sushant Akhare", role: "Cultural Head", image: sushantAkhareImg },
+  ],
+};
 
 /**
  * Helper to wrap text cleanly on a 2D Canvas
@@ -27,7 +207,10 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
 function finalizeCanvasTexture(canvas, repeatX = 1, repeatY = 1) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   if (repeatX !== 1 || repeatY !== 1) {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
@@ -4470,4 +4653,2197 @@ export function createGalleryVideoPlaceholderTexture(thumbnailSrc) {
   }
 
   return tex;
+}
+
+/**
+ * Room 4 Matte Brown Architectural Flooring (Seamless Diffuse + Tactile Matte Bump Map)
+ * Large-format honed warm matte brown stone/porcelain slabs harmonizing with Room 4's
+ * walnut-brown & cream POP ceiling, smoked-walnut boards, and warm sandstone plaster walls.
+ */
+export function createRoom4MatteBrownFloorMaps() {
+  const size = 1024;
+  const cells = 2; // 2x2 large-format architectural slabs per tile
+  const cellSize = size / cells;
+
+  // 1. Matte Brown Diffuse Canvas
+  const diffCanvas = document.createElement("canvas");
+  diffCanvas.width = size;
+  diffCanvas.height = size;
+  const ctx = diffCanvas.getContext("2d");
+
+  // Deep matte espresso-brown grout base
+  ctx.fillStyle = "#2b1a10";
+  ctx.fillRect(0, 0, size, size);
+
+  // 2. Tactile Matte Bump Canvas
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext("2d");
+  bCtx.fillStyle = "#343434";
+  bCtx.fillRect(0, 0, size, size);
+
+  // Tightly harmonized rich matte cocoa-walnut brown slab tones (subtle natural variation, zero checkerboard)
+  const slabTones = [
+    ["#61422c", "#583b27"],
+    ["#674730", "#5d3f2a"],
+    ["#5b3d28", "#64442e"],
+    ["#63432d", "#593c28"],
+  ];
+
+  const halfGrout = 1.5;
+
+  for (let row = 0; row < cells; row++) {
+    for (let col = 0; col < cells; col++) {
+      const idx = row * cells + col;
+      const sx = col * cellSize;
+      const sy = row * cellSize;
+      const rx = sx + halfGrout;
+      const ry = sy + halfGrout;
+      const rw = cellSize - halfGrout * 2;
+      const rh = cellSize - halfGrout * 2;
+
+      const [cStart, cEnd] = slabTones[idx];
+      const grad = ctx.createLinearGradient(rx, ry, rx + rw, ry + rh);
+      grad.addColorStop(0.0, cStart);
+      grad.addColorStop(1.0, cEnd);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rx, ry, rw, rh);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.clip();
+
+      // Soft organic honed-stone matte tonal clouding inside each slab
+      for (let i = 0; i < 14; i++) {
+        const seed = idx * 31 + i;
+        const cx = rx + ((seed * 173 + 61) % rw);
+        const cy = ry + ((seed * 257 + 89) % rh);
+        const rad = 75 + (seed % 5) * 34;
+        const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+        const lighter = i % 2 === 0;
+        g.addColorStop(0, lighter ? "rgba(130, 92, 62, 0.085)" : "rgba(42, 24, 13, 0.095)");
+        g.addColorStop(1, "rgba(92, 62, 40, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+      }
+
+      // Ultra-subtle mineral dry-brush veining for authentic honed architectural brown stone
+      for (let v = 0; v < 5; v++) {
+        const vSeed = idx * 17 + v * 13;
+        ctx.strokeStyle = v % 2 === 0 ? "rgba(44, 26, 15, 0.07)" : "rgba(138, 98, 68, 0.055)";
+        ctx.lineWidth = 1.2 + (v % 3) * 0.7;
+        ctx.beginPath();
+        let vx = rx + ((vSeed * 97) % rw);
+        let vy = ry + ((vSeed * 149) % rh);
+        let ang = 0.4 + (v % 4) * 0.65;
+        ctx.moveTo(vx, vy);
+        for (let s = 0; s < 14; s++) {
+          ang += Math.sin(s * 0.5 + vSeed) * 0.28;
+          vx += Math.cos(ang) * 24;
+          vy += Math.sin(ang) * 24;
+          ctx.lineTo(vx, vy);
+        }
+        ctx.stroke();
+      }
+
+      // Crisp micro-bevel edge framing each matte slab
+      ctx.strokeStyle = "rgba(138, 98, 68, 0.14)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(rx + 0.8, ry + 0.8, rw - 1.6, rh - 1.6);
+      ctx.restore();
+
+      // Matching slab face on bump map
+      const baseBump = 180 + (idx % 2) * 6;
+      bCtx.fillStyle = `rgb(${baseBump},${baseBump},${baseBump})`;
+      bCtx.fillRect(rx, ry, rw, rh);
+    }
+  }
+
+  // Fine tactile matte mineral micro-grain across entire tile (gives authentic velvety non-glossy texture)
+  for (let i = 0; i < 11000; i++) {
+    const px = (i * 7919 + (i % 13) * 37) % size;
+    const py = (i * 3571 + Math.floor(i / 17) * 29) % size;
+    const isLight = i % 2 === 0;
+    ctx.fillStyle = isLight ? "rgba(148, 108, 76, 0.055)" : "rgba(32, 18, 9, 0.065)";
+    ctx.fillRect(px, py, 2, 2);
+
+    bCtx.fillStyle = isLight ? "rgba(218, 218, 218, 0.16)" : "rgba(128, 128, 128, 0.16)";
+    bCtx.fillRect(px, py, 2, 2);
+  }
+
+  // Re-crisp matte grout hairlines on top so micro-grain never speckles across seams
+  ctx.fillStyle = "rgba(38, 23, 14, 0.82)";
+  ctx.fillRect(0, 0, size, halfGrout);
+  ctx.fillRect(0, size - halfGrout, size, halfGrout);
+  ctx.fillRect(0, 0, halfGrout, size);
+  ctx.fillRect(size - halfGrout, 0, halfGrout, size);
+  ctx.fillRect(0, cellSize - halfGrout, size, halfGrout * 2);
+  ctx.fillRect(cellSize - halfGrout, 0, halfGrout * 2, size);
+
+  bCtx.fillStyle = "#343434";
+  bCtx.fillRect(0, 0, size, halfGrout);
+  bCtx.fillRect(0, size - halfGrout, size, halfGrout);
+  bCtx.fillRect(0, 0, halfGrout, size);
+  bCtx.fillRect(size - halfGrout, 0, halfGrout, size);
+  bCtx.fillRect(0, cellSize - halfGrout, size, halfGrout * 2);
+  bCtx.fillRect(cellSize - halfGrout, 0, halfGrout * 2, size);
+
+  const repeatX = 5;
+  const repeatY = 5;
+  const map = finalizeCanvasTexture(diffCanvas, repeatX, repeatY);
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(repeatX, repeatY);
+  bumpMap.anisotropy = 8;
+  bumpMap.needsUpdate = true;
+
+  return { map, bumpMap };
+}
+
+/**
+ * Room 4 Polished Warm Cream-Taupe Veined Marble Floor Glaze (kept for backwards compatibility)
+ */
+export function createCyberMarbleFloorTexture() {
+  return createRoom4MatteBrownFloorMaps().map;
+}
+
+/**
+ * Room 4 Textured Warm Sandstone-Taupe Plaster Back Wall Texture
+ * Tactile warm beige-stone plaster bathed in soft warm downlight cones & faint amber cove bounce
+ */
+export function createCyberBackWallTexture() {
+  const w = 2048;
+  const h = 564;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  // Warm sandstone-taupe architectural plaster base
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.0, "#c8baa6");
+  bg.addColorStop(0.30, "#b0a08b");
+  bg.addColorStop(0.72, "#978672");
+  bg.addColorStop(1.0, "#7c6b59");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle organic sandstone plaster mottling & fine tactile stone grain
+  for (let i = 0; i < 65; i++) {
+    const cx = (i * 227) % w;
+    const cy = (i * 131) % h;
+    const rad = 90 + (i % 6) * 55;
+    const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+    const warm = i % 2 === 0;
+    g.addColorStop(0, warm ? "rgba(235, 222, 204, 0.12)" : "rgba(74, 58, 44, 0.10)");
+    g.addColorStop(1, "rgba(170, 155, 136, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+  }
+
+  // Fine mineral sandstone speckle micro-grain (signature plaster texture from reference!)
+  for (let i = 0; i < 7500; i++) {
+    const sx = ((i * 7919) % w);
+    const sy = ((i * 3571) % h);
+    ctx.fillStyle = i % 2 === 0 ? "rgba(255, 248, 236, 0.09)" : "rgba(52, 38, 26, 0.085)";
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+
+  // Soft warm-ivory recessed ceiling downlight scallops along top edge
+  [0.105, 0.275, 0.425, 0.575, 0.725, 0.895].forEach((fx) => {
+    const lx = w * fx;
+    const warmCone = ctx.createRadialGradient(lx, 0, 10, lx, 110, 310);
+    warmCone.addColorStop(0.0, "rgba(255, 248, 232, 0.62)");
+    warmCone.addColorStop(0.28, "rgba(255, 236, 204, 0.28)");
+    warmCone.addColorStop(0.62, "rgba(225, 198, 162, 0.08)");
+    warmCone.addColorStop(1.0, "rgba(190, 165, 136, 0)");
+    ctx.fillStyle = warmCone;
+    ctx.fillRect(lx - 330, 0, 660, 400);
+  });
+
+  // Very faint warm-amber ambient bounce behind the stepped center walnut chamber
+  const centerWarmSpill = ctx.createRadialGradient(w * 0.5, h * 0.52, w * 0.18, w * 0.5, h * 0.52, w * 0.34);
+  centerWarmSpill.addColorStop(0.0, "rgba(235, 182, 112, 0.16)");
+  centerWarmSpill.addColorStop(0.65, "rgba(215, 162, 96, 0.06)");
+  centerWarmSpill.addColorStop(1.0, "rgba(215, 162, 96, 0)");
+  ctx.fillStyle = centerWarmSpill;
+  ctx.fillRect(w * 0.15, 0, w * 0.7, h);
+
+  // Subtle architectural ceiling-edge contact AO shadow
+  const topAO = ctx.createLinearGradient(0, 0, 0, 24);
+  topAO.addColorStop(0, "rgba(32, 22, 14, 0.30)");
+  topAO.addColorStop(1, "rgba(32, 22, 14, 0)");
+  ctx.fillStyle = topAO;
+  ctx.fillRect(0, 0, w, 24);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Rich Horizontal Smoked-Walnut Architectural Wood Grain Texture
+ * Used for 3D beveled dark-walnut wing armor plates & fluted vertical wood slat columns
+ */
+export function createGunmetalTexture() {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const g = ctx.createLinearGradient(0, 0, 0, size);
+  g.addColorStop(0.0, "#3d2516");
+  g.addColorStop(0.35, "#2c190e");
+  g.addColorStop(0.70, "#211209");
+  g.addColorStop(1.0, "#362013");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+
+  // Organic horizontal walnut wood grain striations & satin sheen fibers
+  for (let i = 0; i < 220; i++) {
+    const y = (i * 2.4) % size;
+    const isLight = i % 3 === 0;
+    ctx.strokeStyle = isLight
+      ? `rgba(116, 76, 46, ${0.14 + (i % 4) * 0.05})`
+      : `rgba(16, 8, 4, ${0.22 + (i % 5) * 0.06})`;
+    ctx.lineWidth = 1.0 + (i % 3) * 0.8;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    for (let x = 0; x <= size; x += 32) {
+      const wave = Math.sin(x * 0.015 + i * 0.45) * 3.5 + Math.cos(x * 0.008 + i * 0.2) * 2.2;
+      ctx.lineTo(x, y + wave);
+    }
+    ctx.stroke();
+  }
+
+  return finalizeCanvasTexture(canvas, 2, 2);
+}
+
+/**
+ * Room 4 High-Standard Light & Dark Brown Coffered Timber Ceiling Specification
+ * Harmonized to Room 4's matte cocoa-brown stone floor, sandstone/cream plaster walls,
+ * vertical fluted espresso-walnut slat columns, and smoked-walnut display boards.
+ */
+export const ROOM4_CEILING_SPEC = {
+  roomMinX: 69.0,
+  roomMaxX: 80.6,
+  roomMinZ: -43.05,
+  roomMaxZ: -24.15,
+  centerZ: -33.6,
+
+  // Outer Light-Brown architectural perimeter soffit opening (0.90m X-border, 1.15m Z-border)
+  // Houses both Left Core Team & Right Campus Map wall spotlights flush at y = 5.05
+  cofferHalfW: 8.30,
+  cofferHalfD: 4.90,
+
+  // Inner 3x2 Dark-Walnut & Light-Brown Coffered Canopy (leaves 1.15m dark slatted gallery channel around all 4 sides)
+  canopyHalfW: 7.15,
+  canopyHalfD: 3.75,
+
+  // Architectural ceiling elevations (zero z-fighting, clear tiered depth)
+  yBase: 5.20,
+  yCofferDeck: 5.194,
+  ySlatCenter: 5.158,
+  yBayRecess: 5.148,
+  yBayPanel: 5.106,
+  yBeamBottom: 5.055,
+  yOuterSoffit: 5.05,
+};
+
+/**
+ * Helper: Paint seamless fine architectural timber wood grain + bump height onto a canvas
+ */
+function paintArchitecturalTimberCanvas(diffCtx, bumpCtx, w, h, palette) {
+  const grad = diffCtx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0.0, palette.top);
+  grad.addColorStop(0.45, palette.mid);
+  grad.addColorStop(1.0, palette.bot);
+  diffCtx.fillStyle = grad;
+  diffCtx.fillRect(0, 0, w, h);
+
+  if (bumpCtx) {
+    bumpCtx.fillStyle = "#888888";
+    bumpCtx.fillRect(0, 0, w, h);
+  }
+
+  // Organic lengthwise architectural wood-veneer fibers (periodic in X for seamless tiling)
+  const fiberCount = palette.fiberCount || 110;
+  for (let i = 0; i < fiberCount; i++) {
+    const y0 = (i / fiberCount) * h;
+    const isLight = i % 3 === 0;
+    const amp = 1.4 + ((i * 17) % 5) * 0.65;
+    const phase = ((i * 31) % 100) * 0.0628;
+    const freq = i % 4 === 0 ? 1 : 2;
+
+    diffCtx.strokeStyle = isLight ? palette.lightFiber : palette.darkFiber;
+    diffCtx.lineWidth = isLight ? 1.1 + (i % 2) * 0.6 : 1.5 + (i % 3) * 0.7;
+    diffCtx.beginPath();
+    for (let x = 0; x <= w; x += 16) {
+      const t = (x / w) * Math.PI * 2;
+      const y = y0 + Math.sin(t * freq + phase) * amp + Math.cos(t * 2 - phase) * (amp * 0.3);
+      if (x === 0) diffCtx.moveTo(x, y);
+      else diffCtx.lineTo(x, y);
+    }
+    diffCtx.stroke();
+
+    if (bumpCtx) {
+      bumpCtx.strokeStyle = isLight ? "rgba(164, 164, 164, 0.24)" : "rgba(68, 68, 68, 0.30)";
+      bumpCtx.lineWidth = isLight ? 1.0 : 1.5;
+      bumpCtx.beginPath();
+      for (let x = 0; x <= w; x += 24) {
+        const t = (x / w) * Math.PI * 2;
+        const y = y0 + Math.sin(t * freq + phase) * amp;
+        if (x === 0) bumpCtx.moveTo(x, y);
+        else bumpCtx.lineTo(x, y);
+      }
+      bumpCtx.stroke();
+    }
+  }
+
+  // Fine natural wood pores & satin matte micro-grain
+  const poreCount = palette.poreCount || 720;
+  for (let i = 0; i < poreCount; i++) {
+    const px = (i * 197 + (i % 11) * 37) % w;
+    const py = (i * 353 + Math.floor(i / 13) * 23) % h;
+    const len = 8 + (i % 20);
+    diffCtx.fillStyle = palette.pore;
+    diffCtx.fillRect(px, py, len, 1.15);
+    if (bumpCtx) {
+      bumpCtx.fillStyle = "rgba(48, 48, 48, 0.42)";
+      bumpCtx.fillRect(px, py, len, 1.15);
+    }
+  }
+}
+
+/**
+ * Room 4 Ceiling Dedicated Light Caramel-Oak & Dark Espresso-Walnut PBR Wood Maps
+ * Returns seamless { lightWoodMap, lightWoodBump, darkWoodMap, darkWoodBump }
+ */
+export function createRoom4CeilingWoodMaps() {
+  const size = 512;
+
+  const lightDiffCanvas = document.createElement("canvas");
+  lightDiffCanvas.width = size;
+  lightDiffCanvas.height = size;
+  const lightBumpCanvas = document.createElement("canvas");
+  lightBumpCanvas.width = size;
+  lightBumpCanvas.height = size;
+
+  paintArchitecturalTimberCanvas(
+    lightDiffCanvas.getContext("2d"),
+    lightBumpCanvas.getContext("2d"),
+    size,
+    size,
+    {
+      top: "#c49c73",
+      mid: "#b38a61",
+      bot: "#a57c54",
+      lightFiber: "rgba(232, 200, 162, 0.16)",
+      darkFiber: "rgba(86, 52, 26, 0.20)",
+      pore: "rgba(72, 42, 18, 0.24)",
+      fiberCount: 96,
+      poreCount: 680,
+    }
+  );
+
+  const darkDiffCanvas = document.createElement("canvas");
+  darkDiffCanvas.width = size;
+  darkDiffCanvas.height = size;
+  const darkBumpCanvas = document.createElement("canvas");
+  darkBumpCanvas.width = size;
+  darkBumpCanvas.height = size;
+
+  paintArchitecturalTimberCanvas(
+    darkDiffCanvas.getContext("2d"),
+    darkBumpCanvas.getContext("2d"),
+    size,
+    size,
+    {
+      top: "#442a1a",
+      mid: "#341e11",
+      bot: "#28160c",
+      lightFiber: "rgba(118, 78, 48, 0.16)",
+      darkFiber: "rgba(16, 7, 3, 0.34)",
+      pore: "rgba(12, 5, 2, 0.42)",
+      fiberCount: 108,
+      poreCount: 740,
+    }
+  );
+
+  const lightWoodMap = finalizeCanvasTexture(lightDiffCanvas, 2, 2);
+  const lightWoodBump = new THREE.CanvasTexture(lightBumpCanvas);
+  lightWoodBump.wrapS = THREE.RepeatWrapping;
+  lightWoodBump.wrapT = THREE.RepeatWrapping;
+  lightWoodBump.repeat.set(2, 2);
+  lightWoodBump.anisotropy = 8;
+  lightWoodBump.needsUpdate = true;
+
+  const darkWoodMap = finalizeCanvasTexture(darkDiffCanvas, 2, 2);
+  const darkWoodBump = new THREE.CanvasTexture(darkBumpCanvas);
+  darkWoodBump.wrapS = THREE.RepeatWrapping;
+  darkWoodBump.wrapT = THREE.RepeatWrapping;
+  darkWoodBump.repeat.set(2, 2);
+  darkWoodBump.anisotropy = 8;
+  darkWoodBump.needsUpdate = true;
+
+  return { lightWoodMap, lightWoodBump, darkWoodMap, darkWoodBump };
+}
+
+/**
+ * Room 4 Deep Dark Espresso-Walnut Structural Ceiling Deck Texture (2048 x 1024)
+ * Matte architectural dark-brown wood deck with subtle panel seams and zero glare.
+ */
+export function createCyberCeilingUpperBaseTexture() {
+  const w = 2048;
+  const h = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  paintArchitecturalTimberCanvas(ctx, null, w, h, {
+    top: "#331e11",
+    mid: "#28160c",
+    bot: "#2f1b0f",
+    lightFiber: "rgba(102, 66, 38, 0.12)",
+    darkFiber: "rgba(14, 6, 2, 0.28)",
+    pore: "rgba(10, 4, 2, 0.34)",
+    fiberCount: 160,
+    poreCount: 1400,
+  });
+
+  // Subtle dark-walnut architectural acoustic panel seam grid
+  ctx.save();
+  ctx.strokeStyle = "rgba(12, 5, 2, 0.32)";
+  ctx.lineWidth = 2;
+  for (let x = 256; x < w; x += 256) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 256; y < h; y += 256) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Room 4 Outer Dropped Light Caramel-Oak Brown Perimeter Soffit Texture (2048 x 1024)
+ * High-standard warm light-brown architectural wood veneer with crisp dark-walnut double-pinline inlay.
+ */
+export function createCyberCeilingOuterFrameTexture() {
+  const w = 2048;
+  const h = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  paintArchitecturalTimberCanvas(ctx, null, w, h, {
+    top: "#c19972",
+    mid: "#b38a62",
+    bot: "#a67d56",
+    lightFiber: "rgba(232, 202, 166, 0.14)",
+    darkFiber: "rgba(78, 46, 22, 0.18)",
+    pore: "rgba(68, 38, 18, 0.20)",
+    fiberCount: 170,
+    poreCount: 1600,
+  });
+
+  // Subtle architectural wall-junction perimeter ambient occlusion shadow
+  ctx.save();
+  ctx.strokeStyle = "rgba(38, 21, 10, 0.28)";
+  ctx.lineWidth = 24;
+  ctx.strokeRect(12, 12, w - 24, h - 24);
+  ctx.restore();
+
+  // Crisp Dark Espresso-Walnut double-groove architectural inlay framing the light-brown soffit
+  ctx.save();
+  const ox = w * 0.024;
+  const oy = h * 0.036;
+  ctx.strokeStyle = "rgba(44, 24, 12, 0.54)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(ox, oy, w - ox * 2, h - oy * 2);
+
+  const ix = w * 0.032;
+  const iy = h * 0.048;
+  ctx.strokeStyle = "rgba(58, 34, 18, 0.34)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(ix, iy, w - ix * 2, h - iy * 2);
+  ctx.restore();
+
+  // Soft recessed AO shadow lip around the inner coffer cutout boundary (cofferHalfW=8.30/9.45, cofferHalfD=4.90/5.80)
+  ctx.save();
+  const cutX = w * ((1 - 8.30 / 9.45) * 0.5);
+  const cutY = h * ((1 - 4.90 / 5.80) * 0.5);
+  ctx.strokeStyle = "rgba(38, 20, 9, 0.38)";
+  ctx.lineWidth = 14;
+  ctx.strokeRect(cutX - 6, cutY - 6, w - (cutX - 6) * 2, h - (cutY - 6) * 2);
+  ctx.restore();
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Compatibility export for Room 4 coffered light-brown bay veneer
+ */
+export function createCyberCeilingMiddleTrayTexture() {
+  return createCyberCeilingCenterIslandTexture();
+}
+
+/**
+ * Room 4 Coffered Light Honey-Caramel Brown Bay Panel Texture (1024 x 512)
+ * Bookmatched quarter-sawn light-brown architectural timber panel with mitered dark-walnut double trim
+ * and understated matte antique-bronze hairline (zero artificial glow!).
+ */
+export function createCyberCeilingCenterIslandTexture() {
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  paintArchitecturalTimberCanvas(ctx, null, w, h, {
+    top: "#c79f78",
+    mid: "#b99068",
+    bot: "#ab825b",
+    lightFiber: "rgba(238, 208, 174, 0.15)",
+    darkFiber: "rgba(82, 49, 24, 0.18)",
+    pore: "rgba(68, 38, 18, 0.20)",
+    fiberCount: 110,
+    poreCount: 900,
+  });
+
+  // Subtle natural center-weighted warm tonal depth (soft recessed coffer AO at edges, zero bright hotspot)
+  const aoVig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.16, w * 0.5, h * 0.5, w * 0.62);
+  aoVig.addColorStop(0.0, "rgba(238, 210, 178, 0.08)");
+  aoVig.addColorStop(0.68, "rgba(92, 58, 32, 0.03)");
+  aoVig.addColorStop(1.0, "rgba(36, 19, 8, 0.24)");
+  ctx.fillStyle = aoVig;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle luxury bookmatched horizontal veneer centerline join
+  ctx.fillStyle = "rgba(56, 32, 16, 0.18)";
+  ctx.fillRect(36, h * 0.5 - 0.75, w - 72, 1.5);
+
+  // Crisp mitered dark espresso-walnut architectural double molding inset
+  ctx.save();
+  ctx.strokeStyle = "rgba(42, 23, 11, 0.62)";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(20, 20, w - 40, h - 40);
+
+  // Subtle warm bevel catch-light along inner lip of the dark groove
+  ctx.strokeStyle = "rgba(232, 198, 160, 0.26)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(25, 25, w - 50, h - 50);
+
+  // Fine matte antique-bronze architectural inner hairline (understated, non-glowing)
+  ctx.strokeStyle = "rgba(138, 106, 68, 0.44)";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(38, 38, w - 76, h - 76);
+
+  // Subtle 45-degree miter corner join marks linking outer and inner grooves
+  ctx.strokeStyle = "rgba(44, 24, 12, 0.46)";
+  ctx.lineWidth = 2.2;
+  [
+    [20, 20, 38, 38],
+    [w - 20, 20, w - 38, 38],
+    [20, h - 20, 38, h - 38],
+    [w - 20, h - 20, w - 38, h - 38],
+  ].forEach(([x1, y1, x2, y2]) => {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Room 4 Deep Dark Smoked-Walnut Recessed Gallery Channel Texture (1024 x 512)
+ * Rich matte dark espresso-walnut timber paneling with crisp natural AO edge depth (NO glowing border!).
+ */
+export function createCyberCeilingDarkRecessTexture() {
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  paintArchitecturalTimberCanvas(ctx, null, w, h, {
+    top: "#3a2314",
+    mid: "#2b180d",
+    bot: "#341e11",
+    lightFiber: "rgba(116, 76, 46, 0.14)",
+    darkFiber: "rgba(14, 6, 2, 0.30)",
+    pore: "rgba(10, 4, 2, 0.38)",
+    fiberCount: 140,
+    poreCount: 1000,
+  });
+
+  // Subtle recessed architectural ambient-occlusion edge darkening (replaces bright amber glow!)
+  ctx.save();
+  ctx.strokeStyle = "rgba(12, 5, 2, 0.46)";
+  ctx.lineWidth = 28;
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.restore();
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Ultra-Subtle Warm Shadow-Line Diffuser Texture (kept for export compatibility; minimal low-glare alpha)
+ */
+export function createCeilingCobaltGlowStripTexture() {
+  const w = 64;
+  const h = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0.0, "rgba(196, 152, 104, 0)");
+  g.addColorStop(0.35, "rgba(206, 164, 118, 0.08)");
+  g.addColorStop(0.50, "rgba(228, 194, 152, 0.18)");
+  g.addColorStop(0.65, "rgba(206, 164, 118, 0.08)");
+  g.addColorStop(1.0, "rgba(196, 152, 104, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Room 4 Warm Light & Dark Brown Architectural Ceiling Fallback Texture
+ */
+export function createCyberCeilingTexture() {
+  const w = 1024;
+  const h = 1024;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  const g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0.0, "#341e11");
+  g.addColorStop(0.35, "#7d583a");
+  g.addColorStop(0.75, "#b38a62");
+  g.addColorStop(1.0, "#c19972");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Center 3D Stepped Chamfered Display Chamber Backdrop (2048 x 954)
+ * Handcrafted Horizontal Dark Smoked-Walnut Wood Grain + Warm Ivory Section Dividers
+ */
+export function createCenterChamberBackdropTexture() {
+  const w = 2048;
+  const h = 954;
+  const SCALE = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w * SCALE;
+  canvas.height = h * SCALE;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w * SCALE, h * SCALE);
+    ctx.save();
+    ctx.scale(SCALE, SCALE);
+
+    // Rich dark espresso-walnut wood base with soft warm overhead studio lighting depth
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.32, 80, w * 0.5, h * 0.52, w * 0.68);
+    bg.addColorStop(0.0, "#472c1a");
+    bg.addColorStop(0.45, "#321d10");
+    bg.addColorStop(0.85, "#22130a");
+    bg.addColorStop(1.0, "#190e07");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Rich organic horizontal walnut wood grain planks & fibers
+    ctx.save();
+    for (let i = 0; i < 340; i++) {
+      const y = (i / 340) * h;
+      const isHighlight = i % 3 === 0;
+      ctx.strokeStyle = isHighlight
+        ? `rgba(128, 86, 52, ${0.12 + (i % 4) * 0.04})`
+        : `rgba(14, 7, 3, ${0.22 + (i % 5) * 0.05})`;
+      ctx.lineWidth = 1.2 + (i % 4) * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= w; x += 64) {
+        const wave =
+          Math.sin(x * 0.0045 + i * 0.35) * 5.5 +
+          Math.cos(x * 0.011 + i * 0.18) * 2.5;
+        ctx.lineTo(x, y + wave);
+      }
+      ctx.stroke();
+    }
+
+    const topSheen = ctx.createLinearGradient(0, 0, 0, h * 0.36);
+    topSheen.addColorStop(0, "rgba(255, 228, 185, 0.12)");
+    topSheen.addColorStop(1, "rgba(255, 228, 185, 0)");
+    ctx.fillStyle = topSheen;
+    ctx.fillRect(0, 0, w, h * 0.36);
+
+    const edgeVig = ctx.createLinearGradient(0, 0, w, 0);
+    edgeVig.addColorStop(0.0, "rgba(12, 6, 2, 0.35)");
+    edgeVig.addColorStop(0.06, "rgba(12, 6, 2, 0)");
+    edgeVig.addColorStop(0.94, "rgba(12, 6, 2, 0)");
+    edgeVig.addColorStop(1.0, "rgba(12, 6, 2, 0.35)");
+    ctx.fillStyle = edgeVig;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
+    const drawSectionDivider = (label, cy) => {
+      ctx.save();
+      ctx.font = '700 31px "Space Grotesk", "Inter", sans-serif';
+      const spaced = label.split("").join(" ");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const textW = ctx.measureText(spaced).width;
+      const cx = w / 2;
+      const margin = 76;
+
+      const lg = ctx.createLinearGradient(margin, cy, cx - textW / 2 - 28, cy);
+      lg.addColorStop(0, "rgba(218, 186, 146, 0.08)");
+      lg.addColorStop(0.25, "rgba(222, 192, 154, 0.42)");
+      lg.addColorStop(1, "rgba(244, 224, 196, 0.78)");
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(margin, cy);
+      ctx.lineTo(cx - textW / 2 - 28, cy);
+      ctx.stroke();
+
+      const rg = ctx.createLinearGradient(cx + textW / 2 + 28, cy, w - margin, cy);
+      rg.addColorStop(0, "rgba(244, 224, 196, 0.78)");
+      rg.addColorStop(0.75, "rgba(222, 192, 154, 0.42)");
+      rg.addColorStop(1, "rgba(218, 186, 146, 0.08)");
+      ctx.strokeStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(cx + textW / 2 + 28, cy);
+      ctx.lineTo(w - margin, cy);
+      ctx.stroke();
+
+      ctx.shadowColor = "rgba(16, 8, 3, 0.85)";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#fff8ef";
+      ctx.fillText(spaced, cx, cy + 1);
+      ctx.restore();
+    };
+
+    // Exact alignment with 3D card rows inside y=0.36..4.78: world y=3.33 -> 313px, y=1.80 -> 643px
+    drawSectionDivider("HEADS OF DEPARTMENTS", 313);
+    drawSectionDivider("FACULTY ADVISORS", 643);
+
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Sleek Warm Smoked-Espresso Glass Card Bezel Overlay for individual 3D Staff Plaques
+ * Muted champagne-bronze hairline rim + delicate top-edge glass sheen
+ */
+export function createStaffCardGlassTexture(isTop = false) {
+  const w = 512;
+  const h = 580;
+  const SCALE = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w * SCALE;
+  canvas.height = h * SCALE;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(SCALE, SCALE);
+
+  const r = 28;
+  const drawRR = (x, y, rw, rh, rad) => {
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + rw - rad, y);
+    ctx.quadraticCurveTo(x + rw, y, x + rw, y + rad);
+    ctx.lineTo(x + rw, y + rh - rad);
+    ctx.quadraticCurveTo(x + rw, y + rh, x + rw - rad, y + rh);
+    ctx.lineTo(x + rad, y + rh);
+    ctx.quadraticCurveTo(x, y + rh, x, y + rh - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  };
+
+  drawRR(4, 4, w - 8, h - 8, r);
+  const bodyGrad = ctx.createLinearGradient(0, 0, 0, h);
+  bodyGrad.addColorStop(0, isTop ? "rgba(44, 28, 18, 0.92)" : "rgba(36, 23, 15, 0.90)");
+  bodyGrad.addColorStop(0.5, "rgba(24, 15, 9, 0.94)");
+  bodyGrad.addColorStop(1, "rgba(16, 10, 6, 0.96)");
+  ctx.fillStyle = bodyGrad;
+  ctx.fill();
+
+  ctx.save();
+  drawRR(6, 6, w - 12, h - 12, r - 2);
+  ctx.clip();
+  const sheen = ctx.createLinearGradient(0, 0, w * 0.65, h * 0.45);
+  sheen.addColorStop(0, "rgba(255, 234, 206, 0.12)");
+  sheen.addColorStop(0.45, "rgba(235, 204, 166, 0.03)");
+  sheen.addColorStop(1, "rgba(235, 204, 166, 0)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, w, h * 0.55);
+  ctx.restore();
+
+  drawRR(5, 5, w - 10, h - 10, r);
+  const borderGrad = ctx.createLinearGradient(0, 0, 0, h);
+  borderGrad.addColorStop(0, isTop ? "rgba(232, 204, 168, 0.62)" : "rgba(212, 184, 150, 0.50)");
+  borderGrad.addColorStop(0.5, "rgba(150, 122, 92, 0.34)");
+  borderGrad.addColorStop(1, "rgba(186, 156, 122, 0.44)");
+  ctx.strokeStyle = borderGrad;
+  ctx.lineWidth = isTop ? 4.2 : 3.6;
+  ctx.stroke();
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Left Wing Floating 3D Brushed Champagne-Silver & Bronze "NAVONMESH '27" Emblem
+ * Matches the reference's sculptural warm brushed metallic letters, silver orbital star swoosh & clean shadow
+ */
+export function createNavonmesh3DEmblemTexture() {
+  const w = 1600;
+  const h = 700;
+  const SCALE = 1.5;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(w * SCALE);
+  canvas.height = Math.round(h * SCALE);
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.scale(SCALE, SCALE);
+
+    // 1. Sleek brushed silver-champagne swooping arc rising to a warm gleaming 4-point star
+    ctx.save();
+    ctx.shadowColor = "rgba(42, 26, 14, 0.55)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+
+    const arcGrad = ctx.createLinearGradient(280, 295, 1245, 120);
+    arcGrad.addColorStop(0.0, "rgba(110, 96, 82, 0.15)");
+    arcGrad.addColorStop(0.28, "#7e7266");
+    arcGrad.addColorStop(0.68, "#d4cbc0");
+    arcGrad.addColorStop(1.0, "#fff8eb");
+    ctx.strokeStyle = arcGrad;
+    ctx.lineWidth = 22;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(275, 298);
+    ctx.bezierCurveTo(485, 162, 855, 124, 1235, 148);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = "rgba(255, 250, 240, 0.85)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(360, 258);
+    ctx.bezierCurveTo(540, 158, 865, 124, 1214, 148);
+    ctx.stroke();
+
+    const sx = 1254;
+    const sy = 146;
+    const starGlow = ctx.createRadialGradient(sx, sy, 4, sx, sy, 118);
+    starGlow.addColorStop(0.0, "rgba(255, 252, 242, 1)");
+    starGlow.addColorStop(0.28, "rgba(255, 224, 168, 0.65)");
+    starGlow.addColorStop(1.0, "rgba(225, 170, 95, 0)");
+    ctx.fillStyle = starGlow;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 118, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fffaf0";
+    ctx.beginPath();
+    const spikes = 4;
+    const outerR = 84;
+    const innerR = 13;
+    for (let i = 0; i < spikes * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (i * Math.PI) / spikes - Math.PI / 2;
+      const px = sx + Math.cos(a) * r;
+      const py = sy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Sculpted 3D Brushed Champagne-Silver & Warm Bronze "NAVONMESH '27" Wordmark
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = '800 132px "Space Grotesk", "Orbitron", "Arial Black", sans-serif';
+
+    const mainText = "NAVONMESH ";
+    const yearText = "'27";
+    const mainW = ctx.measureText(mainText).width;
+    const yearW = ctx.measureText(yearText).width;
+    const totalW = mainW + yearW;
+    const maxAllowedW = 1440;
+    const scaleX = totalW > maxAllowedW ? maxAllowedW / totalW : 1;
+
+    ctx.translate(w / 2 + 10, 378);
+    ctx.scale(scaleX, 1);
+    const startX = -totalW / 2;
+
+    ctx.shadowColor = "rgba(32, 20, 11, 0.68)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetX = 6;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = "rgba(42, 28, 18, 0.85)";
+    ctx.fillText(mainText, startX, 0);
+    ctx.fillText(yearText, startX + mainW, 0);
+
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+    for (let d = 11; d >= 1; d--) {
+      ctx.fillStyle = d > 5 ? "#2e2016" : "#5a4636";
+      ctx.fillText(mainText, startX + d * 0.65, d * 1.15);
+      ctx.fillStyle = d > 5 ? "#382414" : "#705336";
+      ctx.fillText(yearText, startX + mainW + d * 0.65, d * 1.15);
+    }
+
+    const mainGrad = ctx.createLinearGradient(0, -72, 0, 72);
+    mainGrad.addColorStop(0.0, "#5a3a22");
+    mainGrad.addColorStop(0.32, "#4a2e1a");
+    mainGrad.addColorStop(0.54, "#3e2415");
+    mainGrad.addColorStop(0.82, "#4a2e1a");
+    mainGrad.addColorStop(1.0, "#2e1a0e");
+    ctx.fillStyle = mainGrad;
+    ctx.fillText(mainText, startX, 0);
+
+    const yearGrad = ctx.createLinearGradient(0, -72, 0, 72);
+    yearGrad.addColorStop(0.0, "#5a3a22");
+    yearGrad.addColorStop(0.35, "#4a2e1a");
+    yearGrad.addColorStop(0.62, "#3e2415");
+    yearGrad.addColorStop(1.0, "#2e1a0e");
+    ctx.fillStyle = yearGrad;
+    ctx.fillText(yearText, startX + mainW, 0);
+
+    ctx.strokeStyle = "rgba(60, 36, 20, 0.9)";
+    ctx.lineWidth = 2.0;
+    ctx.strokeText(mainText, startX, 0);
+    ctx.strokeStyle = "rgba(60, 36, 20, 0.9)";
+    ctx.strokeText(yearText, startX + mainW, 0);
+    ctx.restore();
+
+    // 3. Clean warm architectural tagline: "INNOVATE • TRANSFORM • RISE"
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 40px "Space Grotesk", "Inter", sans-serif';
+    ctx.shadowColor = "rgba(34, 20, 10, 0.85)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#f2e9dc";
+    ctx.fillText("INNOVATE  •  TRANSFORM  •  RISE", w / 2 + 12, 514);
+    ctx.restore();
+
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * High-DPI Portrait Texture for Faculty, HODs & Core Team Plaques
+ * Applies aspect-matched top-biased framing + gentle 3x3 unsharp clarity pass
+ * so smaller portraits remain crisp and HD when the camera zooms close.
+ */
+export function createStaffPhotoTexture(imageSrc, boxAspect = 1.18) {
+  const safeAspect = Math.max(0.5, boxAspect);
+  const cw = 640;
+  const ch = Math.max(400, Math.round(cw / safeAspect));
+  const canvas = document.createElement("canvas");
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+  ctx.fillStyle = "#1c120b";
+  ctx.fillRect(0, 0, cw, ch);
+
+  const tex = finalizeCanvasTexture(canvas);
+
+  if (!imageSrc) return tex;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const iw = img.naturalWidth || img.width || cw;
+    const ih = img.naturalHeight || img.height || ch;
+    const imgAspect = iw / ih;
+
+    let sx = 0;
+    let sy = 0;
+    let sw = iw;
+    let sh = ih;
+    if (imgAspect > safeAspect) {
+      sw = ih * safeAspect;
+      sx = (iw - sw) * 0.5;
+    } else {
+      sh = iw / safeAspect;
+      sy = (ih - sh) * 0.16;
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+
+    try {
+      const strength = Math.min(iw, ih) < 460 ? 0.34 : 0.18;
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      const src = new Uint8ClampedArray(imgData.data);
+      const dst = imgData.data;
+      const stride = cw * 4;
+
+      for (let y = 1; y < ch - 1; y++) {
+        const row = y * stride;
+        for (let x = 1; x < cw - 1; x++) {
+          const idx = row + x * 4;
+          for (let c = 0; c < 3; c++) {
+            const i = idx + c;
+            const blur =
+              (src[i - stride] + src[i + stride] + src[i - 4] + src[i + 4]) * 0.25;
+            let val = src[i] + (src[i] - blur) * strength;
+            val = (val - 128) * 1.03 + 128;
+            dst[i] = val < 0 ? 0 : val > 255 ? 255 : val;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch {
+      // Skip pixel sharpening if canvas is tainted by cross-origin image
+    }
+
+    tex.needsUpdate = true;
+  };
+  img.src = imageSrc;
+
+  return tex;
+}
+
+/**
+ * Dedicated High-DPI Nameplate Canvas Texture for each individual 3D Staff Card
+ * Matches the 3D nameplate plane aspect ratio so typography renders with zero horizontal squish.
+ */
+export function createStaffNameplateTexture(
+  name,
+  role,
+  isTop = false,
+  planeAspect = 3.76
+) {
+  const w = 1024;
+  const h = Math.max(210, Math.round(w / Math.max(2.0, Math.min(6.0, planeAspect))));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const fontFamily =
+    '"Space Grotesk", "Inter", "Noto Serif Devanagari", "Nirmala UI", sans-serif';
+
+  const fitFontSize = (text, weight, startPx, minPx, maxW) => {
+    let px = startPx;
+    while (px > minPx) {
+      ctx.font = `${weight} ${px}px ${fontFamily}`;
+      if (ctx.measureText(text).width <= maxW) break;
+      px -= 2;
+    }
+    return `${weight} ${px}px ${fontFamily}`;
+  };
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.shadowColor = "rgba(8, 4, 2, 0.90)";
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
+
+    const nameStart = Math.round(h * (isTop ? 0.31 : 0.29));
+    ctx.font = fitFontSize(name, 700, nameStart, 36, w - 40);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(name, w / 2, h * 0.35, w - 28);
+
+    const roleStart = Math.round(h * (isTop ? 0.21 : 0.195));
+    ctx.font = fitFontSize(role, 600, roleStart, 28, w - 34);
+    ctx.fillStyle = isTop ? "#f0dcc2" : "#dfd0bc";
+    ctx.fillText(role, w / 2, h * 0.72, w - 24);
+
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+  /**
+   * Room 4 Left Side Wall Warm Cream-Beige Architectural Plaster Backing (1536 x 688)
+   * Matches the Core Team reference: smooth warm beige plaster, 3 dramatic warm spotlight cones,
+   * and subtle architectural contact shadow behind the raised chamfered walnut board.
+   */
+  export function createCoreTeamBackWallTexture() {
+    const w = 1536;
+    const h = 688;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    // Warm matte cream-beige architectural plaster base
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0.0, "#dcd0be");
+    bg.addColorStop(0.35, "#d2c3ae");
+    bg.addColorStop(0.78, "#c7b69f");
+    bg.addColorStop(1.0, "#baa78e");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Fine tactile warm plaster micro-grain
+    for (let i = 0; i < 4200; i++) {
+      const sx = (i * 7919) % w;
+      const sy = (i * 3571) % h;
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255, 250, 240, 0.06)" : "rgba(72, 54, 38, 0.05)";
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    // 3 clean warm-gold ceiling spotlight cones beneath the 3 black cylindrical fixtures
+    [0.21, 0.50, 0.79].forEach((fx) => {
+      const lx = w * fx;
+      const warmCone = ctx.createRadialGradient(lx, 18, 8, lx, 155, 310);
+      warmCone.addColorStop(0.0, "rgba(255, 248, 226, 0.92)");
+      warmCone.addColorStop(0.22, "rgba(255, 234, 192, 0.55)");
+      warmCone.addColorStop(0.54, "rgba(235, 204, 162, 0.18)");
+      warmCone.addColorStop(1.0, "rgba(210, 182, 148, 0)");
+      ctx.fillStyle = warmCone;
+      ctx.fillRect(lx - 330, 0, 660, 440);
+    });
+
+    // Soft natural drop shadow behind the raised chamfered walnut wood display board
+    ctx.save();
+    ctx.shadowColor = "rgba(38, 22, 10, 0.45)";
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = "rgba(44, 26, 14, 0.35)";
+    ctx.fillRect(w * 0.075, h * 0.06, w * 0.85, h * 0.885);
+    ctx.restore();
+
+    // Subtle top ceiling contact shadow
+    const topAO = ctx.createLinearGradient(0, 0, 0, 22);
+    topAO.addColorStop(0, "rgba(56, 40, 26, 0.24)");
+    topAO.addColorStop(1, "rgba(56, 40, 26, 0)");
+    ctx.fillStyle = topAO;
+    ctx.fillRect(0, 0, w, 22);
+
+    return finalizeCanvasTexture(canvas);
+  }
+
+  /**
+   * Room 4 Left Side Wall 3D Chamfered Smoked-Walnut Core Team Board Backdrop (2048 x 954)
+   * Handcrafted horizontal dark walnut wood grain with warm cream "CORE TEAM" crown title,
+   * Row 1 role group headers ("INSTITUTE COORDINATOR" | "EXECUTIVE COUNCIL" | "MANAGEMENT HEAD"),
+   * and "COORDINATORS" divider matching the reference image.
+   */
+export function createCoreTeamChamberBackdropTexture() {
+  const w = 2048;
+  const h = 954;
+  const SCALE = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w * SCALE;
+  canvas.height = h * SCALE;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w * SCALE, h * SCALE);
+    ctx.save();
+    ctx.scale(SCALE, SCALE);
+
+    // Rich dark smoked-walnut wood base with soft warm overhead studio lighting depth
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.26, 90, w * 0.5, h * 0.52, w * 0.68);
+    bg.addColorStop(0.0, "#4d311e");
+    bg.addColorStop(0.45, "#3a2314");
+    bg.addColorStop(0.85, "#2b190d");
+    bg.addColorStop(1.0, "#211209");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Organic horizontal walnut wood grain planks & fibers
+    ctx.save();
+    for (let i = 0; i < 340; i++) {
+      const y = (i / 340) * h;
+      const isHighlight = i % 3 === 0;
+      ctx.strokeStyle = isHighlight
+        ? `rgba(132, 90, 56, ${0.12 + (i % 4) * 0.04})`
+        : `rgba(16, 8, 4, ${0.20 + (i % 5) * 0.05})`;
+      ctx.lineWidth = 1.2 + (i % 4) * 0.85;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= w; x += 64) {
+        const wave =
+          Math.sin(x * 0.0045 + i * 0.35) * 5.0 +
+          Math.cos(x * 0.011 + i * 0.18) * 2.2;
+        ctx.lineTo(x, y + wave);
+      }
+      ctx.stroke();
+    }
+
+    // Soft warm glow grazing top of walnut board under the 3 overhead black spotlights
+    [0.18, 0.50, 0.82].forEach((fx) => {
+      const lx = w * fx;
+      const spotWash = ctx.createRadialGradient(lx, 0, 12, lx, 80, 320);
+      spotWash.addColorStop(0.0, "rgba(255, 224, 175, 0.16)");
+      spotWash.addColorStop(0.55, "rgba(240, 200, 145, 0.05)");
+      spotWash.addColorStop(1.0, "rgba(240, 200, 145, 0)");
+      ctx.fillStyle = spotWash;
+      ctx.fillRect(lx - 340, 0, 680, 320);
+    });
+
+    // Subtle edge vignette for tactile depth
+    const edgeVig = ctx.createLinearGradient(0, 0, w, 0);
+    edgeVig.addColorStop(0.0, "rgba(14, 7, 3, 0.32)");
+    edgeVig.addColorStop(0.05, "rgba(14, 7, 3, 0)");
+    edgeVig.addColorStop(0.95, "rgba(14, 7, 3, 0)");
+    edgeVig.addColorStop(1.0, "rgba(14, 7, 3, 0.32)");
+    ctx.fillStyle = edgeVig;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
+    // Clean warm-cream wide-tracked section divider with delicate tapered rules
+    const drawSectionDivider = (label, cy, fontSize = 28, margin = 120) => {
+      ctx.save();
+      ctx.font = `700 ${fontSize}px "Space Grotesk", "Inter", sans-serif`;
+      const spaced = label.split("").join(" ");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const textW = ctx.measureText(spaced).width;
+      const cx = w / 2;
+
+      const lg = ctx.createLinearGradient(margin, cy, cx - textW / 2 - 30, cy);
+      lg.addColorStop(0, "rgba(225, 198, 165, 0.08)");
+      lg.addColorStop(0.25, "rgba(232, 208, 178, 0.50)");
+      lg.addColorStop(1, "rgba(246, 232, 212, 0.84)");
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(margin, cy);
+      ctx.lineTo(cx - textW / 2 - 30, cy);
+      ctx.stroke();
+
+      const rg = ctx.createLinearGradient(cx + textW / 2 + 30, cy, w - margin, cy);
+      rg.addColorStop(0, "rgba(246, 232, 212, 0.84)");
+      rg.addColorStop(0.75, "rgba(232, 208, 178, 0.50)");
+      rg.addColorStop(1, "rgba(225, 198, 165, 0.08)");
+      ctx.strokeStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(cx + textW / 2 + 30, cy);
+      ctx.lineTo(w - margin, cy);
+      ctx.stroke();
+
+      ctx.shadowColor = "rgba(16, 8, 3, 0.82)";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#fff8ef";
+      ctx.fillText(spaced, cx, cy + 1);
+      ctx.restore();
+    };
+
+    // 1. Top Crown Header ("CORE TEAM") at world y = 4.69 -> py = 46
+    drawSectionDivider("CORE TEAM", 46, 38, 180);
+
+    // 2. Clean minimalist Row 1 role group headers (no busy brackets/neon lines, matching reference!)
+    const row1Pairs = [
+      { label: "INSTITUTE COORDINATOR", cx: 376 },
+      { label: "EXECUTIVE COUNCIL", cx: 1024 },
+      { label: "MANAGEMENT HEAD", cx: 1672 },
+    ];
+    row1Pairs.forEach(({ label, cx }) => {
+      ctx.save();
+      ctx.font = '700 26px "Space Grotesk", "Inter", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(16, 8, 3, 0.78)";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#f8ecdc";
+      ctx.fillText(label, cx, 102);
+      ctx.restore();
+    });
+
+    // 3. Section Divider between Row 1 and Rows 2 & 3 ("COORDINATORS") at world y = 2.95 -> py = 403
+    drawSectionDivider("COORDINATORS", 403, 30, 130);
+
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+  /**
+   * Faint Warm Champagne-Amber Cove Halo Texture for 3D LED Wall Channels (AdditiveBlending)
+   * Intentionally soft & understated so the warm light strip stays faint and never too bright
+   */
+  export function createNeonGlowStripTexture() {
+    const w = 64;
+    const h = 128;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0.0, "rgba(222, 162, 86, 0)");
+    g.addColorStop(0.24, "rgba(226, 170, 96, 0.10)");
+    g.addColorStop(0.40, "rgba(240, 196, 134, 0.28)");
+    g.addColorStop(0.48, "rgba(255, 228, 184, 0.52)");
+    g.addColorStop(0.50, "rgba(255, 242, 216, 0.66)");
+    g.addColorStop(0.52, "rgba(255, 228, 184, 0.52)");
+    g.addColorStop(0.60, "rgba(240, 196, 134, 0.28)");
+    g.addColorStop(0.76, "rgba(226, 170, 96, 0.10)");
+    g.addColorStop(1.0, "rgba(222, 162, 86, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    return finalizeCanvasTexture(canvas);
+  }
+
+  /**
+   * Soft Warm Studio Ceiling Downlight Parabolic Wall-Wash Cone Texture (AdditiveBlending)
+   */
+  export function createCoolWallWashTexture() {
+    const size = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, size, size);
+    const g = ctx.createRadialGradient(size / 2, 18, 6, size / 2, size * 0.40, size * 0.50);
+    g.addColorStop(0.0, "rgba(255, 248, 232, 0.68)");
+    g.addColorStop(0.26, "rgba(255, 236, 204, 0.30)");
+    g.addColorStop(0.58, "rgba(232, 200, 158, 0.08)");
+    g.addColorStop(1.0, "rgba(210, 176, 134, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+
+    return finalizeCanvasTexture(canvas);
+  }
+
+  /**
+   * Room 4 Right Side Wall 3D Chamfered Smoked-Walnut Campus Map Board Backdrop (2048 x 954)
+   * Exact architectural twin of the Left Core Team walnut board: handcrafted horizontal smoked-walnut
+   * wood grain, subtle overhead spotlight washes, warm cream "SSGMCE CAMPUS MAP" crown title, and column headers.
+   */
+export function createCampusMapChamberBackdropTexture() {
+  const w = 2048;
+  const h = 954;
+  const SCALE = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w * SCALE;
+  canvas.height = h * SCALE;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w * SCALE, h * SCALE);
+    ctx.save();
+    ctx.scale(SCALE, SCALE);
+
+    // Rich dark smoked-walnut wood base matching Left Wall Core Team board
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.26, 90, w * 0.5, h * 0.52, w * 0.68);
+    bg.addColorStop(0.0, "#4d311e");
+    bg.addColorStop(0.45, "#3a2314");
+    bg.addColorStop(0.85, "#2b190d");
+    bg.addColorStop(1.0, "#211209");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Organic horizontal walnut wood grain planks & fibers
+    ctx.save();
+    for (let i = 0; i < 340; i++) {
+      const y = (i / 340) * h;
+      const isHighlight = i % 3 === 0;
+      ctx.strokeStyle = isHighlight
+        ? `rgba(132, 90, 56, ${0.12 + (i % 4) * 0.04})`
+        : `rgba(16, 8, 4, ${0.20 + (i % 5) * 0.05})`;
+      ctx.lineWidth = 1.2 + (i % 4) * 0.85;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= w; x += 64) {
+        const wave =
+          Math.sin(x * 0.0045 + i * 0.35) * 5.0 +
+          Math.cos(x * 0.011 + i * 0.18) * 2.2;
+        ctx.lineTo(x, y + wave);
+      }
+      ctx.stroke();
+    }
+
+    // Soft warm glow grazing top of walnut board under the 3 overhead black spotlights
+    [0.18, 0.50, 0.82].forEach((fx) => {
+      const lx = w * fx;
+      const spotWash = ctx.createRadialGradient(lx, 0, 12, lx, 80, 320);
+      spotWash.addColorStop(0.0, "rgba(255, 224, 175, 0.16)");
+      spotWash.addColorStop(0.55, "rgba(240, 200, 145, 0.05)");
+      spotWash.addColorStop(1.0, "rgba(240, 200, 145, 0)");
+      ctx.fillStyle = spotWash;
+      ctx.fillRect(lx - 340, 0, 680, 320);
+    });
+
+    // Subtle edge vignette for tactile wood depth
+    const edgeVig = ctx.createLinearGradient(0, 0, w, 0);
+    edgeVig.addColorStop(0.0, "rgba(14, 7, 3, 0.32)");
+    edgeVig.addColorStop(0.05, "rgba(14, 7, 3, 0)");
+    edgeVig.addColorStop(0.95, "rgba(14, 7, 3, 0)");
+    edgeVig.addColorStop(1.0, "rgba(14, 7, 3, 0.32)");
+    ctx.fillStyle = edgeVig;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
+    // Top Crown Title ("SSGMCE CAMPUS MAP") at world y = 4.68 -> py = 46
+    ctx.save();
+    ctx.font = '700 38px "Space Grotesk", "Inter", sans-serif';
+    const titleSpaced = "SSGMCE CAMPUS MAP".split("").join(" ");
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const titleW = ctx.measureText(titleSpaced).width;
+    const cx = w / 2;
+    const cy = 46;
+    const margin = 150;
+
+    const lg = ctx.createLinearGradient(margin, cy, cx - titleW / 2 - 28, cy);
+    lg.addColorStop(0, "rgba(225, 198, 165, 0.08)");
+    lg.addColorStop(0.25, "rgba(232, 208, 178, 0.50)");
+    lg.addColorStop(1, "rgba(246, 232, 212, 0.84)");
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(margin, cy);
+    ctx.lineTo(cx - titleW / 2 - 28, cy);
+    ctx.stroke();
+
+    const rg = ctx.createLinearGradient(cx + titleW / 2 + 28, cy, w - margin, cy);
+    rg.addColorStop(0, "rgba(246, 232, 212, 0.84)");
+    rg.addColorStop(0.75, "rgba(232, 208, 178, 0.50)");
+    rg.addColorStop(1, "rgba(225, 198, 165, 0.08)");
+    ctx.strokeStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(cx + titleW / 2 + 28, cy);
+    ctx.lineTo(w - margin, cy);
+    ctx.stroke();
+
+    ctx.shadowColor = "rgba(16, 8, 3, 0.82)";
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = "#fff8ef";
+    ctx.fillText(titleSpaced, cx, cy + 1);
+    ctx.restore();
+
+    // Subtle column captions aligned to Left Venue Selector (-3.48 -> px 306) & Right Blueprint (+1.42 -> px 1317)
+    ctx.save();
+    ctx.font = '700 21px "Space Grotesk", "Inter", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(16, 8, 3, 0.78)";
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = "#f5e4ca";
+    ctx.fillText("EXPLORE VENUES  •  CLICK TO LOCATE", 306, 102);
+    ctx.fillText("INTERACTIVE CAMPUS DIRECTORY  •  SSGMCE SHEGAON", 1317, 102);
+
+    // Delicate vertical champagne hairline separating Left Selector Console & Right Map Display
+    const divX = 600;
+    const dg = ctx.createLinearGradient(divX, 128, divX, 892);
+    dg.addColorStop(0, "rgba(232, 202, 162, 0)");
+    dg.addColorStop(0.18, "rgba(232, 202, 162, 0.34)");
+    dg.addColorStop(0.82, "rgba(232, 202, 162, 0.34)");
+    dg.addColorStop(1, "rgba(232, 202, 162, 0)");
+    ctx.strokeStyle = dg;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(divX, 128);
+    ctx.lineTo(divX, 892);
+    ctx.stroke();
+
+    // Bottom subtle interaction cue under left console
+    ctx.font = '600 18px "JetBrains Mono", "Space Grotesk", monospace';
+    ctx.fillStyle = "rgba(246, 228, 200, 0.90)";
+    ctx.fillText("CLICK AGAIN TO SHOW ALL VENUES", 306, 920);
+    ctx.restore();
+
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * High-DPI Smoked Espresso-Bronze 3D Interactive Venue Button Texture (640 x 124)
+ * Matches Room 4's warm walnut & champagne-gold plaque design language
+ */
+export function createCampusVenueButtonTexture(venue, isActive = false) {
+  const w = 640;
+  const h = 124;
+  const SCALE = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w * SCALE;
+  canvas.height = h * SCALE;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  const drawRR = (x, y, rw, rh, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + rw - r, y);
+    ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
+    ctx.lineTo(x + rw, y + rh - r);
+    ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
+    ctx.lineTo(x + r, y + rh);
+    ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  };
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w * SCALE, h * SCALE);
+    ctx.save();
+    ctx.scale(SCALE, SCALE);
+
+    // Smoked dark espresso-bronze glass body (warms & glows champagne-gold when active)
+    drawRR(4, 4, w - 8, h - 8, 18);
+    const bodyGrad = ctx.createLinearGradient(0, 0, w, h);
+    if (isActive) {
+      bodyGrad.addColorStop(0.0, "rgba(82, 54, 28, 0.96)");
+      bodyGrad.addColorStop(0.55, "rgba(48, 30, 16, 0.97)");
+      bodyGrad.addColorStop(1.0, "rgba(30, 18, 9, 0.98)");
+    } else {
+      bodyGrad.addColorStop(0.0, "rgba(42, 26, 16, 0.94)");
+      bodyGrad.addColorStop(0.55, "rgba(25, 15, 9, 0.96)");
+      bodyGrad.addColorStop(1.0, "rgba(16, 10, 6, 0.97)");
+    }
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Subtle top warm-glass sheen
+    ctx.save();
+    drawRR(6, 6, w - 12, h - 12, 16);
+    ctx.clip();
+    const sheen = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+    sheen.addColorStop(0.0, isActive ? "rgba(255, 234, 196, 0.22)" : "rgba(255, 232, 200, 0.10)");
+    sheen.addColorStop(1.0, "rgba(255, 232, 200, 0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, w, h * 0.55);
+
+    // Left vertical venue color accent bar
+    ctx.fillStyle = venue.color;
+    ctx.shadowColor = venue.color;
+    ctx.shadowBlur = isActive ? 18 : 8;
+    ctx.fillRect(6, 14, isActive ? 11 : 7, h - 28);
+    ctx.restore();
+
+    // Crisp champagne-bronze / active accent outer hairline border
+    drawRR(5, 5, w - 10, h - 10, 18);
+    ctx.strokeStyle = isActive ? venue.color : "rgba(222, 192, 154, 0.48)";
+    ctx.lineWidth = isActive ? 4.0 : 2.4;
+    ctx.stroke();
+
+    // Index badge circle/pill on left (01..06)
+    ctx.save();
+    drawRR(28, 36, 52, 52, 12);
+    ctx.fillStyle = isActive ? venue.color : "rgba(235, 206, 166, 0.12)";
+    ctx.fill();
+    ctx.strokeStyle = isActive ? "#fff5e4" : "rgba(232, 202, 162, 0.42)";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.font = '700 22px "JetBrains Mono", "Space Grotesk", monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = isActive ? "#1c1006" : venue.color;
+    ctx.fillText(venue.code, 54, 63);
+    ctx.restore();
+
+    // Venue Title & Building Landmark Subtitle
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 29px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = isActive ? "#ffffff" : "#fbf4e8";
+    ctx.fillText(venue.name, 98, 45, 430);
+
+    ctx.font = '600 21px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = isActive ? "#ffe4b8" : "#dfcab0";
+    ctx.fillText(venue.subtitle, 98, 84, 430);
+    ctx.restore();
+
+    // Right status indicator ("ACTIVE" badge when active, or subtle brass arrow chevron)
+    ctx.save();
+    if (isActive) {
+      drawRR(528, 42, 92, 40, 20);
+      ctx.fillStyle = "rgba(245, 193, 86, 0.20)";
+      ctx.fill();
+      ctx.strokeStyle = venue.color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = '700 16px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff4dc";
+      ctx.fillText("ACTIVE", 574, 63);
+    } else {
+      ctx.strokeStyle = "rgba(232, 204, 168, 0.62)";
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(584, 49);
+      ctx.lineTo(598, 62);
+      ctx.lineTo(584, 75);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+
+  paint();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+  return tex;
+}
+
+/**
+ * Interactive Illuminated SSGMCE Campus Blueprint Display Controller (2048 x 1184)
+ * Styled specifically for Room 4's warm smoked-walnut, cream-sandstone & champagne-gold gallery.
+ * Returns { texture, setActiveVenue(venueId) } where venueId is "all" or a ROOM4_CAMPUS_VENUES id.
+ */
+export function createCampusMapScreenController() {
+  const { canvasW: w, canvasH: h, bpX, bpY, bpW, bpH, entrance, mainRoadV } =
+    ROOM4_CAMPUS_MAP_LAYOUT;
+  const SCALE = 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w * SCALE;
+  canvas.height = h * SCALE;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  let activeVenueId = "all";
+  let tintedBlueprint = null;
+
+  const toCanvasXY = (u, v) => [bpX + u * bpW, bpY + v * bpH];
+
+  const drawRR = (x, y, rw, rh, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + rw - r, y);
+    ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
+    ctx.lineTo(x + rw, y + rh - r);
+    ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
+    ctx.lineTo(x + r, y + rh);
+    ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  };
+
+  const paint = () => {
+    ctx.clearRect(0, 0, w * SCALE, h * SCALE);
+    ctx.save();
+    ctx.scale(SCALE, SCALE);
+
+    // 1. Deep Espresso-Obsidian Museum Architectural Map Plate
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.46, 80, w * 0.5, h * 0.5, w * 0.65);
+    bg.addColorStop(0.0, "#23160e");
+    bg.addColorStop(0.55, "#160e09");
+    bg.addColorStop(1.0, "#0d0805");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle architectural drafting grid in muted champagne-gold
+    ctx.save();
+    ctx.strokeStyle = "rgba(232, 198, 148, 0.055)";
+    ctx.lineWidth = 1;
+    const gridStep = 64;
+    for (let gx = 0; gx <= w; gx += gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 66);
+      ctx.lineTo(gx, 1088);
+      ctx.stroke();
+    }
+    for (let gy = 66; gy <= 1088; gy += gridStep) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(w, gy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Top Luxury Architectural Header Bar
+    ctx.fillStyle = "rgba(38, 24, 15, 0.94)";
+    ctx.fillRect(0, 0, w, 66);
+    ctx.strokeStyle = "rgba(232, 200, 156, 0.36)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 66);
+    ctx.lineTo(w, 66);
+    ctx.stroke();
+
+    const activeVenue = ROOM4_CAMPUS_VENUES.find((v) => v.id === activeVenueId) || null;
+
+    ctx.save();
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.font = '700 26px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "#fff8ec";
+    ctx.fillText("SSGMCE SHEGAON  •  ARCHITECTURAL CAMPUS BLUEPRINT", 34, 34);
+
+    // Status pill on top right
+    const statusText = activeVenue ? `LOCATING: ${activeVenue.name}` : "ALL 6 CAMPUS ZONES";
+    const statusColor = activeVenue ? activeVenue.color : "#e6c38c";
+    ctx.font = '700 21px "JetBrains Mono", "Space Grotesk", monospace';
+    const sw = ctx.measureText(statusText).width + 54;
+    const sx = w - sw - 28;
+    drawRR(sx, 13, sw, 40, 20);
+    ctx.fillStyle = "rgba(245, 206, 138, 0.14)";
+    ctx.fill();
+    ctx.strokeStyle = statusColor;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = statusColor;
+    ctx.beginPath();
+    ctx.arc(sx + 22, 33, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff8ec";
+    ctx.fillText(statusText, sx + 38, 34);
+    ctx.restore();
+
+    // 3. Draw Crisp Luminous Warm-Ivory Campus Blueprint (campus_map_v2.png)
+    if (tintedBlueprint) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.shadowColor = "rgba(245, 204, 134, 0.30)";
+      ctx.shadowBlur = 4;
+      ctx.globalAlpha = activeVenue ? 0.24 : 0.32;
+      ctx.drawImage(tintedBlueprint, bpX, bpY, bpW, bpH);
+      ctx.restore();
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = activeVenue ? 0.90 : 1.0;
+      ctx.drawImage(tintedBlueprint, bpX, bpY, bpW, bpH);
+      ctx.restore();
+    }
+
+    // 4. Refined Architectural Brass Compass Rose "N" in top-left open space
+    ctx.save();
+    const compX = 165;
+    const compY = 192;
+    const compR = 52;
+    ctx.strokeStyle = "rgba(236, 205, 160, 0.72)";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(compX, compY, compR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(236, 205, 160, 0.28)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(compX, compY, compR - 10, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Pointing arrow toward East-North matching original SSGMCE campus compass orientation
+    ctx.fillStyle = "#e8a94c";
+    ctx.beginPath();
+    ctx.moveTo(compX + 32, compY);
+    ctx.lineTo(compX - 10, compY - 14);
+    ctx.lineTo(compX - 2, compY);
+    ctx.lineTo(compX - 10, compY + 14);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.font = '700 48px "Lora", Georgia, serif';
+    ctx.fillStyle = "#f4e6d0";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("N", compX + compR + 18, compY + 3);
+    ctx.restore();
+
+    // Subtle brass corner viewfinder brackets inside the map frame
+    ctx.save();
+    ctx.strokeStyle = "rgba(232, 196, 144, 0.45)";
+    ctx.lineWidth = 3;
+    const bLen = 28;
+    const corners = [
+      [24, 88, 1, 1],
+      [w - 24, 88, -1, 1],
+      [24, 1066, 1, -1],
+      [w - 24, 1066, -1, -1],
+    ];
+    corners.forEach(([cx0, cy0, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx0 + dx * bLen, cy0);
+      ctx.lineTo(cx0, cy0);
+      ctx.lineTo(cx0, cy0 + dy * bLen);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // 5. Glowing Route Path from Main Entrance when a specific venue is locked
+    if (activeVenue) {
+      const [ex, ey] = toCanvasXY(entrance.u, entrance.v);
+      const roadY = bpY + mainRoadV * bpH;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      activeVenue.markers.forEach((m) => {
+        const [mx, my] = toCanvasXY(m.u, m.v);
+        // Soft luminous outer warm-gold glow along route
+        ctx.strokeStyle = activeVenue.color;
+        ctx.shadowColor = activeVenue.color;
+        ctx.shadowBlur = 18;
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(mx, roadY);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+
+        // Crisp dashed interior directional beam
+        ctx.globalAlpha = 0.96;
+        ctx.shadowBlur = 8;
+        ctx.setLineDash([16, 12]);
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = "#fff5df";
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(mx, roadY);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Main Entrance origin beacon & compact badge
+      ctx.shadowColor = "#f5d08a";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "#fff5df";
+      ctx.beginPath();
+      ctx.arc(ex, ey, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#e6a84c";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      drawRR(ex - 102, ey + 20, 172, 34, 8);
+      ctx.fillStyle = "rgba(26, 15, 8, 0.94)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 200, 138, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = '700 16px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffefd2";
+      ctx.fillText("MAIN ENTRANCE", ex - 16, ey + 38);
+      ctx.restore();
+    }
+
+    // 6. Draw Campus Venue Pins & Non-Overlapping Luxury Callout Badges
+    const drawPinBadge = (px, py, label, sublabel, color, offset, isFocused) => {
+      const [ox, oy] = offset;
+      const bx = px + ox;
+      const by = py + oy;
+
+      ctx.save();
+      // Subtle stem connecting pin to badge
+      ctx.strokeStyle = color;
+      ctx.lineWidth = isFocused ? 3 : 2;
+      ctx.globalAlpha = isFocused ? 0.92 : 0.72;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      ctx.font = isFocused
+        ? '700 25px "Space Grotesk", "Inter", sans-serif'
+        : '700 21px "Space Grotesk", "Inter", sans-serif';
+      const titleW = ctx.measureText(label).width;
+      ctx.font = '600 18px "Space Grotesk", "Inter", sans-serif';
+      const subW = sublabel ? ctx.measureText(sublabel).width : 0;
+
+      const padX = isFocused ? 22 : 16;
+      const pillW = Math.max(titleW, subW) + padX * 2;
+      const pillH = sublabel ? 66 : 38;
+      const rx = Math.max(24, Math.min(w - pillW - 24, bx - pillW / 2));
+      const ry = Math.max(76, Math.min(1076 - pillH, by - pillH / 2));
+
+      ctx.shadowColor = "rgba(8, 4, 2, 0.85)";
+      ctx.shadowBlur = 14;
+      drawRR(rx, ry, pillW, pillH, 10);
+      ctx.fillStyle = isFocused ? "rgba(24, 14, 7, 0.97)" : "rgba(18, 10, 6, 0.95)";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = isFocused ? 3.2 : 2.2;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if (sublabel) {
+        ctx.font = '700 25px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillStyle = "#fffaf0";
+        ctx.fillText(label, rx + pillW / 2, ry + 23);
+        ctx.font = '600 18px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillStyle = color;
+        ctx.fillText(sublabel, rx + pillW / 2, ry + 48);
+      } else {
+        ctx.font = '700 21px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillStyle = "#fff8ec";
+        ctx.fillText(label, rx + pillW / 2, ry + pillH / 2 + 1);
+      }
+      ctx.restore();
+    };
+
+    ROOM4_CAMPUS_VENUES.forEach((venue) => {
+      const isFocused = activeVenue && activeVenue.id === venue.id;
+      const isDimmed = activeVenue && !isFocused;
+
+      venue.markers.forEach((m) => {
+        const [mx, my] = toCanvasXY(m.u, m.v);
+
+        ctx.save();
+        if (isDimmed) {
+          // Subtle understated dot for non-selected venues
+          ctx.fillStyle = venue.color;
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath();
+          ctx.arc(mx, my, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+
+        // Glowing halo behind pin
+        const haloR = isFocused ? 46 : 26;
+        const halo = ctx.createRadialGradient(mx, my, 4, mx, my, haloR);
+        halo.addColorStop(0.0, venue.color);
+        halo.addColorStop(0.45, `${venue.color}66`);
+        halo.addColorStop(1.0, `${venue.color}00`);
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Concentric target ring when focused
+        if (isFocused) {
+          ctx.strokeStyle = venue.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(mx, my, 24, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Crisp illuminated beacon pin core
+        ctx.fillStyle = venue.color;
+        ctx.beginPath();
+        ctx.arc(mx, my, isFocused ? 13 : 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#fff9ef";
+        ctx.stroke();
+        ctx.restore();
+
+        // Callout labels
+        if (isFocused) {
+          drawPinBadge(
+            mx,
+            my,
+            m.label.toUpperCase(),
+            venue.name,
+            venue.color,
+            m.focusOffset,
+            true
+          );
+        } else if (m.overviewOffset) {
+          drawPinBadge(
+            mx,
+            my,
+            venue.shortLabel,
+            null,
+            venue.color,
+            m.overviewOffset,
+            false
+          );
+        }
+      });
+    });
+
+    // 7. Bottom Live Telemetry Info Strip
+    ctx.fillStyle = "rgba(34, 21, 13, 0.96)";
+    ctx.fillRect(0, 1088, w, h - 1088);
+    ctx.strokeStyle = "rgba(232, 200, 156, 0.36)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 1088);
+    ctx.lineTo(w, 1088);
+    ctx.stroke();
+
+    ctx.save();
+    const dotColor = activeVenue ? activeVenue.color : "#e6c38c";
+    ctx.fillStyle = dotColor;
+    ctx.shadowColor = dotColor;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(46, 1136, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 25px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "#ffffff";
+    const footerText = activeVenue
+      ? activeVenue.detail
+      : "CAMPUS OVERVIEW  •  HACKATHON, MESS & CANTEEN, PROJECT COMPETITION & REST ROOMS MARKED";
+    ctx.fillText(footerText, 72, 1137, w - 104);
+    ctx.restore();
+
+    ctx.restore();
+    tex.needsUpdate = true;
+  };
+
+  paint();
+
+  // Load campus_map_v2.png at 2x resolution, alpha-sharpen faded CAD strokes, and tint to crisp warm ivory
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const natW = img.naturalWidth || img.width || 1024;
+    const natH = img.naturalHeight || img.height || 580;
+    const ow = natW * 2;
+    const oh = natH * 2;
+    const off = document.createElement("canvas");
+    off.width = ow;
+    off.height = oh;
+    const octx = off.getContext("2d", { willReadFrequently: true });
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = "high";
+    octx.drawImage(img, 0, 0, ow, oh);
+
+    try {
+      const id = octx.getImageData(0, 0, ow, oh);
+      const d = id.data;
+      const rawA = new Float32Array(ow * oh);
+      for (let i = 0; i < rawA.length; i++) {
+        rawA[i] = d[i * 4 + 3];
+      }
+      for (let y = 0; y < oh; y++) {
+        const row = y * ow;
+        const isBorderY = y === 0 || y === oh - 1;
+        for (let x = 0; x < ow; x++) {
+          const idx = row + x;
+          let sharpA = rawA[idx];
+          if (!isBorderY && x > 0 && x < ow - 1) {
+            sharpA =
+              rawA[idx] * 1.38 -
+              0.095 * (rawA[idx - ow] + rawA[idx + ow] + rawA[idx - 1] + rawA[idx + 1]);
+          }
+          if (sharpA <= 14) {
+            d[idx * 4 + 3] = 0;
+            continue;
+          }
+          const t = Math.min(1, Math.max(0, (sharpA - 14) / 158));
+          const aNorm = 0.35 * (t * t * (3 - 2 * t)) + 0.65 * Math.pow(t, 0.80);
+          const p = idx * 4;
+          d[p] = 255;
+          d[p + 1] = 246;
+          d[p + 2] = 232;
+          d[p + 3] = Math.round(aNorm * 255);
+        }
+      }
+      octx.putImageData(id, 0, 0);
+    } catch {
+      octx.globalCompositeOperation = "source-in";
+      octx.fillStyle = "#fff6e8";
+      octx.fillRect(0, 0, ow, oh);
+    }
+
+    tintedBlueprint = off;
+    paint();
+  };
+  img.src = campusMapBlueprintImg;
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => paint());
+  }
+
+  return {
+    texture: tex,
+    setActiveVenue(venueId) {
+      activeVenueId = venueId || "all";
+      paint();
+    },
+  };
 }

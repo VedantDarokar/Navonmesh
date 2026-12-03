@@ -2338,6 +2338,31 @@ const Admin = () => {
                                                                                     🔑 {entry.teamPassword || entry.leaderPhone}
                                                                                 </span>
                                                                             )}
+                                                                            {entry.pptSubmission?.viewUrl && (
+                                                                                <a
+                                                                                    href={entry.pptSubmission.viewUrl}
+                                                                                    target="_blank"
+                                                                                    rel="noopener noreferrer"
+                                                                                    onClick={(e) => e.stopPropagation()}
+                                                                                    style={{
+                                                                                        fontSize: '0.7rem',
+                                                                                        color: '#34d399',
+                                                                                        fontFamily: 'monospace',
+                                                                                        fontWeight: 'bold',
+                                                                                        background: 'rgba(16, 185, 129, 0.14)',
+                                                                                        padding: '2px 6px',
+                                                                                        borderRadius: '4px',
+                                                                                        border: '1px solid rgba(16, 185, 129, 0.35)',
+                                                                                        textDecoration: 'none',
+                                                                                        display: 'inline-flex',
+                                                                                        alignItems: 'center',
+                                                                                        gap: '4px'
+                                                                                    }}
+                                                                                    title={`Open PPT: ${entry.pptSubmission.fileName || 'Presentation'}`}
+                                                                                >
+                                                                                    📄 PPT ✓
+                                                                                </a>
+                                                                            )}
                                                                         </div>
                                                                     </td>
                                                                     {activeEvent === 'srijan' && (
@@ -2890,6 +2915,24 @@ const Admin = () => {
                                             <div className="detail-item">
                                                 <label>UTR Number</label>
                                                 <span className="utr-highlight">{selectedEntry.utrNumber}</span>
+                                            </div>
+                                        )}
+                                        {selectedEntry.pptSubmission?.viewUrl && (
+                                            <div className="detail-item">
+                                                <label>PPT Submission (Google Drive)</label>
+                                                <a
+                                                    href={selectedEntry.pptSubmission.viewUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        color: '#34d399',
+                                                        fontWeight: 'bold',
+                                                        textDecoration: 'underline',
+                                                        wordBreak: 'break-word'
+                                                    }}
+                                                >
+                                                    📄 {selectedEntry.pptSubmission.fileName || 'Open Presentation'} ↗
+                                                </a>
                                             </div>
                                         )}
                                     </div>

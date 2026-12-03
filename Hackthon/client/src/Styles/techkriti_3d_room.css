@@ -70,8 +70,8 @@
 
 /* Left Copy Column */
 .tk27-hero-left {
-  flex: 0 0 50%;
-  max-width: 560px;
+  flex: 0 0 52%;
+  max-width: 600px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -98,9 +98,9 @@
 /* Explicit override against index.css gold gradient h1 rule! */
 .tk27-hero-wordmark {
   font-family: 'Orbitron', 'Syncopate', 'Bruno Ace SC', sans-serif !important;
-  font-size: clamp(1.95rem, 3.2vw, 3.35rem) !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.1em !important;
+  font-size: clamp(2.05rem, 3.35vw, 3.5rem) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.12em !important;
   line-height: 1.06 !important;
   color: #ffffff !important;
   background: none !important;
@@ -108,25 +108,78 @@
   background-clip: initial !important;
   -webkit-text-fill-color: #ffffff !important;
   animation: none !important;
-  text-shadow: 0 0 28px rgba(255, 255, 255, 0.16) !important;
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.18) !important;
   margin: 0 !important;
   white-space: nowrap;
 }
 
 .tk27-hero-desc {
-  font-family: 'Lora', Georgia, serif;
-  font-size: clamp(0.92rem, 1.05vw, 1.06rem);
-  line-height: 1.66;
-  color: rgba(226, 219, 210, 0.88);
-  margin: 0 0 24px 0;
-  max-width: 390px;
-  font-weight: 400;
+  font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+  font-size: clamp(0.84rem, 0.96vw, 0.98rem);
+  font-weight: 500;
+  letter-spacing: 0.045em;
+  line-height: 1.75;
+  color: rgba(236, 230, 222, 0.92);
+  margin: 0 0 26px 0;
+  max-width: 520px;
 }
 
-/* Single-Row Hero CTA Buttons Zone */
+/* Highlight Perks Strip: 1.5 Lakh+ Prize Pool & Free Accommodation */
+.tk27-hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 4;
+}
+
+.tk27-highlight-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(36, 22, 10, 0.92), rgba(16, 10, 6, 0.94));
+  border: 1px solid rgba(232, 168, 86, 0.55);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.45),
+    0 0 18px rgba(218, 148, 64, 0.2),
+    inset 0 1px 0 rgba(255, 226, 176, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.tk27-highlight-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5c068;
+  box-shadow: 0 0 10px rgba(245, 192, 104, 0.95);
+  flex-shrink: 0;
+}
+
+.tk27-highlight-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffd38a;
+  text-shadow: 0 0 14px rgba(245, 184, 88, 0.45);
+}
+
+.tk27-highlight-label {
+  font-family: 'Orbitron', 'Space Grotesk', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(246, 238, 226, 0.9);
+}
+
+/* Hero CTA Buttons Zone */
 .tk27-hero-cta-zone {
   position: relative;
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -136,66 +189,103 @@
   position: relative;
   z-index: 3;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .tk27-hero-register-btn {
   position: relative;
   z-index: 3;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 4px 5px 4px 13px;
-  background: rgba(14, 10, 7, 0.92);
-  border: 1px solid rgba(196, 134, 72, 0.72);
+  gap: 12px;
+  min-height: 44px;
+  padding: 7px 8px 7px 20px;
+  background: linear-gradient(135deg, rgba(46, 27, 12, 0.96) 0%, rgba(22, 13, 6, 0.98) 100%);
+  border: 1.5px solid rgba(232, 166, 86, 0.85);
   border-radius: 9999px;
   color: #ffffff;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 0 0 22px rgba(196, 128, 58, 0.2), inset 0 0 12px rgba(196, 128, 58, 0.08);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.52),
+    0 0 24px rgba(216, 144, 58, 0.28),
+    inset 0 1px 0 rgba(255, 228, 182, 0.3);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
+}
+
+.tk27-hero-register-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg,
+      transparent 0%,
+      rgba(255, 232, 184, 0.08) 35%,
+      rgba(255, 238, 200, 0.26) 50%,
+      rgba(255, 232, 184, 0.08) 65%,
+      transparent 100%);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 0.55s ease;
+}
+
+.tk27-hero-register-btn:hover::before {
+  left: 140%;
 }
 
 .tk27-hero-register-btn:hover {
-  transform: translateY(-1px);
-  border-color: #f0b26c;
-  box-shadow: 0 0 30px rgba(224, 152, 76, 0.38);
+  transform: translateY(-2px);
+  border-color: #ffd089;
+  background: linear-gradient(135deg, rgba(64, 38, 16, 0.98) 0%, rgba(30, 18, 8, 0.98) 100%);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.6),
+    0 0 34px rgba(242, 174, 84, 0.48),
+    inset 0 1px 0 rgba(255, 238, 204, 0.45);
 }
 
 .tk27-hero-cta-secondary {
-  border-color: rgba(196, 134, 72, 0.48);
-  background: rgba(12, 9, 6, 0.86);
-  box-shadow: 0 0 16px rgba(196, 128, 58, 0.12), inset 0 0 10px rgba(196, 128, 58, 0.05);
+  border-color: rgba(212, 148, 76, 0.58);
+  background: linear-gradient(135deg, rgba(24, 16, 10, 0.94) 0%, rgba(12, 8, 5, 0.96) 100%);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.45),
+    0 0 16px rgba(196, 128, 58, 0.16),
+    inset 0 1px 0 rgba(255, 224, 174, 0.18);
 }
 
 .tk27-btn-label {
-  font-family: 'JetBrains Mono', 'Orbitron', monospace;
-  font-size: 9px;
-  font-weight: 600;
+  font-family: 'Orbitron', 'JetBrains Mono', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f4ece2;
+  color: #fff6ea;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
 
 .tk27-btn-arrow-circle {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #d89852, #b87430);
+  background: linear-gradient(135deg, #f3be72 0%, #d48e40 60%, #ad6824 100%);
   color: #120a04;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  font-weight: 800;
-  transition: transform 0.22s ease;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 0 14px rgba(236, 174, 88, 0.48);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
 }
 
 .tk27-hero-register-btn:hover .tk27-btn-arrow-circle {
-  transform: translateX(2px);
+  transform: translateX(3px);
+  box-shadow: 0 0 20px rgba(255, 206, 126, 0.8);
 }
 
 /* Right-Center of Hero Panel: Dense Symmetrical Golden PCB Circuit Tree */
@@ -588,7 +678,7 @@
 .tk27-room-register-dock {
   position: fixed;
   left: 50%;
-  bottom: 42px;
+  bottom: 16px;
   transform: translateX(-50%) translateY(16px);
   z-index: 45;
   opacity: 0;

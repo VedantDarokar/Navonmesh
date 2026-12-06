@@ -1,299 +1,251 @@
-/* Preloader.css */
-/* Main Container - Full Screen Overlay */
-.preloader-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: #0d0d19;
-    /* Deep space blue-black */
-    z-index: 9999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    overflow: hidden;
-    transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+/* ==========================================================================
+   NAVONMESH '27 — LUXURY OBSIDIAN & CHAMPAGNE-GOLD ASSET PRELOADER
+   100% GPU-composited animations (transform & opacity only) so preloading
+   stays silky 60fps while textures & WebGL shaders warm up underneath.
+   ========================================================================== */
+
+.tk27-preloader {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  background: #040406;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transform: translateZ(0);
+  will-change: opacity, transform;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
 }
 
-.preloader-container.fade-out {
-    opacity: 0;
-    visibility: hidden;
+.tk27-preloader.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-/* --- Starry Background Effects (CSS Only) --- */
-.stars {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: transparent;
-    box-shadow:
-        10vw 10vh #fff, 20vw 20vh #fff, 30vw 5vh #fff, 40vw 40vh #fff,
-        50vw 80vh #fff, 60vw 10vh #fff, 70vw 60vh #fff, 80vw 30vh #fff,
-        90vw 90vh #fff, 5vw 90vh #fff, 15vw 50vh #fff, 25vw 10vh #fff,
-        35vw 80vh #fff, 45vw 20vh #fff, 55vw 60vh #fff, 65vw 30vh #fff,
-        75vw 70vh #fff, 85vw 10vh #fff, 95vw 50vh #fff, 50vw 50vh #fff;
-    animation: twinkle 5s infinite ease-in-out alternate;
+.tk27-preloader-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(168, 98, 38, 0.14) 0%,
+    rgba(36, 20, 10, 0.08) 38%,
+    rgba(4, 4, 6, 0.98) 76%
+  );
+  pointer-events: none;
 }
 
-.twinkling {
-    /* Optional nebula effect */
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    background: radial-gradient(circle at 50% 50%, rgba(68, 136, 255, 0.1), transparent 70%);
-    animation: nebula-pulse 10s infinite alternate;
+.tk27-preloader-glow {
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(243, 190, 114, 0.16) 0%,
+    rgba(212, 142, 64, 0.05) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: tk27-preloader-breathe 3.6s ease-in-out infinite;
 }
 
-@keyframes twinkle {
-    0% {
-        opacity: 0.3;
-        transform: scale(0.8);
-    }
-
-    100% {
-        opacity: 1;
-        transform: scale(1.2);
-    }
+.tk27-preloader-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  width: min(360px, 86vw);
+  text-align: center;
 }
 
-@keyframes nebula-pulse {
-    0% {
-        opacity: 0.3;
-        transform: scale(1);
-    }
-
-    100% {
-        opacity: 0.6;
-        transform: scale(1.1);
-    }
+/* Orbital Champagne-Gold Emblem */
+.tk27-preloader-emblem {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* --- Loader Content --- */
-.loader-content {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+.tk27-preloader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 184, 116, 0.14);
+  will-change: transform;
 }
 
-/* Orbital System */
-.orbital-system {
-    position: relative;
-    width: 250px;
-    height: 250px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 30px;
+.tk27-preloader-ring-outer {
+  border-top: 1.5px solid rgba(245, 202, 128, 0.85);
+  border-right: 1px solid rgba(245, 202, 128, 0.25);
+  animation: tk27-preloader-spin 3.2s linear infinite;
 }
 
-/* Central Planet/Logo */
-.planet {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    z-index: 2;
-    /* Glowing effect */
-    box-shadow: 0 0 30px rgba(68, 136, 255, 0.6), inset 0 0 20px rgba(68, 136, 255, 0.4);
-    background: radial-gradient(circle at 30% 30%, #4488ff, #0d0d19 80%);
+.tk27-preloader-ring-inner {
+  inset: 14px;
+  border-bottom: 1.5px solid rgba(212, 142, 64, 0.72);
+  border-left: 1px solid rgba(212, 142, 64, 0.2);
+  animation: tk27-preloader-spin-rev 4.6s linear infinite;
 }
 
-.pulse-logo {
-    width: 80%;
-    height: auto;
-    object-fit: contain;
-    animation: pulse 2s infinite ease-in-out;
+.tk27-preloader-logo-wrap {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 35%,
+    rgba(48, 30, 14, 0.92),
+    rgba(12, 8, 5, 0.98) 80%
+  );
+  border: 1px solid rgba(232, 184, 116, 0.28);
+  box-shadow: 0 0 32px rgba(218, 148, 64, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 
-@keyframes pulse {
-    0% {
-        transform: scale(0.95);
-        opacity: 0.8;
-    }
-
-    50% {
-        transform: scale(1.05);
-        opacity: 1;
-    }
-
-    100% {
-        transform: scale(0.95);
-        opacity: 0.8;
-    }
+.tk27-preloader-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
-/* Orbits */
-.orbit {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+/* Wordmark */
+.tk27-preloader-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
-.orbit-1 {
-    width: 180px;
-    height: 180px;
-    animation: spin 10s linear infinite;
-    border-top: 2px solid rgba(68, 136, 255, 0.5);
-    /* Partial highlight */
+.tk27-preloader-title {
+  font-family: "Orbitron", "Space Grotesk", sans-serif;
+  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fff8ec;
+  text-shadow: 0 0 22px rgba(243, 190, 114, 0.26);
 }
 
-.orbit-2 {
-    width: 240px;
-    height: 240px;
-    animation: spin-reverse 15s linear infinite;
-    border-bottom: 2px solid rgba(200, 100, 255, 0.5);
-    /* Partial highlight */
+.tk27-preloader-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  color: rgba(232, 195, 138, 0.68);
+  text-transform: uppercase;
 }
 
-/* Dark Overlay */
-.preloader-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(13, 13, 25, 0.6);
-    /* Tint slightly blue */
-    z-index: 1;
+/* Real Progress Bar (scaleX GPU-composited) */
+.tk27-preloader-meter {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-/* Orbit Path (kept name rocket-orbit for compatibility with JSX) */
-.rocket-orbit {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 300px;
-    height: 300px;
-    transform: translate(-50%, -50%);
-    animation: spin 6s linear infinite;
-    z-index: 5;
-    pointer-events: none;
+.tk27-preloader-track {
+  width: 100%;
+  height: 2.5px;
+  background: rgba(255, 232, 194, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
 }
 
-.ufo-loader {
-    position: absolute;
-    top: -20px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 70px;
-    /* Slightly larger than rocket */
-    height: auto;
-    filter: drop-shadow(0 0 15px #00f3ff);
+.tk27-preloader-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #b8742a 0%, #f3be72 55%, #fff0cf 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  box-shadow: 0 0 14px rgba(243, 190, 114, 0.65);
 }
 
-/* Animations */
-@keyframes spin {
-    0% {
-        transform: translate(-50%, -50%) rotate(0deg);
-    }
-
-    100% {
-        transform: translate(-50%, -50%) rotate(360deg);
-    }
+.tk27-preloader-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-@keyframes spin-reverse {
-    0% {
-        transform: translate(-50%, -50%) rotate(360deg);
-    }
-
-    100% {
-        transform: translate(-50%, -50%) rotate(0deg);
-    }
+.tk27-preloader-status {
+  color: rgba(242, 232, 218, 0.65);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Text */
-.loading-text {
-    font-family: 'Orbitron', sans-serif;
-    color: #fff;
-    font-size: 1.2rem;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 15px;
-    background: linear-gradient(90deg, #fff, #4488ff, #fff);
-    background-size: 200% auto;
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shimmer 3s linear infinite;
+.tk27-preloader-pct {
+  color: #f5c678;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes shimmer {
-    to {
-        background-position: 200% center;
-    }
+@keyframes tk27-preloader-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* Progress Bar */
-.loading-bar {
-    width: 200px;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 0 10px rgba(68, 136, 255, 0.2);
+@keyframes tk27-preloader-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
 
-.loading-progress {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 50%;
-    /* Animated length */
-    background: linear-gradient(90deg, #4488ff, #00f3ff);
-    box-shadow: 0 0 10px #00f3ff;
-    animation: progress-move 2s ease-in-out infinite;
+@keyframes tk27-preloader-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
 }
 
-@keyframes progress-move {
-    0% {
-        left: -50%;
-        width: 30%;
-    }
+@media (max-width: 600px) {
+  .tk27-preloader-emblem {
+    width: 124px;
+    height: 124px;
+  }
 
-    50% {
-        left: 25%;
-        width: 60%;
-    }
+  .tk27-preloader-logo-wrap {
+    width: 78px;
+    height: 78px;
+    padding: 13px;
+  }
 
-    100% {
-        left: 100%;
-        width: 30%;
-    }
-}
-
-/* Mobile Adjustments */
-@media (max-width: 768px) {
-    .orbital-system {
-        width: 200px;
-        height: 200px;
-    }
-
-    .rocket-orbit {
-        width: 240px;
-        height: 240px;
-    }
-
-    .planet {
-        width: 100px;
-        height: 100px;
-    }
-
-    .loading-text {
-        font-size: 1rem;
-    }
+  .tk27-preloader-meta {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
 }

@@ -1,33 +1,48 @@
 import React, { useEffect, useRef } from "react";
 
 /**
- * TechTreeCanvas - Exact 1:1 Dense Symmetrical Golden-Copper PCB Circuit Tree
- * Matches refrence_video_01.mp4 (00:00 - 00:06):
- * - Dense symmetrical 45°/90° PCB routing crown
- * - Multi-bus parallel vertical trunk
- * - Symmetric branching root network with solder pads
- * - Luminous warm amber/white traveling electrical pulses
+ * TechTreeCanvas - Optimized 60FPS Golden-Copper PCB Circuit Tree
+ * - Pre-renders static radial halo, copper/gold traces & base via rings onto an offscreen canvas
+ * - Pre-computes segment lengths so animation loop performs zero allocations & zero Math.hypot calls
+ * - Replaces costly per-pulse ctx.shadowBlur with a pre-rendered radial glow sprite
+ * - Automatically pauses rAF when off-screen (activeRef.current === false) or when tab is hidden
  */
-const TechTreeCanvas = ({ className = "" }) => {
+const TechTreeCanvas = ({ className = "", activeRef = null }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    let animId;
+    let animId = 0;
+    let isRunning = false;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let width = 700;
     let height = 760;
 
+    // Pre-rendered offscreen static layer & pulse spark sprite
+    const staticCanvas = document.createElement("canvas");
+    const staticCtx = staticCanvas.getContext("2d");
+
+    const sparkSprite = document.createElement("canvas");
+    sparkSprite.width = 24;
+    sparkSprite.height = 24;
+    const spCtx = sparkSprite.getContext("2d");
+    const spGrad = spCtx.createRadialGradient(12, 12, 0.5, 12, 12, 12);
+    spGrad.addColorStop(0.0, "#fffdf5");
+    spGrad.addColorStop(0.28, "rgba(255, 224, 156, 0.92)");
+    spGrad.addColorStop(0.62, "rgba(255, 180, 84, 0.32)");
+    spGrad.addColorStop(1.0, "rgba(255, 180, 84, 0)");
+    spCtx.fillStyle = spGrad;
+    spCtx.fillRect(0, 0, 24, 24);
+
     let bgTraces = [];
     let fgTraces = [];
-    let vias = [];
+    let traceMeta = []; // Precomputed { pts, segs, total }
     let pulses = [];
     let embers = [];
 
-    // Deterministic PRNG so the symmetrical tree silhouette looks sculpted & identical every load
     const createRng = (seed) => {
       let s = seed >>> 0;
       return () => {
@@ -36,10 +51,25 @@ const TechTreeCanvas = ({ className = "" }) => {
       };
     };
 
+    const drawTraceList = (targetCtx, list, strokeStyle, lineWidth) => {
+      targetCtx.strokeStyle = strokeStyle;
+      targetCtx.lineWidth = lineWidth;
+      targetCtx.beginPath();
+      for (let t = 0; t < list.length; t++) {
+        const pts = list[t];
+        if (pts.length < 2) continue;
+        targetCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          targetCtx.lineTo(pts[i].x, pts[i].y);
+        }
+      }
+      targetCtx.stroke();
+    };
+
     const buildTree = () => {
       bgTraces = [];
       fgTraces = [];
-      vias = [];
+      const vias = [];
       pulses = [];
       embers = [];
 
@@ -61,7 +91,8 @@ const TechTreeCanvas = ({ className = "" }) => {
         }));
         const target = layer === "bg" ? bgTraces : fgTraces;
         target.push(right);
-        if (ptsRight.some(([rx]) => Math.abs(rx) > 0.5)) {
+        const hasMirror = ptsRight.some(([rx]) => Math.abs(rx) > 0.5);
+        if (hasMirror) {
           target.push(left);
         }
         if (withTerminal) {
@@ -72,9 +103,8 @@ const TechTreeCanvas = ({ className = "" }) => {
             r: padRadius * scale,
             hollow: rng() > 0.35,
             layer,
-            phase: rng() * Math.PI * 2,
           });
-          if (ptsRight.some(([rx]) => Math.abs(rx) > 0.5)) {
+          if (hasMirror) {
             const lLast = left[left.length - 1];
             vias.push({
               x: lLast.x,
@@ -82,13 +112,12 @@ const TechTreeCanvas = ({ className = "" }) => {
               r: padRadius * scale,
               hollow: rng() > 0.35,
               layer,
-              phase: rng() * Math.PI * 2,
             });
           }
         }
       };
 
-      // 1. MULTI-BUS PARALLEL TRUNK (11 tightly packed vertical golden PCB traces)
+      // 1. MULTI-BUS PARALLEL TRUNK
       const trunkOffsets = [-22, -17.5, -13, -8.5, -4.2, 0, 4.2, 8.5, 13, 17.5, 22];
       trunkOffsets.forEach((ox, idx) => {
         const x = cx + ox * scale;
@@ -101,7 +130,6 @@ const TechTreeCanvas = ({ className = "" }) => {
         ]);
       });
 
-      // Subtle inner trunk cross-traces / chip ribs
       for (let i = 0; i < 6; i++) {
         const ty = rootY - (26 + i * 26) * scale;
         addSymTrace(
@@ -114,7 +142,7 @@ const TechTreeCanvas = ({ className = "" }) => {
         );
       }
 
-      // 2. SYMMETRIC SPREADING ROOT SYSTEM (gnarled PCB roots with 45° kinks)
+      // 2. SYMMETRIC SPREADING ROOT SYSTEM
       const rootConfigs = [
         { ox: 4, len: 55, drop: 78, splits: 2 },
         { ox: 9, len: 92, drop: 86, splits: 3 },
@@ -144,7 +172,6 @@ const TechTreeCanvas = ({ className = "" }) => {
           pts.push([curX + Math.sign(dx) * diag, curY + Math.sign(dy) * diag * scale]);
           pts.push([nextX, nextY]);
 
-          // Sub-root branches
           if (s <= rc.splits) {
             const subLen = 20 + rng() * 34;
             const subDrop = 14 + rng() * 26;
@@ -165,20 +192,15 @@ const TechTreeCanvas = ({ className = "" }) => {
         addSymTrace(pts, rIdx % 3 === 0 ? "bg" : "fg", true, 2.3);
       });
 
-      // 3. ULTRA-DENSE SYMMETRICAL PCB CANOPY (organic oval crown routed strictly on 45°/90° grid)
-      // Oval canopy radius: rx ≈ 255, ry ≈ 235 around (0, crownCenterY)
+      // 3. ULTRA-DENSE SYMMETRICAL PCB CANOPY
       const isInsideCanopy = (rx, yPx) => {
         const dy = (yPx - crownCenterY) / (238 * scale);
         const dx = rx / (258 * scale);
-        // Slightly fuller upper-mid crown like the reference video tree
         const bulge = dy < 0 ? 1.04 : 0.94;
         return (dx * dx) / (bulge * bulge) + dy * dy <= 1.0;
       };
 
-      // Primary skeletal limbs radiating from trunk top into the canopy
-      const limbAngles = [
-        -88, -80, -72, -64, -56, -48, -40, -32, -24, -16, -8,
-      ];
+      const limbAngles = [-88, -80, -72, -64, -56, -48, -40, -32, -24, -16, -8];
       limbAngles.forEach((deg, idx) => {
         const startX = Math.min(22, idx * 2.1);
         const startY = trunkTopY + (idx > 6 ? (idx - 6) * 14 * scale : -idx * 4 * scale);
@@ -201,7 +223,6 @@ const TechTreeCanvas = ({ className = "" }) => {
             ny = cyR + (ny - cyR) * 0.45;
           }
 
-          // Strict 45° + orthogonal PCB routing elbow
           const dx = nx - cxR;
           const dy = (ny - cyR) / scale;
           if (Math.abs(dx) > Math.abs(dy)) {
@@ -214,7 +235,6 @@ const TechTreeCanvas = ({ className = "" }) => {
             pts.push([nx, ny]);
           }
 
-          // Spawn 2-4 intricate secondary PCB sub-branches from every elbow
           const twigs = 2 + Math.floor(rng() * 3);
           for (let t = 0; t < twigs; t++) {
             const twigDir = rng() > 0.45 ? 1 : -1;
@@ -235,7 +255,6 @@ const TechTreeCanvas = ({ className = "" }) => {
               const layer = rng() > 0.48 ? "fg" : "bg";
               addSymTrace(twigPts, layer, true, 1.8 + rng() * 1.4);
 
-              // Tertiary micro-twig for true dense circuit-board filigree
               if (rng() > 0.35) {
                 const mOut = (rng() > 0.5 ? 1 : -1) * (10 + rng() * 28);
                 const mUp = -(12 + rng() * 34) * scale;
@@ -264,7 +283,7 @@ const TechTreeCanvas = ({ className = "" }) => {
         addSymTrace(pts, idx % 2 === 0 ? "fg" : "bg", true, 2.7);
       });
 
-      // 4. PARALLEL VERTICAL PCB BUS COLUMNS INSIDE CANOPY (signature Techkriti look!)
+      // 4. PARALLEL VERTICAL PCB BUS COLUMNS INSIDE CANOPY
       for (let col = 0; col < 18; col++) {
         const rx = 8 + col * 13.5;
         const normX = rx / 255;
@@ -302,21 +321,36 @@ const TechTreeCanvas = ({ className = "" }) => {
         3.1
       );
 
-      // 6. TRAVELING ELECTRICAL PULSES
+      // 6. PRECOMPUTE ALL TRACE SEGMENT LENGTHS (zero per-frame allocations / Math.hypot!)
       const allTraces = [...fgTraces, ...bgTraces];
-      const pulseCount = Math.min(72, Math.max(42, Math.floor(allTraces.length * 0.28)));
+      traceMeta = allTraces
+        .map((pts) => {
+          if (!pts || pts.length < 2) return null;
+          const segs = new Float32Array(pts.length - 1);
+          let total = 0;
+          for (let s = 0; s < pts.length - 1; s++) {
+            const len = Math.hypot(pts[s + 1].x - pts[s].x, pts[s + 1].y - pts[s].y);
+            segs[s] = len;
+            total += len;
+          }
+          return total >= 1 ? { pts, segs, total } : null;
+        })
+        .filter(Boolean);
+
+      // 7. TRAVELING ELECTRICAL PULSES
+      const pulseCount = Math.min(48, Math.max(28, Math.floor(traceMeta.length * 0.2)));
       for (let i = 0; i < pulseCount; i++) {
         pulses.push({
-          traceIdx: Math.floor(rng() * allTraces.length),
+          traceIdx: Math.floor(rng() * traceMeta.length),
           t: rng(),
-          speed: 0.004 + rng() * 0.009,
-          tail: 18 + rng() * 30,
+          speed: 0.0045 + rng() * 0.0085,
+          tail: 18 + rng() * 28,
           bright: rng() > 0.4,
         });
       }
 
-      // 7. AMBIENT FLOATING GOLDEN MICRO-NODES / SPARKS AROUND CANOPY
-      for (let i = 0; i < 65; i++) {
+      // 8. AMBIENT FLOATING GOLDEN MICRO-NODES / SPARKS AROUND CANOPY
+      for (let i = 0; i < 42; i++) {
         const ang = rng() * Math.PI * 2;
         const radDist = (0.35 + rng() * 0.85) * 255 * scale;
         embers.push({
@@ -324,8 +358,54 @@ const TechTreeCanvas = ({ className = "" }) => {
           y: crownCenterY + Math.sin(ang) * radDist * 0.92,
           r: (0.8 + rng() * 1.7) * scale,
           phase: rng() * Math.PI * 2,
-          speed: 0.015 + rng() * 0.03,
         });
+      }
+
+      // 9. PRE-BAKE STATIC LAYER (Halo + All Traces + Solder Vias) ONCE!
+      staticCanvas.width = canvas.width;
+      staticCanvas.height = canvas.height;
+      staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      staticCtx.clearRect(0, 0, width, height);
+
+      const crownY = height * 0.39;
+      const halo = staticCtx.createRadialGradient(
+        cx,
+        crownY,
+        10,
+        cx,
+        crownY,
+        Math.min(width, height) * 0.52
+      );
+      halo.addColorStop(0, "rgba(196, 118, 46, 0.24)");
+      halo.addColorStop(0.42, "rgba(138, 72, 24, 0.11)");
+      halo.addColorStop(0.75, "rgba(60, 28, 8, 0.03)");
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      staticCtx.fillStyle = halo;
+      staticCtx.fillRect(0, 0, width, height);
+
+      staticCtx.lineCap = "round";
+      staticCtx.lineJoin = "round";
+
+      drawTraceList(staticCtx, bgTraces, "rgba(176, 114, 58, 0.26)", 1.05);
+      drawTraceList(staticCtx, fgTraces, "rgba(226, 168, 104, 0.56)", 1.35);
+      drawTraceList(staticCtx, fgTraces, "rgba(255, 228, 185, 0.16)", 0.65);
+
+      for (let i = 0; i < vias.length; i++) {
+        const v = vias[i];
+        staticCtx.beginPath();
+        staticCtx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
+        if (v.hollow) {
+          staticCtx.fillStyle = "#090604";
+          staticCtx.fill();
+          staticCtx.strokeStyle =
+            v.layer === "fg" ? "rgba(245, 200, 140, 0.78)" : "rgba(190, 128, 68, 0.48)";
+          staticCtx.lineWidth = 1.1;
+          staticCtx.stroke();
+        } else {
+          staticCtx.fillStyle =
+            v.layer === "fg" ? "rgba(255, 224, 172, 0.82)" : "rgba(204, 140, 76, 0.52)";
+          staticCtx.fill();
+        }
       }
     };
 
@@ -333,8 +413,8 @@ const TechTreeCanvas = ({ className = "" }) => {
       if (!canvas.parentElement) return;
       width = canvas.parentElement.clientWidth || 700;
       height = canvas.parentElement.clientHeight || 760;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildTree();
     };
@@ -344,96 +424,36 @@ const TechTreeCanvas = ({ className = "" }) => {
 
     let time = 0;
 
-    const drawTraceList = (list, strokeStyle, lineWidth) => {
-      ctx.strokeStyle = strokeStyle;
-      ctx.lineWidth = lineWidth;
-      ctx.beginPath();
-      for (let t = 0; t < list.length; t++) {
-        const pts = list[t];
-        if (pts.length < 2) continue;
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) {
-          ctx.lineTo(pts[i].x, pts[i].y);
-        }
-      }
-      ctx.stroke();
-    };
-
     const render = () => {
+      animId = requestAnimationFrame(render);
+
+      // Pause drawing completely when hero panel has slid off-screen or tab is hidden!
+      if (document.hidden || (activeRef && activeRef.current === false)) {
+        return;
+      }
+
       time += 0.025;
       ctx.clearRect(0, 0, width, height);
 
-      const cx = width * 0.5;
-      const crownY = height * 0.39;
-
-      // Warm ambient radial bronze-gold glow behind tree canopy (exact video lighting)
-      const halo = ctx.createRadialGradient(cx, crownY, 10, cx, crownY, Math.min(width, height) * 0.52);
-      halo.addColorStop(0, "rgba(196, 118, 46, 0.24)");
-      halo.addColorStop(0.42, "rgba(138, 72, 24, 0.11)");
-      halo.addColorStop(0.75, "rgba(60, 28, 8, 0.03)");
-      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, width, height);
+      // Blit pre-baked static PCB tree in 1 single GPU drawImage call!
+      ctx.drawImage(staticCanvas, 0, 0, width, height);
 
       ctx.lineCap = "round";
-      ctx.lineJoin = "round";
 
-      // Background filigree copper layer
-      drawTraceList(bgTraces, "rgba(176, 114, 58, 0.26)", 1.05);
-
-      // Foreground warm gold-champagne traces
-      drawTraceList(fgTraces, "rgba(226, 168, 104, 0.56)", 1.35);
-
-      // Subtle bright inner core highlight on foreground traces
-      drawTraceList(fgTraces, "rgba(255, 228, 185, 0.16)", 0.65);
-
-      // Draw Solder Via Pads & Terminal Nodes
-      for (let i = 0; i < vias.length; i++) {
-        const v = vias[i];
-        const glow = 0.55 + 0.45 * Math.sin(time * 1.6 + v.phase);
-        ctx.beginPath();
-        ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
-        if (v.hollow) {
-          ctx.fillStyle = "#090604";
-          ctx.fill();
-          ctx.strokeStyle =
-            v.layer === "fg"
-              ? `rgba(245, 200, 140, ${0.5 + glow * 0.45})`
-              : `rgba(190, 128, 68, ${0.3 + glow * 0.3})`;
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-        } else {
-          ctx.fillStyle =
-            v.layer === "fg"
-              ? `rgba(255, 224, 172, ${0.55 + glow * 0.45})`
-              : `rgba(204, 140, 76, ${0.35 + glow * 0.3})`;
-          ctx.fill();
-        }
-      }
-
-      // Traveling Electrical Data Pulses
-      const allTraces = fgTraces.length ? [...fgTraces, ...bgTraces] : bgTraces;
+      // Traveling Electrical Data Pulses (zero shadowBlur, zero per-frame length loops!)
       for (let i = 0; i < pulses.length; i++) {
         const p = pulses[i];
-        const pts = allTraces[p.traceIdx];
-        if (!pts || pts.length < 2) continue;
+        const meta = traceMeta[p.traceIdx];
+        if (!meta) continue;
 
         p.t += p.speed;
         if (p.t >= 1) {
           p.t = 0;
-          p.traceIdx = Math.floor(Math.random() * allTraces.length);
+          p.traceIdx = Math.floor(Math.random() * traceMeta.length);
           continue;
         }
 
-        let total = 0;
-        const segs = [];
-        for (let s = 0; s < pts.length - 1; s++) {
-          const len = Math.hypot(pts[s + 1].x - pts[s].x, pts[s + 1].y - pts[s].y);
-          segs.push(len);
-          total += len;
-        }
-        if (total < 1) continue;
-
+        const { pts, segs, total } = meta;
         const targetDist = p.t * total;
         let acc = 0;
         let hx = pts[0].x;
@@ -442,60 +462,52 @@ const TechTreeCanvas = ({ className = "" }) => {
         let ty = hy;
 
         for (let s = 0; s < segs.length; s++) {
-          if (acc + segs[s] >= targetDist && segs[s] > 0) {
-            const f = (targetDist - acc) / segs[s];
+          const segLen = segs[s];
+          if (acc + segLen >= targetDist && segLen > 0) {
+            const f = (targetDist - acc) / segLen;
             hx = pts[s].x + (pts[s + 1].x - pts[s].x) * f;
             hy = pts[s].y + (pts[s + 1].y - pts[s].y) * f;
             const tailDist = Math.max(0, targetDist - p.tail);
-            const tf = Math.max(0, (tailDist - acc) / segs[s]);
+            const tf = Math.max(0, (tailDist - acc) / segLen);
             tx = pts[s].x + (pts[s + 1].x - pts[s].x) * tf;
             ty = pts[s].y + (pts[s + 1].y - pts[s].y) * tf;
             break;
           }
-          acc += segs[s];
+          acc += segLen;
         }
-
-        const grad = ctx.createLinearGradient(tx, ty, hx, hy);
-        grad.addColorStop(0, "rgba(235, 165, 80, 0)");
-        grad.addColorStop(0.65, "rgba(255, 200, 120, 0.85)");
-        grad.addColorStop(1, "#fff8eb");
 
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(hx, hy);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = p.bright ? 2.1 : 1.5;
+        ctx.strokeStyle = p.bright ? "rgba(255, 212, 138, 0.85)" : "rgba(240, 178, 96, 0.65)";
+        ctx.lineWidth = p.bright ? 2.0 : 1.4;
         ctx.stroke();
 
-        ctx.beginPath();
-        ctx.arc(hx, hy, p.bright ? 2.1 : 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#fff9ef";
-        ctx.shadowColor = "#ffb454";
-        ctx.shadowBlur = 9;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        const glowSz = p.bright ? 14 : 10;
+        ctx.drawImage(sparkSprite, hx - glowSz * 0.5, hy - glowSz * 0.5, glowSz, glowSz);
       }
 
       // Soft Ambient Sparkle Specks around the Canopy
       for (let i = 0; i < embers.length; i++) {
         const e = embers[i];
-        const alpha = 0.15 + 0.55 * (0.5 + 0.5 * Math.sin(time * 2.2 + e.phase));
+        const alpha = 0.16 + 0.52 * (0.5 + 0.5 * Math.sin(time * 2.2 + e.phase));
+        ctx.fillStyle = `rgba(255, 205, 130, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 205, 130, ${alpha})`;
         ctx.fill();
       }
-
-      animId = requestAnimationFrame(render);
     };
 
-    render();
+    if (!isRunning) {
+      isRunning = true;
+      render();
+    }
 
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [activeRef]);
 
   return (
     <div
@@ -521,4 +533,4 @@ const TechTreeCanvas = ({ className = "" }) => {
   );
 };
 
-export default TechTreeCanvas;
+export default React.memo(TechTreeCanvas);

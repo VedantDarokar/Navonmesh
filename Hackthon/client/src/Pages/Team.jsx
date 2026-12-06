@@ -65,7 +65,6 @@ import mainSponsor from "../assets/mainsponsor.png";
 // HOD Images
 import taleImg from "../assets/anand tale .jpeg";
 import patilImg from "../assets/JMPatil.jpeg";
-import paraskarImg from "../assets/paraskar.jpeg";
 import nawgageImg from "../assets/navgage .jpeg";
 import padiyaImg from "../assets/padiya .jpeg";
 import trikalImg from "../assets/trikal.jpeg";
@@ -90,13 +89,6 @@ const topMentors = [
 ];
 
 const hods = [
-    {
-        id: 103,
-        name: "Dr. S. R. Paraskar",
-        role: "Head, Dept. of Electrical Engineering (Electronics & Power)",
-        image: paraskarImg,
-        description: "Excellence in electrical power systems and electronics."
-    },
     {
         id: 106,
         name: "Dr. S. P. Trikal",
@@ -138,6 +130,13 @@ const hods = [
         role: "Head, Dept. of Applied Sciences and Humanities",
         image: taleImg,
         description: "Leadership in fundamental sciences and humanities education."
+    },
+    {
+        id: 103,
+        name: "Dr. R. S. Kankale",
+        role: "Head, Dept. of Electrical Engineering (Electronics & Power)",
+        image: kankaleImg,
+        description: "Excellence in electrical power systems and electronics."
     }
 ];
 
@@ -147,13 +146,6 @@ const facultyAdvisors = [
         name: "Dr. V. K. Thute",
         role: "Faculty Advisor",
         image: thuteImg,
-        description: "Dedicated faculty member supporting the Navonmesh mission."
-    },
-    {
-        id: 5,
-        name: "Dr. R. S. Kankale",
-        role: "Faculty Advisor",
-        image: kankaleImg,
         description: "Dedicated faculty member supporting the Navonmesh mission."
     },
     {

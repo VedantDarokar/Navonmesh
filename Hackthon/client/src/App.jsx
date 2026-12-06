@@ -1,41 +1,64 @@
-import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { HashRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { useState, useEffect, lazy, Suspense } from "react";
 
 import MainLayout from "./Layout/MainLayout";
-
-// Website Pages
 import Home from "./Pages/Home";
-import Hackathon from "./Pages/Hackathon";
-import Gallery from "./Pages/Gallery";
-import ProjectExpo from "./Pages/ProjectExpo";
-import Register from "./Pages/Register";
-import ProblemStatement from "./Pages/ProblemStatement";
-import Team from "./Pages/Team";
-import Management from "./Pages/Management";
-import Conference from "./Pages/Conference";
-import Accommodation from "./Pages/Accommodation";
-import EventJourney from "./Pages/EventJourney";
-import CulturalRegister from "./Pages/CulturalRegister";
-import Cultural from "./Pages/Cultural";
-import Pursuit from "./Pages/Pursuit";
-import Vayuvega from "./Pages/Vayuvega";
-import Pitching from "./Pages/Pitching";
-import JoinUs from "./Pages/JoinUs";
 import ScrollToTop from "./Components/ScrollToTop";
-import SupportQR from "./Pages/SupportQR";
-import TeamPass from "./Pages/TeamPass";
-import TeamLogin from "./Pages/TeamLogin";
-import TeamDashboard from "./Pages/TeamDashboard";
-
-// Dedicated Coordinator Mobile App (Security Hardened & Multi-Theme)
-import CoordinatorApp from "./Pages/CoordinatorApp";
-import Admin from "./Pages/Admin";
-import FoodScannerPage from "./Pages/FoodScannerPage";
-import BreakTimer from "./Pages/BreakTimer";
-import EventDayAdmin from "./Pages/EventDayAdmin";
-import AdminMaintenance from "./Pages/AdminMaintenance";
-import AdminAnchoring from "./Components/AdminAnchoring";
+import Preloader from "./Components/Preloader";
 import authStorage from "./utils/authStorage";
+import { hasCompletedInitialPreload } from "./utils/assetPreloader";
+
+// Route-level code splitting so heavy subpages & admin/export libraries never slow initial load
+const Hackathon = lazy(() => import("./Pages/Hackathon"));
+const Gallery = lazy(() => import("./Pages/Gallery"));
+const ProjectExpo = lazy(() => import("./Pages/ProjectExpo"));
+const Register = lazy(() => import("./Pages/Register"));
+const ProblemStatement = lazy(() => import("./Pages/ProblemStatement"));
+const Team = lazy(() => import("./Pages/Team"));
+const Management = lazy(() => import("./Pages/Management"));
+const Conference = lazy(() => import("./Pages/Conference"));
+const Accommodation = lazy(() => import("./Pages/Accommodation"));
+const EventJourney = lazy(() => import("./Pages/EventJourney"));
+const CulturalRegister = lazy(() => import("./Pages/CulturalRegister"));
+const Cultural = lazy(() => import("./Pages/Cultural"));
+const Pursuit = lazy(() => import("./Pages/Pursuit"));
+const Vayuvega = lazy(() => import("./Pages/Vayuvega"));
+const Pitching = lazy(() => import("./Pages/Pitching"));
+const JoinUs = lazy(() => import("./Pages/JoinUs"));
+const SupportQR = lazy(() => import("./Pages/SupportQR"));
+const TeamPass = lazy(() => import("./Pages/TeamPass"));
+const TeamLogin = lazy(() => import("./Pages/TeamLogin"));
+const TeamDashboard = lazy(() => import("./Pages/TeamDashboard"));
+
+// Dedicated Coordinator Mobile App & Admin Routes (lazy loaded on demand)
+const CoordinatorApp = lazy(() => import("./Pages/CoordinatorApp"));
+const Admin = lazy(() => import("./Pages/Admin"));
+const FoodScannerPage = lazy(() => import("./Pages/FoodScannerPage"));
+const BreakTimer = lazy(() => import("./Pages/BreakTimer"));
+const EventDayAdmin = lazy(() => import("./Pages/EventDayAdmin"));
+const AdminMaintenance = lazy(() => import("./Pages/AdminMaintenance"));
+const AdminAnchoring = lazy(() => import("./Components/AdminAnchoring"));
+
+// Minimal seamless dark fallback for subsequent lazy route transitions
+const RouteFallback = () => (
+  <div
+    style={{
+      minHeight: "100vh",
+      width: "100%",
+      background: "#05060a",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: "rgba(243, 190, 114, 0.78)",
+      fontFamily: "'JetBrains Mono', monospace",
+      fontSize: "11px",
+      letterSpacing: "0.22em",
+      textTransform: "uppercase",
+    }}
+  >
+    LOADING...
+  </div>
+);
 
 // Security Protected Guard: Block unauthorized access without valid session token
 const ProtectedDutyRoute = ({ children }) => {
@@ -46,6 +69,24 @@ const ProtectedDutyRoute = ({ children }) => {
   return children;
 };
 
+// Mounts initial site preloader aware of whether the opening route is a 3D experience
+const InitialPreloaderGate = () => {
+  const location = useLocation();
+  const [showPreloader, setShowPreloader] = useState(() => !hasCompletedInitialPreload());
+  const is3DRoute =
+    location.pathname === "/" ||
+    location.pathname === "" ||
+    location.pathname === "/gallery";
+
+  if (!showPreloader) return null;
+  return (
+    <Preloader
+      is3DRoute={is3DRoute}
+      onLoaded={() => setShowPreloader(false)}
+    />
+  );
+};
+
 function App() {
   // Sync persistent JWT sessions on application mount
   useEffect(() => {
@@ -54,9 +95,11 @@ function App() {
 
   // Detect whether running inside the Capacitor Android APK or in Coordinator App mode
   const [isAppMode, setIsAppMode] = useState(() => {
-    if (typeof window === 'undefined') return false;
+    if (typeof window === "undefined") return false;
     const isCapacitorNative = Boolean(window.Capacitor?.isNativePlatform?.());
-    const isAppHash = window.location.hash.startsWith('#/coordinator') || window.location.hash.startsWith('#/app');
+    const isAppHash =
+      window.location.hash.startsWith("#/coordinator") ||
+      window.location.hash.startsWith("#/app");
     return isCapacitorNative || isAppHash;
   });
 
@@ -64,12 +107,14 @@ function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const isCapacitorNative = Boolean(window.Capacitor?.isNativePlatform?.());
-      const isAppHash = window.location.hash.startsWith('#/coordinator') || window.location.hash.startsWith('#/app');
+      const isAppHash =
+        window.location.hash.startsWith("#/coordinator") ||
+        window.location.hash.startsWith("#/app");
       setIsAppMode(isCapacitorNative || isAppHash);
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
   // If in Native Android APK Mode: serve the Coordinator App exclusively
@@ -77,18 +122,21 @@ function App() {
     return (
       <HashRouter>
         <ScrollToTop />
-        <CoordinatorApp />
+        <Suspense fallback={<RouteFallback />}>
+          <CoordinatorApp />
+        </Suspense>
       </HashRouter>
     );
   }
 
-  // Serve the Techkriti '27 3D Journey experience directly without preloader/popup interruption
   return (
     <HashRouter>
       <ScrollToTop />
+      <InitialPreloaderGate />
       <div>
-        <Routes>
-            {/* PUBLIC WEBSITE (WITH Navbar, Video Background, Footer) */}
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            {/* PUBLIC WEBSITE (WITH Navbar, Ambient Background, Footer) */}
             <Route element={<MainLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/hackathon" element={<Hackathon />} />
@@ -124,37 +172,56 @@ function App() {
 
             {/* Protected Duty Routes (Redirects to /coordinator if not logged in) */}
             <Route path="/admin" element={<Admin />} />
-            <Route path="/food-scanner" element={
-              <ProtectedDutyRoute>
-                <FoodScannerPage />
-              </ProtectedDutyRoute>
-            } />
-            <Route path="/admin/qr-scanner" element={
-              <ProtectedDutyRoute>
-                <FoodScannerPage />
-              </ProtectedDutyRoute>
-            } />
-            <Route path="/admin/break-timer" element={
-              <ProtectedDutyRoute>
-                <BreakTimer />
-              </ProtectedDutyRoute>
-            } />
-            <Route path="/admin/event-day" element={
-              <ProtectedDutyRoute>
-                <EventDayAdmin />
-              </ProtectedDutyRoute>
-            } />
-            <Route path="/admin/maintenance" element={
-              <ProtectedDutyRoute>
-                <AdminMaintenance />
-              </ProtectedDutyRoute>
-            } />
-            <Route path="/admin/anchoring" element={
-              <ProtectedDutyRoute>
-                <AdminAnchoring />
-              </ProtectedDutyRoute>
-            } />
-        </Routes>
+            <Route
+              path="/food-scanner"
+              element={
+                <ProtectedDutyRoute>
+                  <FoodScannerPage />
+                </ProtectedDutyRoute>
+              }
+            />
+            <Route
+              path="/admin/qr-scanner"
+              element={
+                <ProtectedDutyRoute>
+                  <FoodScannerPage />
+                </ProtectedDutyRoute>
+              }
+            />
+            <Route
+              path="/admin/break-timer"
+              element={
+                <ProtectedDutyRoute>
+                  <BreakTimer />
+                </ProtectedDutyRoute>
+              }
+            />
+            <Route
+              path="/admin/event-day"
+              element={
+                <ProtectedDutyRoute>
+                  <EventDayAdmin />
+                </ProtectedDutyRoute>
+              }
+            />
+            <Route
+              path="/admin/maintenance"
+              element={
+                <ProtectedDutyRoute>
+                  <AdminMaintenance />
+                </ProtectedDutyRoute>
+              }
+            />
+            <Route
+              path="/admin/anchoring"
+              element={
+                <ProtectedDutyRoute>
+                  <AdminAnchoring />
+                </ProtectedDutyRoute>
+              }
+            />
+          </Routes>
+        </Suspense>
       </div>
     </HashRouter>
   );

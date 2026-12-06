@@ -13,6 +13,15 @@ import {
   createNavonmeshHeaderTexture,
   createWallTaglineTexture,
 } from "../utils/galleryTextures";
+import {
+  getCachedImage,
+  preloadFonts,
+  preloadImages,
+  updateLoadProgress,
+  markAppReady,
+  hasCompletedInitialPreload,
+  nextFrame,
+} from "../utils/assetPreloader";
 import "../Styles/gallery.css";
 
 // Eagerly resolve all real gallery, highlights & winner photos sorted numerically
@@ -292,7 +301,8 @@ const Gallery = () => {
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setClearColor(0x161513, 1);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    let currentDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(currentDpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
     container.appendChild(renderer.domElement);
@@ -377,8 +387,8 @@ const Gallery = () => {
       new THREE.RingGeometry(R_INNER - 0.15, R_OUTER + 0.15, 160, 1),
       {
         clipBias: 0.003,
-        textureWidth: Math.min(1024, Math.max(512, Math.floor(window.innerWidth * window.devicePixelRatio * 0.5))),
-        textureHeight: Math.min(1024, Math.max(512, Math.floor(window.innerHeight * window.devicePixelRatio * 0.5))),
+        textureWidth: Math.min(512, Math.max(256, Math.floor(width * currentDpr * 0.42))),
+        textureHeight: Math.min(512, Math.max(256, Math.floor(height * currentDpr * 0.42))),
         color: 0x948b80,
       }
     );
@@ -621,10 +631,27 @@ const Gallery = () => {
 
     const loadStationTexture = (entry) => {
       if (entry.loaded || entry.loading) return;
+      const cached = getCachedImage(entry.src);
+      if (cached) {
+        const tex = new THREE.Texture(cached);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        applyCoverUV(tex, FRAME_W / FRAME_H);
+        tex.needsUpdate = true;
+        disposableTextures.push(tex);
+        entry.artMat.map = tex;
+        entry.artMat.needsUpdate = true;
+        entry.loaded = true;
+        entry.loading = false;
+        return;
+      }
       entry.loading = true;
       texLoader.load(entry.src, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 8;
+        tex.anisotropy = 4;
         applyCoverUV(tex, FRAME_W / FRAME_H);
         disposableTextures.push(tex);
 
@@ -724,16 +751,54 @@ const Gallery = () => {
     // 60FPS ANIMATION LOOP (Curved Sweeping Camera + Live Satin Floor Reflections)
     // ========================================================================
     let animId;
+    let disposed = false;
     const clock = new THREE.Clock();
+
+    // If user landed directly on /gallery, preload initial visible frames & compile shaders behind Preloader
+    if (!hasCompletedInitialPreload()) {
+      const initialUrls = stations.slice(0, 14).map((s) => s.src).filter(Boolean);
+      (async () => {
+        updateLoadProgress(15, "LOADING GALLERY TYPOGRAPHY");
+        await preloadFonts(2200);
+        if (disposed) return;
+        updateLoadProgress(25, "LOADING EXHIBITION FRAMES");
+        await preloadImages(
+          initialUrls,
+          (done, total) => {
+            if (!disposed) {
+              updateLoadProgress(25 + (done / Math.max(1, total)) * 60, `LOADING GALLERY (${done}/${total})`);
+            }
+          },
+          6
+        );
+        if (disposed) return;
+        stations.slice(0, 14).forEach((_, i) => loadStationTexture(stationEntries[i]));
+        updateLoadProgress(92, "WARMING UP 3D GALLERY");
+        try {
+          renderer.compile(scene, camera);
+        } catch {
+          // Ignore driver-specific compile warnings
+        }
+        await nextFrame();
+        await nextFrame();
+        if (!disposed) markAppReady("ENTERING GALLERY");
+      })();
+    }
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
+      if (document.hidden || navRef.current.lightboxOpen) {
+        clock.getDelta();
+        return;
+      }
       const dt = Math.min(clock.getDelta(), 0.05);
       const nav = navRef.current;
 
-      nav.currentAngle += (nav.targetAngle - nav.currentAngle) * Math.min(1, dt * 6.8);
-      nav.smoothMouseX += (nav.mouseX - nav.smoothMouseX) * Math.min(1, dt * 5.0);
-      nav.smoothMouseY += (nav.mouseY - nav.smoothMouseY) * Math.min(1, dt * 5.0);
+      const angleLerp = 1 - Math.exp(-8.2 * dt);
+      const mouseLerp = 1 - Math.exp(-6.0 * dt);
+      nav.currentAngle += (nav.targetAngle - nav.currentAngle) * angleLerp;
+      nav.smoothMouseX += (nav.mouseX - nav.smoothMouseX) * mouseLerp;
+      nav.smoothMouseY += (nav.mouseY - nav.smoothMouseY) * mouseLerp;
 
       const a = nav.currentAngle;
       const camX = R_CAM * Math.cos(a);
@@ -801,7 +866,7 @@ const Gallery = () => {
 
       // STRICT SINGLE-FRAME WARM SPOTLIGHT:
       // Spotlight turns ON ONLY for the single frame currently in focus; all other spotlights remain OFF!
-      const focusLerp = Math.min(1, dt * 7.5);
+      const focusLerp = 1 - Math.exp(-8.5 * dt);
       for (let i = 0; i < stationEntries.length; i++) {
         const entry = stationEntries[i];
         const isFocused = focusedPhotoEntry && entry.photoIdx === focusedPhotoEntry.photoIdx;
@@ -883,6 +948,7 @@ const Gallery = () => {
     window.addEventListener("resize", handleResize);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
       domEl.removeEventListener("wheel", onWheel);
@@ -893,6 +959,23 @@ const Gallery = () => {
         floorReflector.dispose();
       }
       disposableTextures.forEach((t) => t.dispose());
+      const seenGeos = new Set();
+      const seenMats = new Set();
+      scene.traverse((obj) => {
+        if (obj.geometry && !seenGeos.has(obj.geometry)) {
+          seenGeos.add(obj.geometry);
+          obj.geometry.dispose();
+        }
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (m && !seenMats.has(m)) {
+              seenMats.add(m);
+              m.dispose();
+            }
+          });
+        }
+      });
       if (container && domEl.parentNode === container) {
         container.removeChild(domEl);
       }

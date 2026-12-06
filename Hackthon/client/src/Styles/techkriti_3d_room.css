@@ -566,61 +566,628 @@
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
 }
 
-/* Sculpted antique-gold arch keystone diamond centered at apex */
+/* Sculpted antique-gold arch keystone crest centered at apex */
 .tk27-door-keystone {
   position: absolute;
   top: -3px;
   left: 50%;
   transform: translateX(-50%);
-  width: 24px;
-  height: 15px;
+  width: 34px;
+  height: 22px;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #3c2412 0%, #1d1007 52%, #0c0603 100%);
+  clip-path: polygon(14% 0%, 86% 0%, 100% 36%, 50% 100%, 0% 36%);
+  box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.7);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.85));
+}
+
+.tk27-door-keystone::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: linear-gradient(180deg, rgba(244, 198, 118, 0.34) 0%, rgba(22, 12, 6, 0.96) 55%, rgba(12, 7, 4, 0.98) 100%);
+  clip-path: polygon(14% 0%, 86% 0%, 100% 36%, 50% 100%, 0% 36%);
+}
+
+.tk27-door-keystone-gem {
+  position: relative;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  margin-top: -2px;
+  background: linear-gradient(135deg, #fff8e0 0%, #f5c874 52%, #b87424 100%);
+  transform: rotate(45deg);
+  box-shadow:
+    0 0 10px rgba(255, 212, 132, 0.9),
+    0 0 18px rgba(232, 168, 72, 0.55);
+}
+
+/* ==========================================================================
+   THE SWINGING GRAND LUXURY OBSIDIAN-WALNUT & CHAMPAGNE-GOLD DOOR LEAF
+   ========================================================================== */
+.tk27-door-leaf {
+  --door-scroll-deg: 0deg;
+  --door-lower-h: clamp(142px, 18.5vh, 170px);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-top-left-radius: 50% var(--door-arch-h);
+  border-top-right-radius: 50% var(--door-arch-h);
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--door-scroll-deg) + var(--door-hover-deg)));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  will-change: transform, opacity;
+
+  /* Layered luxury smoked-walnut architectural fluting + warm gallery sconce glow */
+  background:
+    radial-gradient(ellipse 84% 34% at 50% 6%, rgba(248, 198, 118, 0.19) 0%, rgba(196, 124, 48, 0.06) 46%, transparent 76%),
+    radial-gradient(ellipse 90% 46% at 50% 42%, rgba(182, 108, 38, 0.15) 0%, rgba(92, 48, 16, 0.04) 54%, transparent 78%),
+    repeating-linear-gradient(90deg,
+      rgba(255, 214, 148, 0.024) 0px,
+      rgba(255, 214, 148, 0.024) 1px,
+      transparent 1px,
+      transparent 13px,
+      rgba(0, 0, 0, 0.24) 13px,
+      rgba(0, 0, 0, 0.24) 16px),
+    linear-gradient(174deg, #1d120b 0%, #120b07 34%, #0b0705 68%, #070403 100%);
+
+  box-shadow:
+    inset 1.5px 0 0 rgba(246, 202, 130, 0.42),
+    inset -1px 0 0 rgba(232, 184, 112, 0.16),
+    inset 0 1px 0 rgba(255, 232, 184, 0.44),
+    inset 0 -10px 26px rgba(0, 0, 0, 0.85),
+    inset 16px 0 30px rgba(0, 0, 0, 0.38),
+    inset -16px 0 34px rgba(0, 0, 0, 0.56),
+    -8px 0 26px rgba(0, 0, 0, 0.75);
+}
+
+.tk27-hero-door-stage[data-scrolling="true"] .tk27-door-leaf {
+  transition: none;
+  --door-hover-deg: 0deg;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-leaf {
+  box-shadow:
+    inset 2px 0 0 rgba(255, 224, 164, 0.78),
+    inset 12px 0 28px rgba(255, 198, 112, 0.16),
+    inset -1px 0 0 rgba(232, 184, 112, 0.24),
+    inset 0 1px 0 rgba(255, 236, 192, 0.58),
+    inset 0 -10px 26px rgba(0, 0, 0, 0.85),
+    -16px 0 38px rgba(0, 0, 0, 0.85),
+    -2px 0 24px rgba(248, 192, 102, 0.32);
+}
+
+/* Warm breathing seam edge + true 3D brass-walnut stile bevel when swinging open */
+.tk27-door-edge-bevel {
+  position: absolute;
+  top: calc(var(--door-arch-h) * 0.56);
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  background: linear-gradient(90deg,
+      rgba(255, 224, 162, 0.58) 0%,
+      rgba(196, 134, 62, 0.22) 55%,
+      transparent 100%);
+  animation: tk27-door-seam-breathe 3.6s ease-in-out infinite;
+}
+
+.tk27-door-edge-bevel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg,
+      #f2c982 0%,
+      #8e5d28 20%,
+      #221309 55%,
+      #140b06 86%,
+      rgba(232, 184, 112, 0.5) 100%);
+}
+
+@keyframes tk27-door-seam-breathe {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+
+  50% {
+    opacity: 0.94;
+  }
+}
+
+/* Full-height double-hairline champagne-gold recessed arched inlay frame */
+.tk27-door-inlay-frame {
+  position: absolute;
+  top: 10px;
+  left: clamp(12px, 1.15vw, 18px);
+  right: clamp(12px, 1.15vw, 18px);
+  bottom: 12px;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  border-top-left-radius: 50% calc(var(--door-arch-h) - 8px);
+  border-top-right-radius: 50% calc(var(--door-arch-h) - 8px);
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  border: 1px solid rgba(232, 184, 112, 0.42);
+  background: linear-gradient(180deg, rgba(255, 208, 138, 0.03) 0%, rgba(0, 0, 0, 0.14) 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(6, 4, 3, 0.78),
+    inset 0 0 0 5px rgba(232, 184, 112, 0.16),
+    inset 0 28px 54px rgba(242, 186, 102, 0.08),
+    0 0 18px rgba(232, 174, 88, 0.08);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-inlay-frame {
+  border-color: rgba(255, 214, 144, 0.68);
+  box-shadow:
+    inset 0 0 0 4px rgba(6, 4, 3, 0.76),
+    inset 0 0 0 5px rgba(245, 200, 128, 0.28),
+    inset 0 32px 60px rgba(248, 198, 114, 0.14),
+    0 0 24px rgba(240, 182, 92, 0.16);
+}
+
+/* Soft satin champagne-gold specular sheen sweep across door face on hover */
+.tk27-door-sheen {
+  position: absolute;
+  top: -10%;
+  left: -130%;
+  width: 72%;
+  height: 120%;
+  background: linear-gradient(108deg,
+      transparent 0%,
+      rgba(255, 224, 168, 0.03) 34%,
+      rgba(255, 236, 196, 0.12) 50%,
+      rgba(255, 224, 168, 0.03) 66%,
+      transparent 100%);
+  transform: skewX(-18deg);
+  transition: left 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-sheen {
+  left: 150%;
+}
+
+/* Horizontal architectural lock-rail hairline dividing upper panel & lower CTA coffer */
+.tk27-door-mid-rail {
+  position: absolute;
+  left: clamp(20px, 1.8vw, 28px);
+  right: clamp(20px, 1.8vw, 28px);
+  bottom: calc(20px + var(--door-lower-h) + 10px);
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(232, 184, 112, 0.22) 14%,
+      rgba(255, 224, 168, 0.46) 50%,
+      rgba(232, 184, 112, 0.22) 86%,
+      transparent 100%);
+}
+
+/* Lower recessed architectural wainscoting panel framing the CTA plaque cleanly */
+.tk27-door-lower-panel {
+  position: absolute;
+  left: clamp(20px, 1.8vw, 28px);
+  right: clamp(20px, 1.8vw, 28px);
+  bottom: 20px;
+  height: var(--door-lower-h);
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 7px;
+  border: 1px solid rgba(232, 184, 112, 0.22);
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 0%, rgba(232, 174, 92, 0.09) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(16, 10, 6, 0.6) 0%, rgba(7, 4, 3, 0.86) 100%);
+  box-shadow:
+    inset 0 2px 14px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 3px rgba(6, 4, 3, 0.5),
+    0 1px 0 rgba(255, 224, 168, 0.08);
+}
+
+/* Subtle brushed-brass barrel hinges on right pivot stile */
+.tk27-door-hinge {
+  position: absolute;
+  right: 0;
+  width: 5px;
+  height: 36px;
+  border-radius: 3px 0 0 3px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(180deg,
+      #7c5324 0%,
+      #f2cb82 22%,
+      #9a6a30 48%,
+      #f4cf88 76%,
+      #6a451c 100%);
+  box-shadow:
+    -2px 0 6px rgba(0, 0, 0, 0.78),
+    inset 1px 0 0 rgba(255, 240, 205, 0.45);
+}
+
+.tk27-door-hinge--top {
+  top: 22%;
+}
+
+.tk27-door-hinge--bottom {
+  bottom: 18%;
+}
+
+/* Sculpted Brushed-Gold Architectural Pull Handle & Lock Escutcheon (Left Stile) */
+.tk27-door-handle {
+  position: absolute;
+  left: clamp(7px, 0.7vw, 12px);
+  top: 56%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 102px;
   z-index: 5;
   pointer-events: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
+  align-items: center;
+  justify-content: center;
 }
 
-.tk27-scroll-visit-hint span {
+.tk27-door-handle-plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg,
+      #2e1c0e 0%,
+      #140b06 50%,
+      #241509 100%);
+  border: 1px solid rgba(236, 188, 114, 0.62);
+  box-shadow:
+    3px 5px 14px rgba(0, 0, 0, 0.84),
+    0 0 12px rgba(232, 174, 88, 0.16),
+    inset 0 1px 0 rgba(255, 232, 182, 0.42);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.tk27-door-handle-grip {
+  position: relative;
+  z-index: 2;
+  width: 4.5px;
+  height: 56px;
+  margin-top: -12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+      #9a662a 0%,
+      #fff2cd 42%,
+      #e6b362 72%,
+      #784b1a 100%);
+  box-shadow:
+    3px 4px 8px rgba(0, 0, 0, 0.86),
+    0 0 10px rgba(255, 212, 136, 0.36);
+  transition: box-shadow 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-handle-plate {
+  border-color: rgba(255, 224, 162, 0.9);
+  box-shadow:
+    3px 6px 16px rgba(0, 0, 0, 0.88),
+    0 0 18px rgba(248, 198, 110, 0.36);
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-handle-grip {
+  transform: translateX(0.5px);
+  filter: brightness(1.16);
+  box-shadow:
+    4px 5px 10px rgba(0, 0, 0, 0.9),
+    0 0 16px rgba(255, 224, 154, 0.72);
+}
+
+.tk27-door-handle-keyhole {
+  position: relative;
+  z-index: 2;
+  width: 4px;
+  height: 9px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: #080402;
+  border: 1px solid rgba(240, 194, 118, 0.56);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+/* Typography & Invitational Copy Mounted Directly On The Door Leaf */
+.tk27-door-content {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(50px, 8.2vh, 86px) clamp(30px, 2.55vw, 40px) 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tk27-door-upper-group {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 22px);
+  padding-bottom: clamp(18px, 2.6vh, 28px);
+}
+
+.tk27-door-top-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk27-door-crest-svg {
+  width: clamp(92px, 8.2vw, 128px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(240, 195, 120, 0.38));
+}
+
+.tk27-door-eyebrow {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  border: 1px solid rgba(232, 184, 112, 0.32);
+  background: rgba(24, 14, 7, 0.72);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 9.5px;
+  font-size: clamp(8px, 0.62vw, 9.5px);
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+  color: rgba(248, 214, 152, 0.92);
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 228, 178, 0.14);
 }
 
-.tk27-scroll-visit-line {
-  width: 88px;
+.tk27-door-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.tk27-door-lead {
+  font-family: 'Orbitron', 'JetBrains Mono', sans-serif;
+  font-size: clamp(8.5px, 0.68vw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(255, 242, 220, 0.78);
+  padding-left: 0.34em;
+}
+
+/* Explicit override against global index.css h2 neon-gold rule */
+.tk27-door-heading {
+  margin: 0 !important;
+  font-family: 'Orbitron', 'Syncopate', 'Bruno Ace SC', sans-serif !important;
+  font-size: clamp(1.02rem, 1.44vw, 1.72rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.13em !important;
+  line-height: 1.15 !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  padding-left: 0.13em;
+  background: linear-gradient(180deg, #fffaf0 0%, #f8d690 46%, #c88738 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 2px 14px rgba(238, 178, 88, 0.34));
+}
+
+.tk27-door-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(148px, 76%);
+  margin-top: 4px;
+}
+
+.tk27-door-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(240, 195, 120, 0.72) 100%);
+}
+
+.tk27-door-divider-line:last-child {
+  background: linear-gradient(90deg, rgba(240, 195, 120, 0.72) 0%, transparent 100%);
+}
+
+.tk27-door-divider-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: #ffd992;
+  box-shadow: 0 0 8px rgba(255, 212, 134, 0.85);
+  flex-shrink: 0;
+}
+
+.tk27-door-story-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.tk27-door-story {
+  margin: 0;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(11px, 0.8vw, 12.8px);
+  font-weight: 400;
+  line-height: 1.66;
+  letter-spacing: 0.015em;
+  color: rgba(242, 233, 220, 0.84);
+  max-width: 26ch;
+  text-wrap: balance;
+}
+
+.tk27-door-motto {
+  font-family: 'Lora', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(11.5px, 0.86vw, 13.5px);
+  font-weight: 500;
+  color: #f4ca82;
+  letter-spacing: 0.025em;
+  text-shadow: 0 0 14px rgba(242, 192, 106, 0.28);
+}
+
+.tk27-door-cta-block {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 232px;
+  min-height: calc(var(--door-lower-h) - 24px);
+  margin: 12px 0;
+  padding: clamp(10px, 1.35vh, 14px) clamp(12px, 1.2vw, 18px);
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 184, 112, 0.38);
+  background: linear-gradient(180deg, rgba(30, 19, 10, 0.84) 0%, rgba(12, 7, 4, 0.94) 100%);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 rgba(255, 228, 178, 0.18),
+    0 0 18px rgba(232, 168, 78, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease, background 0.35s ease;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-cta-block {
+  border-color: rgba(255, 214, 140, 0.74);
+  background: linear-gradient(180deg, rgba(42, 26, 12, 0.9) 0%, rgba(16, 10, 5, 0.96) 100%);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 238, 198, 0.32),
+    0 0 26px rgba(244, 186, 94, 0.28);
+  transform: translateY(-2px);
+}
+
+.tk27-door-scroll-icon {
+  width: 15px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(242, 196, 120, 0.76);
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+  margin-bottom: 1px;
+  box-sizing: border-box;
+  box-shadow: 0 0 10px rgba(240, 186, 96, 0.24);
+}
+
+.tk27-door-scroll-wheel {
+  width: 2.5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ffe0a3;
+  box-shadow: 0 0 6px rgba(255, 224, 163, 0.9);
+  animation: tk27-door-wheel-drop 1.85s ease-in-out infinite;
+}
+
+@keyframes tk27-door-wheel-drop {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.96;
+  }
+
+  58% {
+    transform: translateY(7px);
+    opacity: 0.22;
+  }
+}
+
+.tk27-door-cta-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(8px, 0.62vw, 9.5px);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 244, 226, 0.76);
+  line-height: 1.2;
+}
+
+.tk27-door-cta-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(10.5px, 0.84vw, 12.5px);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffdb96;
+  text-shadow: 0 0 14px rgba(248, 194, 98, 0.45);
+  line-height: 1.25;
+}
+
+.tk27-door-scan-line {
+  width: 78%;
   height: 1.5px;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(232, 184, 112, 0.24);
   position: relative;
   overflow: hidden;
+  border-radius: 999px;
+  margin: 2px 0;
 }
 
-.tk27-scroll-visit-line::after {
+.tk27-door-scan-line::after {
   content: "";
   position: absolute;
   top: 0;
-  left: -40%;
-  width: 40%;
+  left: -45%;
+  width: 45%;
   height: 100%;
-  background: #ffffff;
-  box-shadow: 0 0 8px #ffffff;
-  animation: tk27-scan-line 2.2s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, #ffe4ad, transparent);
+  box-shadow: 0 0 8px rgba(255, 224, 164, 0.9);
+  animation: tk27-scan-line 2.4s ease-in-out infinite;
+}
+
+.tk27-door-cta-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(7.5px, 0.58vw, 8.8px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(236, 196, 134, 0.74);
+  transition: color 0.3s ease;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-cta-sub {
+  color: #fff3d6;
 }
 
 @keyframes tk27-scan-line {
   0% {
-    left: -40%;
+    left: -45%;
   }
 
   100% {
-    left: 100%;
+    left: 105%;
   }
 }
 
@@ -672,8 +1239,10 @@
 }
 
 .tk27-chapter-bar-fill {
+  width: 100%;
   height: 100%;
-  transition: width 0.12s linear, background 0.4s ease;
+  transform-origin: left center;
+  transition: transform 0.12s linear, background 0.4s ease;
 }
 
 .tk27-theme-amber .tk27-chapter-bar-fill {
@@ -1177,11 +1746,20 @@
   }
 
   .tk27-hero-door-stage {
-    --door-arch-h: 50px;
+    --door-arch-h: 48px;
+  }
+
+  .tk27-door-leaf {
+    --door-lower-h: 122px;
   }
 
   .tk27-door-content {
-    padding-top: 32px;
+    padding-top: 42px;
+    padding-bottom: 16px;
+  }
+
+  .tk27-door-upper-group {
+    gap: 10px;
     padding-bottom: 14px;
   }
 
@@ -1190,13 +1768,33 @@
   }
 
   .tk27-door-story {
-    font-size: 11px;
+    font-size: 10.8px;
     line-height: 1.5;
   }
 
+  .tk27-door-motto {
+    font-size: 11px;
+  }
+
+  .tk27-door-mid-rail {
+    bottom: calc(16px + var(--door-lower-h) + 8px);
+  }
+
+  .tk27-door-lower-panel {
+    bottom: 16px;
+  }
+
   .tk27-door-cta-block {
+    min-height: calc(var(--door-lower-h) - 18px);
+    margin: 9px 0;
     padding: 8px 10px;
-    gap: 4px;
+    gap: 3px;
+  }
+
+  .tk27-door-scroll-icon {
+    width: 13px;
+    height: 20px;
+    margin-bottom: 0;
   }
 }
 
@@ -1215,6 +1813,19 @@
 
   .tk27-hero-door-stage {
     width: calc(26% + 2px);
+  }
+
+  .tk27-door-content {
+    padding-inline: 24px;
+  }
+
+  .tk27-door-handle {
+    left: 6px;
+    height: 84px;
+  }
+
+  .tk27-door-handle-grip {
+    height: 46px;
   }
 }
 
@@ -1268,14 +1879,104 @@
     top: auto;
     bottom: 16px;
     right: 14px;
-    width: 170px;
-    height: 198px;
+    width: 174px;
+    height: 206px;
     background: transparent;
     border: 1px solid rgba(232, 184, 112, 0.55);
     border-radius: 50% 50% 8px 8px / 38px 38px 8px 8px;
     box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.8),
+      0 14px 36px rgba(0, 0, 0, 0.82),
       0 0 24px rgba(232, 174, 92, 0.24);
+  }
+
+  .tk27-door-lintel,
+  .tk27-door-story-block,
+  .tk27-door-mid-rail,
+  .tk27-door-lower-panel,
+  .tk27-door-hinge,
+  .tk27-door-eyebrow,
+  .tk27-door-scroll-icon,
+  .tk27-door-cta-brand {
+    display: none;
+  }
+
+  .tk27-door-keystone {
+    width: 22px;
+    height: 15px;
+    top: -2px;
+  }
+
+  .tk27-door-keystone-gem {
+    width: 5px;
+    height: 5px;
+  }
+
+  .tk27-door-inlay-frame {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+  }
+
+  .tk27-door-handle {
+    left: 4px;
+    top: 54%;
+    height: 44px;
+    width: 8px;
+  }
+
+  .tk27-door-handle-grip {
+    height: 24px;
+    width: 3px;
+    margin-top: -5px;
+  }
+
+  .tk27-door-handle-keyhole {
+    width: 3px;
+    height: 5px;
+    margin-top: 4px;
+  }
+
+  .tk27-door-content {
+    padding: 26px 14px 12px;
+  }
+
+  .tk27-door-upper-group {
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+
+  .tk27-door-crest-svg {
+    width: 64px;
+  }
+
+  .tk27-door-heading {
+    font-size: 0.88rem !important;
+    letter-spacing: 0.1em !important;
+  }
+
+  .tk27-door-lead {
+    font-size: 7px;
+    letter-spacing: 0.24em;
+  }
+
+  .tk27-door-divider {
+    width: 72%;
+    margin-top: 2px;
+  }
+
+  .tk27-door-cta-block {
+    min-height: 0;
+    margin: 0;
+    padding: 6px 8px;
+    gap: 3px;
+    border-radius: 6px;
+  }
+
+  .tk27-door-cta-kicker,
+  .tk27-door-cta-sub {
+    font-size: 6.8px;
+    letter-spacing: 0.15em;
   }
 
   .tk27-event-dock {

@@ -185,10 +185,10 @@ const FAQ_ITEMS = [
 // ============================================================================
 const CAMERA_KEYFRAMES = [
     // 00:00 - 00:08: Entry through Grand Arched Door into Room 1 ("CHAPTER 01 / THE GENESIS OF NAVONMESH")
-    // Glides smoothly forward through the opening archway onto symmetrical full-wall architectural framing
-    { p: 0.0, pos: [5.76, 2.26, 7.55], look: [5.76, 2.31, 1.98] },
-    { p: 0.088, pos: [5.76, 2.28, 6.72], look: [5.76, 2.32, 1.98] },
-    { p: 0.096, pos: [5.76, 2.28, 6.72], look: [5.76, 2.32, 1.98] },
+    // Glides smoothly forward onto calm symmetrical full-wall framing (both left planter & right corner fully visible)
+    { p: 0.0, pos: [5.80, 2.24, 7.72], look: [5.80, 2.28, 1.98] },
+    { p: 0.088, pos: [5.80, 2.26, 7.36], look: [5.80, 2.30, 1.98] },
+    { p: 0.096, pos: [5.80, 2.26, 7.36], look: [5.80, 2.30, 1.98] },
     // 00:09 - 00:12: Glide smoothly left past the fluted walnut partition & palm into Room 1 gallery
     { p: 0.116, pos: [1.35, 2.16, 4.75], look: [-3.2, 2.20, -3.2] },
     { p: 0.134, pos: [-0.85, 2.08, 0.25], look: [-7.4, 2.20, -6.8] },
@@ -2840,9 +2840,10 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
 
             // ========================================================================
             // ENTRY PARTITION WALL: "CHAPTER 01 — THE GENESIS OF NAVONMESH" (00:00 - 00:09)
-            // Architectural dark matte recessed feature panel framed by 3D fluted walnut slat columns,
-            // 4-sided warm amber indirect LED cove channels, matte-black plinth, ambient hallway washes,
-            // and a foreground potted parlor palm in a sculpted warm-stone cylindrical planter.
+            // Serene matte charcoal-taupe recessed feature wall framed by symmetrical 3D fluted walnut
+            // pilasters, understated brushed-champagne-gold trim (zero harsh LED blowout), a designer
+            // fluted charcoal-ceramic planter on a brass stand on the left, and an architectural brass
+            // wall sconce + travertine pedestal sculpture finishing the right corner.
             // ========================================================================
             const partitionW = 8.40;
             const partitionCX = 5.80;
@@ -2852,50 +2853,59 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             const entrySlatColW = 0.98;
             const entryCenterW = partitionW - entrySlatColW * 2; // 6.44m (x: 2.58..9.02)
             const entryPlinthH = 0.115;
-            const entryTopRevealH = 0.025;
-            const entryCenterH = r1WallH - entryPlinthH - entryTopRevealH; // 4.54m (y: 0.115..4.655)
-            const entryCenterY = entryPlinthH + entryCenterH / 2; // 2.385
+            const entryTopRevealH = 0.028;
+            const entryCenterH = r1WallH - entryPlinthH - entryTopRevealH; // 4.537m (y: 0.115..4.652)
+            const entryCenterY = entryPlinthH + entryCenterH / 2; // 2.3835
 
             const entryWalnutMaps = createWalnutFrameMaps("walnut");
             const entryWalnutSlatMat = new THREE.MeshStandardMaterial({
                 map: entryWalnutMaps.mapV,
                 bumpMap: entryWalnutMaps.bumpV,
                 bumpScale: 0.006,
-                color: 0x925e37,
-                emissive: 0x221006,
-                emissiveIntensity: 0.30,
-                roughness: 0.42,
-                metalness: 0.07,
+                color: 0x7c5030,
+                emissive: 0x160a04,
+                emissiveIntensity: 0.18,
+                roughness: 0.48,
+                metalness: 0.06,
                 envMap: r4StudioEnvMap,
-                envMapIntensity: 0.72,
+                envMapIntensity: 0.55,
             });
             const entryWalnutGrooveMat = new THREE.MeshStandardMaterial({
-                color: 0x150a04,
-                roughness: 0.86,
-                metalness: 0.04,
+                color: 0x130a05,
+                roughness: 0.88,
+                metalness: 0.03,
             });
             const entryPlinthMat = new THREE.MeshStandardMaterial({
-                color: 0x0d0a08,
-                roughness: 0.52,
-                metalness: 0.14,
+                color: 0x120e0c,
+                roughness: 0.54,
+                metalness: 0.12,
             });
             const entryCenterPanelMat = new THREE.MeshBasicMaterial({ map: chapter1IntroTex });
-            const entryCoveWashTex = createVerticalCoveWashTexture();
-            const entryCoveCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff0cc, toneMapped: false });
-            const entryCoveHaloMat = new THREE.MeshBasicMaterial({
-                map: entryCoveWashTex,
-                color: 0xffd28c,
+            const entryBrassTrimMat = new THREE.MeshStandardMaterial({
+                color: 0xd4ad6c,
+                emissive: 0x3b260c,
+                emissiveIntensity: 0.16,
+                roughness: 0.28,
+                metalness: 0.84,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.85,
+            });
+            const entrySoftCoveMat = new THREE.MeshBasicMaterial({
+                color: 0xeec892,
                 transparent: true,
-                opacity: 0.62,
+                opacity: 0.055,
                 blending: THREE.AdditiveBlending,
                 depthWrite: false,
                 side: THREE.DoubleSide,
             });
-            const entryHallGlowMat = new THREE.MeshBasicMaterial({
-                map: entryCoveWashTex,
-                color: 0xffe8c6,
+            const entrySconceGlassMat = new THREE.MeshBasicMaterial({
+                color: 0xf7e4c0,
+            });
+            const entrySconceWashMat = new THREE.MeshBasicMaterial({
+                map: warmBeamTex,
+                color: 0xf2ca8c,
                 transparent: true,
-                opacity: 0.56,
+                opacity: 0.22,
                 blending: THREE.AdditiveBlending,
                 depthWrite: false,
                 side: THREE.DoubleSide,
@@ -2909,13 +2919,13 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 entryWalnutGrooveMat,
                 entryPlinthMat,
                 entryCenterPanelMat,
-                entryCoveWashTex,
-                entryCoveCoreMat,
-                entryCoveHaloMat,
-                entryHallGlowMat
+                entryBrassTrimMat,
+                entrySoftCoveMat,
+                entrySconceGlassMat,
+                entrySconceWashMat
             );
 
-            // 1. Structural Partition Core Wall (dark walnut left return fascia when curving into Room 1!)
+            // 1. Structural Partition Core Wall (dark walnut left return fascia when curving into Room 1)
             const partitionWall = new THREE.Mesh(
                 new THREE.BoxGeometry(partitionW, r1WallH, partitionD),
                 [
@@ -2930,7 +2940,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             partitionWall.position.set(partitionCX, r1WallH / 2, partitionZ);
             scene.add(partitionWall);
 
-            // 2. Central Recessed Matte Charcoal-Espresso Feature Panel ("CHAPTER 01 / THE GENESIS OF NAVONMESH")
+            // 2. Central Recessed Matte Charcoal-Taupe Feature Panel ("CHAPTER 01 / THE GENESIS OF NAVONMESH")
             const entryCenterMesh = new THREE.Mesh(
                 new THREE.PlaneGeometry(entryCenterW, entryCenterH),
                 entryCenterPanelMat
@@ -2938,7 +2948,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             entryCenterMesh.position.set(partitionCX, entryCenterY, partitionFrontZ + 0.008);
             scene.add(entryCenterMesh);
 
-            // 3. Sleek Matte-Black Architectural Baseboard Plinth & Subtle Ceiling Shadow Reveal
+            // 3. Sleek Matte-Charcoal Architectural Baseboard Plinth & Subtle Ceiling Shadow Reveal
             const entryPlinth = new THREE.Mesh(
                 new THREE.BoxGeometry(entryCenterW + 0.02, entryPlinthH, 0.044),
                 entryPlinthMat
@@ -2953,7 +2963,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             entryTopReveal.position.set(partitionCX, r1WallH - entryTopRevealH / 2, partitionFrontZ + 0.016);
             scene.add(entryTopReveal);
 
-            // 4. Left & Right Flanking 3D Fluted Dark Walnut Timber Slat Columns (8 ribs/side -> 1 InstancedMesh!)
+            // 4. Symmetrical Left & Right 3D Fluted Dark Walnut Timber Slat Columns (8 ribs/side)
             const entrySlatDepth = 0.132;
             const entrySlatWidth = 0.078;
             const entrySlatsPerSide = 8;
@@ -2981,7 +2991,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             const entrySlatDummy = new THREE.Object3D();
             let eSlatIdx = 0;
             [leftColStartX, rightColStartX].forEach((colStartX) => {
-                // Outer & inner slats sit dead-flush with column bounds (zero gap, zero Z-fighting!)
+                // Outer & inner slats sit dead-flush with column bounds (zero gap, zero Z-fighting)
                 const margin = entrySlatWidth / 2;
                 const innerSpan = entrySlatColW - entrySlatWidth;
                 for (let s = 0; s < entrySlatsPerSide; s++) {
@@ -2995,246 +3005,496 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             entrySlatsInst.instanceMatrix.needsUpdate = true;
             scene.add(entrySlatsInst);
 
-            // 5. Continuous 4-Sided Recessed Warm Amber-Gold Indirect LED Cove Strips + Feathered Bounce Washes
-            const coveZ = partitionFrontZ + 0.018;
-            const coveBars = [
-                // Left vertical LED cove strip tucked inside left walnut column cheek
-                { w: 0.022, h: entryCenterH, d: 0.020, x: leftColStartX + entrySlatColW + 0.010, y: entryCenterY },
-                // Right vertical LED cove strip tucked inside right walnut column cheek
-                { w: 0.022, h: entryCenterH, d: 0.020, x: rightColStartX - 0.010, y: entryCenterY },
-                // Top horizontal LED cove strip tucked beneath ceiling soffit reveal
-                { w: entryCenterW, h: 0.022, d: 0.020, x: partitionCX, y: r1WallH - entryTopRevealH - 0.008 },
-                // Bottom horizontal LED cove strip tucked right above matte-black plinth
-                { w: entryCenterW, h: 0.022, d: 0.020, x: partitionCX, y: entryPlinthH + 0.010 },
+            // Clean mitered right-corner architectural walnut & hairline brass junction trim (x = 9.97)
+            const entryRightCornerBrassLine = new THREE.Mesh(
+                new THREE.BoxGeometry(0.014, r1WallH - 0.16, 0.014),
+                entryBrassTrimMat
+            );
+            entryRightCornerBrassLine.position.set(
+                9.925,
+                r1WallH / 2,
+                partitionFrontZ + entrySlatDepth + 0.008
+            );
+            scene.add(entryRightCornerBrassLine);
+
+            // 5. Refined Brushed-Champagne-Gold Architectural Frame Trim (replaces blinding neon cove rods!)
+            const entryTrimZ = partitionFrontZ + 0.020;
+            const entryTrimBars = [
+                // Left & right hairline brushed-brass vertical reveal trims
+                { w: 0.020, h: entryCenterH, d: 0.024, x: leftColStartX + entrySlatColW + 0.010, y: entryCenterY },
+                { w: 0.020, h: entryCenterH, d: 0.024, x: rightColStartX - 0.010, y: entryCenterY },
+                // Top & bottom subtle brushed-brass architectural shadow-gap moldings
+                { w: entryCenterW + 0.02, h: 0.020, d: 0.024, x: partitionCX, y: r1WallH - entryTopRevealH - 0.008 },
+                { w: entryCenterW + 0.02, h: 0.018, d: 0.028, x: partitionCX, y: entryPlinthH + 0.009 },
             ];
-            coveBars.forEach((b) => {
-                const strip = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), entryCoveCoreMat);
-                strip.position.set(b.x, b.y, coveZ);
+            entryTrimBars.forEach((b) => {
+                const strip = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), entryBrassTrimMat);
+                strip.position.set(b.x, b.y, entryTrimZ);
                 scene.add(strip);
             });
 
-            // Smooth exponentially-feathered golden indirect bounce halos (u=0 kisses LED cove -> u=1 fades to 0.0!)
-            const leftCheekGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.135, entryCenterH), entryCoveHaloMat);
-            leftCheekGlow.rotation.y = -Math.PI / 2;
-            leftCheekGlow.position.set(leftColStartX + entrySlatColW + 0.003, entryCenterY, partitionFrontZ + 0.072);
+            // Whisper-soft indirect cheek warmth tucked subtly inside fluted columns (very low opacity)
+            const leftCheekGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.08, entryCenterH), entrySoftCoveMat);
+            leftCheekGlow.rotation.y = Math.PI / 2;
+            leftCheekGlow.position.set(leftColStartX + entrySlatColW + 0.004, entryCenterY, partitionFrontZ + 0.048);
             scene.add(leftCheekGlow);
 
-            const rightCheekGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.135, entryCenterH), entryCoveHaloMat);
+            const rightCheekGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.08, entryCenterH), entrySoftCoveMat);
             rightCheekGlow.rotation.y = -Math.PI / 2;
-            rightCheekGlow.position.set(rightColStartX - 0.003, entryCenterY, partitionFrontZ + 0.072);
+            rightCheekGlow.position.set(rightColStartX - 0.004, entryCenterY, partitionFrontZ + 0.048);
             scene.add(rightCheekGlow);
 
-            const topCoveCeilingBounce = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.42, entryCenterW),
-                entryCoveHaloMat
+            // 6. RIGHT CORNER ARCHITECTURAL COMPOSITION (x = 9.02..10.00):
+            //    (A) Minimalist Vertical Brushed-Brass & Frosted-Alabaster Architectural Wall Sconce
+            //    (B) Sculptural Warm-Travertine Corner Pedestal Plinth + Brushed-Gold Orbital Art Sculpture
+            const rightSconceGroup = new THREE.Group();
+            const rightColMidX = rightColStartX + entrySlatColW * 0.48; // 9.49
+            rightSconceGroup.position.set(rightColMidX, 2.62, partitionFrontZ + entrySlatDepth + 0.014);
+
+            const sconceBackplate = new THREE.Mesh(
+                new THREE.BoxGeometry(0.072, 0.78, 0.018),
+                entryPlinthMat
             );
-            topCoveCeilingBounce.rotation.set(Math.PI / 2, 0, Math.PI / 2);
-            topCoveCeilingBounce.position.set(partitionCX, r1WallH - 0.006, partitionFrontZ + 0.21);
-            r1CeilingHalosGroup.add(topCoveCeilingBounce);
+            rightSconceGroup.add(sconceBackplate);
 
-            // Feathered warm golden floor bounce shimmering outward from the matte-black plinth
-            const botCoveFloorSheen = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.68, entryCenterW),
-                entryCoveHaloMat
+            const sconceSpine = new THREE.Mesh(
+                new THREE.BoxGeometry(0.022, 0.72, 0.028),
+                entryBrassTrimMat
             );
-            botCoveFloorSheen.rotation.set(Math.PI / 2, 0, Math.PI / 2);
-            botCoveFloorSheen.position.set(partitionCX, 0.014, partitionFrontZ + 0.36);
-            r1CeilingHalosGroup.add(botCoveFloorSheen);
+            sconceSpine.position.z = 0.014;
+            rightSconceGroup.add(sconceSpine);
 
-            // 6. Warm Bright Peripheral Architectural Hallway Glow (right plaster wall edge + left edge rim)
-            const rightEdgeLed = new THREE.Mesh(
-                new THREE.BoxGeometry(0.016, r1WallH, 0.018),
-                entryCoveCoreMat
+            const sconceDiffuser = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.016, 0.016, 0.54, 16),
+                entrySconceGlassMat
             );
-            rightEdgeLed.position.set(9.988, r1WallH / 2, partitionFrontZ + entrySlatDepth + 0.008);
-            scene.add(rightEdgeLed);
+            sconceDiffuser.position.z = 0.036;
+            rightSconceGroup.add(sconceDiffuser);
 
-            const rightHallWash = new THREE.Mesh(new THREE.PlaneGeometry(1.45, r1WallH), entryHallGlowMat);
-            rightHallWash.rotation.y = -Math.PI / 2;
-            rightHallWash.position.set(9.982, r1WallH / 2, partitionFrontZ + entrySlatDepth + 0.725);
-            scene.add(rightHallWash);
+            // Top & bottom brushed-gold sconce end-caps + slender mounting arms
+            [-0.28, 0.28].forEach((cy) => {
+                const cap = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.021, 0.021, 0.036, 16),
+                    entryBrassTrimMat
+                );
+                cap.position.set(0, cy, 0.036);
+                rightSconceGroup.add(cap);
 
-            const leftEdgeBackLed = new THREE.Mesh(
-                new THREE.BoxGeometry(0.016, r1WallH, 0.018),
-                entryCoveCoreMat
-            );
-            leftEdgeBackLed.position.set(leftColStartX - 0.006, r1WallH / 2, partitionFrontZ + 0.008);
-            scene.add(leftEdgeBackLed);
+                const arm = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.018, 0.014, 0.034),
+                    entryBrassTrimMat
+                );
+                arm.position.set(0, cy, 0.020);
+                rightSconceGroup.add(arm);
+            });
 
-            // 7. Foreground Potted Parlor/Areca Palm in Sculpted Textured Stone Cylinder Planter (Bottom-Left)
-            const palmGroup = new THREE.Group();
-            palmGroup.position.set(1.98, 0.0, 2.52);
+            // Subtle, restrained up/down architectural sconce wall graze on right walnut flutes
+            const sconceDownGraze = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.05), entrySconceWashMat);
+            sconceDownGraze.position.set(0, -0.58, 0.008);
+            rightSconceGroup.add(sconceDownGraze);
 
-            const palmPotProfile = [
-                new THREE.Vector2(0.0, 0.0),
-                new THREE.Vector2(0.205, 0.0),
-                new THREE.Vector2(0.232, 0.09),
-                new THREE.Vector2(0.254, 0.28),
-                new THREE.Vector2(0.264, 0.51),
-                new THREE.Vector2(0.258, 0.56),
-                new THREE.Vector2(0.234, 0.56),
-                new THREE.Vector2(0.228, 0.50),
-            ];
-            const palmPotGeo = new THREE.LatheGeometry(palmPotProfile, 32);
-            const palmPotMat = new THREE.MeshStandardMaterial({
+            const sconceUpGraze = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.05), entrySconceWashMat);
+            sconceUpGraze.rotation.z = Math.PI;
+            sconceUpGraze.position.set(0, 0.58, 0.008);
+            rightSconceGroup.add(sconceUpGraze);
+            scene.add(rightSconceGroup);
+
+            // Right-Corner Minimalist Travertine Gallery Pedestal + Brushed-Gold Interlocking Sculpture
+            const rightPedestalGroup = new THREE.Group();
+            rightPedestalGroup.position.set(9.46, 0.0, 2.46);
+
+            const travertinePedMat = new THREE.MeshStandardMaterial({
                 map: r1PlasterSoffitTex,
-                color: 0xd8cec0,
-                emissive: 0x261f18,
-                emissiveIntensity: 0.24,
-                roughness: 0.80,
-                metalness: 0.03,
-            });
-            const palmSoilGeo = new THREE.CircleGeometry(0.230, 24);
-            const palmSoilMat = new THREE.MeshStandardMaterial({ color: 0x1a120b, roughness: 0.96 });
-            const palmStemMat = new THREE.MeshStandardMaterial({
-                color: 0x2f4e1e,
-                emissive: 0x0c1807,
-                emissiveIntensity: 0.28,
-                roughness: 0.52,
-                metalness: 0.03,
-            });
-            const palmLeafletMat = new THREE.MeshStandardMaterial({
-                color: 0xffffff,
-                emissive: 0x112109,
-                emissiveIntensity: 0.36,
-                roughness: 0.34,
+                color: 0xd8cbb9,
+                emissive: 0x1d1610,
+                emissiveIntensity: 0.12,
+                roughness: 0.72,
                 metalness: 0.04,
-                side: THREE.DoubleSide,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.35,
+            });
+            const pedCharcoalMat = new THREE.MeshStandardMaterial({
+                color: 0x1c1917,
+                roughness: 0.42,
+                metalness: 0.16,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.55,
+            });
+            r1DisposableAssets.push(travertinePedMat, pedCharcoalMat);
+
+            // Stepped dark charcoal base plinth
+            const pedBase = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.075, 0.38), pedCharcoalMat);
+            pedBase.position.y = 0.0375;
+            rightPedestalGroup.add(pedBase);
+
+            const pedBaseTrim = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.014, 0.35), entryBrassTrimMat);
+            pedBaseTrim.position.y = 0.082;
+            rightPedestalGroup.add(pedBaseTrim);
+
+            // Slender fluted warm travertine pedestal column
+            const pedShaft = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.86, 0.31), travertinePedMat);
+            pedShaft.position.y = 0.089 + 0.43;
+            rightPedestalGroup.add(pedShaft);
+
+            // Subtle vertical relief ribs on front face of travertine pedestal
+            [-0.10, -0.05, 0.0, 0.05, 0.10].forEach((rx) => {
+                const ribFront = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.80, 0.012), travertinePedMat);
+                ribFront.position.set(rx, 0.52, 0.158);
+                rightPedestalGroup.add(ribFront);
             });
 
-            // Pointed slender arching palm leaflet geometry (for realistic pinnate fronds in 1 InstancedMesh!)
-            const makePalmLeafletGeo = () => {
-                const segs = 5;
-                const pos = [];
-                const idx = [];
-                const len = 0.235;
-                const maxHalfW = 0.017;
-                for (let i = 0; i <= segs; i++) {
-                    const t = i / segs;
-                    const z = t * len;
-                    const y = Math.sin(t * Math.PI) * 0.022 - t * t * 0.046;
-                    const hw = Math.sin(Math.pow(t, 0.72) * Math.PI) * maxHalfW;
-                    pos.push(-hw, y - hw * 0.14, z, 0, y, z, hw, y - hw * 0.14, z);
-                    if (i < segs) {
-                        const a = i * 3;
-                        idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
-                        idx.push(a + 1, a + 2, a + 4, a + 2, a + 5, a + 4);
+            // Brushed-gold gallery collar & matte charcoal top display slab
+            const pedTopCollar = new THREE.Mesh(new THREE.BoxGeometry(0.335, 0.016, 0.335), entryBrassTrimMat);
+            pedTopCollar.position.y = 0.956;
+            rightPedestalGroup.add(pedTopCollar);
+
+            const pedTopSlab = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.036, 0.36), pedCharcoalMat);
+            pedTopSlab.position.y = 0.982;
+            rightPedestalGroup.add(pedTopSlab);
+
+            // Sculptural Brushed-Gold Interlocking Orbital Ring Art Piece resting atop the right pedestal
+            const artBaseCube = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.14), pedCharcoalMat);
+            artBaseCube.position.y = 1.028;
+            rightPedestalGroup.add(artBaseCube);
+
+            const artStem = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, 0.12, 12), entryBrassTrimMat);
+            artStem.position.y = 1.11;
+            rightPedestalGroup.add(artStem);
+
+            const artOuterRing = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.016, 16, 48), entryBrassTrimMat);
+            artOuterRing.position.y = 1.32;
+            artOuterRing.rotation.set(0.18, -0.35, 0.12);
+            rightPedestalGroup.add(artOuterRing);
+
+            const artInnerRing = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.012, 14, 42), entryBrassTrimMat);
+            artInnerRing.position.y = 1.32;
+            artInnerRing.rotation.set(-0.55, 0.62, 0.25);
+            rightPedestalGroup.add(artInnerRing);
+
+            const artCoreOrb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 20, 16), entryBrassTrimMat);
+            artCoreOrb.position.y = 1.32;
+            rightPedestalGroup.add(artCoreOrb);
+            scene.add(rightPedestalGroup);
+
+            // 7. DESIGNER SCULPTURAL FLUTED CHARCOAL-CERAMIC PLANTER ON BRUSHED-BRASS STAND +
+            //    ARCHITECTURAL MULTI-TRUNK FICUS TREE (Bottom-Left — Distinct & Aesthetic!)
+            const entryPlanterGroup = new THREE.Group();
+            entryPlanterGroup.position.set(2.04, 0.0, 2.52);
+
+            // Custom 28-flute sculpted organic ceramic urn geometry (ribbed designer profile!)
+            const buildFlutedDesignerPotGeo = () => {
+                const rings = 22;
+                const segs = 112; // 28 flutes x 4 subdivisions/flute for crisp satin highlights
+                const flutes = 28;
+                const positions = [];
+                const uvs = [];
+                const indices = [];
+                const height = 0.50;
+
+                const radiusAt = (t) => {
+                    // Tapered bottom -> sculpted rounded belly -> subtly collared opening
+                    const baseR = 0.175;
+                    const belly = Math.sin(Math.pow(t, 0.72) * Math.PI) * 0.095;
+                    const flare = t * 0.068;
+                    const rimNeck = t > 0.88 ? -Math.sin(((t - 0.88) / 0.12) * Math.PI * 0.5) * 0.012 : 0;
+                    return baseR + belly + flare + rimNeck;
+                };
+
+                for (let r = 0; r <= rings; r++) {
+                    const t = r / rings;
+                    const y = t * height;
+                    const baseRad = radiusAt(t);
+                    // Taper fluting smoothly at bottom & rim collar
+                    const fluteMask = Math.sin(Math.min(Math.max((t - 0.04) / 0.86, 0), 1) * Math.PI);
+                    const fluteAmp = 0.0095 * Math.pow(Math.max(0, fluteMask), 0.55);
+
+                    for (let s = 0; s <= segs; s++) {
+                        const u = s / segs;
+                        const theta = u * Math.PI * 2;
+                        const rad = baseRad + Math.cos(theta * flutes) * fluteAmp;
+                        positions.push(Math.cos(theta) * rad, y, Math.sin(theta) * rad);
+                        uvs.push(u, t);
+                    }
+                }
+                const stride = segs + 1;
+                for (let r = 0; r < rings; r++) {
+                    for (let s = 0; s < segs; s++) {
+                        const a = r * stride + s;
+                        const b = a + 1;
+                        const c = (r + 1) * stride + s;
+                        const d = c + 1;
+                        indices.push(a, c, b, b, c, d);
                     }
                 }
                 const g = new THREE.BufferGeometry();
-                g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-                g.setIndex(idx);
+                g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+                g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+                g.setIndex(indices);
                 g.computeVertexNormals();
                 return g;
             };
-            const palmLeafletGeo = makePalmLeafletGeo();
 
-            r1DisposableAssets.push(
-                palmPotGeo,
-                palmPotMat,
-                palmSoilGeo,
-                palmSoilMat,
-                palmStemMat,
-                palmLeafletMat,
-                palmLeafletGeo
-            );
-
-            palmGroup.add(new THREE.Mesh(palmPotGeo, palmPotMat));
-            const palmSoil = new THREE.Mesh(palmSoilGeo, palmSoilMat);
-            palmSoil.rotation.x = -Math.PI / 2;
-            palmSoil.position.y = 0.515;
-            palmGroup.add(palmSoil);
-
-            // 11 gracefully arching pinnate palm fronds fanning from the planter pot
-            const palmFronds = [
-                { az: 0.18, len: 1.32, lift: 1.06, droop: 0.44, sc: 1.05 },
-                { az: 0.72, len: 1.24, lift: 0.92, droop: 0.50, sc: 1.00 },
-                { az: 1.30, len: 1.18, lift: 0.80, droop: 0.54, sc: 0.96 },
-                { az: 1.92, len: 1.08, lift: 0.74, droop: 0.48, sc: 0.92 },
-                { az: 2.55, len: 1.02, lift: 0.84, droop: 0.40, sc: 0.88 },
-                { az: 3.22, len: 1.14, lift: 0.96, droop: 0.44, sc: 0.94 },
-                { az: 3.92, len: 1.28, lift: 1.02, droop: 0.48, sc: 1.02 },
-                { az: 4.65, len: 1.22, lift: 0.82, droop: 0.54, sc: 0.98 },
-                { az: 5.38, len: 1.16, lift: 0.72, droop: 0.52, sc: 0.94 },
-                { az: 5.95, len: 1.36, lift: 1.18, droop: 0.36, sc: 1.04 },
-                { az: 0.45, len: 1.40, lift: 1.26, droop: 0.30, sc: 1.00 },
-            ];
-            const leafletPairsPerFrond = 11;
-            const totalPalmLeaflets = palmFronds.length * leafletPairsPerFrond * 2;
-            const palmLeafletsInst = new THREE.InstancedMesh(
-                palmLeafletGeo,
-                palmLeafletMat,
-                totalPalmLeaflets
-            );
-            const pDummy = new THREE.Object3D();
-            const pColor = new THREE.Color();
-            const palmGreens = [0x264818, 0x335d20, 0x416f29, 0x518033];
-            const tmpTan = new THREE.Vector3();
-            const tmpUp = new THREE.Vector3(0, 1, 0);
-            const tmpRight = new THREE.Vector3();
-            const tmpNorm = new THREE.Vector3();
-            const tmpMat = new THREE.Matrix4();
-            const tmpDir = new THREE.Vector3();
-            let lfIdx = 0;
-
-            palmFronds.forEach((f, fIdx) => {
-                const dx = Math.cos(f.az);
-                const rawDz = Math.sin(f.az);
-                // Keep rear-facing fronds cleanly in front of the left fluted walnut slats (z = 2.107)
-                const dz = rawDz < 0 ? rawDz * 0.26 : rawDz * 0.86;
-                const r0 = 0.03 + (fIdx % 3) * 0.022;
-                const p0 = new THREE.Vector3(dx * r0, 0.50, dz * r0);
-                const p1 = new THREE.Vector3(dx * (f.len * 0.28), 0.50 + f.lift * 0.68, dz * (f.len * 0.28));
-                const p2 = new THREE.Vector3(dx * (f.len * 0.66), 0.50 + f.lift, dz * (f.len * 0.66));
-                const p3 = new THREE.Vector3(
-                    dx * f.len,
-                    0.50 + f.lift - f.droop,
-                    dz * f.len
-                );
-                const curve = new THREE.CubicBezierCurve3(p0, p1, p2, p3);
-                const stemGeo = new THREE.TubeGeometry(curve, 12, 0.0065, 5, false);
-                r1DisposableAssets.push(stemGeo);
-                palmGroup.add(new THREE.Mesh(stemGeo, palmStemMat));
-
-                for (let p = 0; p < leafletPairsPerFrond; p++) {
-                    const t = 0.26 + (p / (leafletPairsPerFrond - 1)) * 0.72;
-                    const pt = curve.getPoint(t);
-                    curve.getTangent(t, tmpTan).normalize();
-                    tmpRight.crossVectors(tmpTan, tmpUp);
-                    if (tmpRight.lengthSq() < 1e-5) tmpRight.set(1, 0, 0);
-                    tmpRight.normalize();
-                    tmpNorm.crossVectors(tmpRight, tmpTan).normalize();
-
-                    const taper = Math.sin(Math.pow((t - 0.16) / 0.86, 0.75) * Math.PI);
-                    const lfScale = f.sc * (0.48 + 0.72 * Math.max(0.25, taper));
-
-                    [-1, 1].forEach((side) => {
-                        tmpDir
-                            .copy(tmpRight)
-                            .multiplyScalar(side * 0.78)
-                            .addScaledVector(tmpTan, 0.56)
-                            .addScaledVector(tmpNorm, 0.18)
-                            .normalize();
-                        const sideAxis = new THREE.Vector3().crossVectors(tmpNorm, tmpDir).normalize();
-                        const upAxis = new THREE.Vector3().crossVectors(tmpDir, sideAxis).normalize();
-                        tmpMat.makeBasis(sideAxis, upAxis, tmpDir);
-
-                        pDummy.position.copy(pt);
-                        pDummy.quaternion.setFromRotationMatrix(tmpMat);
-                        pDummy.scale.set(lfScale, lfScale, lfScale);
-                        pDummy.updateMatrix();
-                        palmLeafletsInst.setMatrixAt(lfIdx, pDummy.matrix);
-
-                        pColor.setHex(palmGreens[(fIdx + p + (side > 0 ? 1 : 0)) % palmGreens.length]);
-                        palmLeafletsInst.setColorAt(lfIdx, pColor);
-                        lfIdx++;
-                    });
-                }
+            const designerPotGeo = buildFlutedDesignerPotGeo();
+            const designerPotMat = new THREE.MeshStandardMaterial({
+                color: 0x262320,
+                emissive: 0x0d0b09,
+                emissiveIntensity: 0.16,
+                roughness: 0.44,
+                metalness: 0.14,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.65,
             });
-            palmLeafletsInst.instanceMatrix.needsUpdate = true;
-            if (palmLeafletsInst.instanceColor) palmLeafletsInst.instanceColor.needsUpdate = true;
-            palmGroup.add(palmLeafletsInst);
-            scene.add(palmGroup);
+            const designerPotInnerMat = new THREE.MeshStandardMaterial({
+                color: 0x161412,
+                roughness: 0.78,
+                metalness: 0.08,
+                side: THREE.BackSide,
+            });
+            const designerSoilMat = new THREE.MeshStandardMaterial({ color: 0x1d1712, roughness: 0.96 });
+            const designerPebbleLightMat = new THREE.MeshStandardMaterial({ color: 0xcabfae, roughness: 0.65 });
+            const designerPebbleDarkMat = new THREE.MeshStandardMaterial({ color: 0x3b3631, roughness: 0.58 });
+            const designerTrunkMat = new THREE.MeshStandardMaterial({
+                color: 0x5c4738,
+                emissive: 0x150e09,
+                emissiveIntensity: 0.18,
+                roughness: 0.76,
+                metalness: 0.02,
+            });
+
+            const potElevationY = 0.15;
+
+            // Airy 4-Legged Minimalist Brushed-Champagne-Brass Pedestal Ring Stand
+            const standLowerRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.242, 0.0085, 10, 40),
+                entryBrassTrimMat
+            );
+            standLowerRing.rotation.x = Math.PI / 2;
+            standLowerRing.position.y = 0.135;
+            entryPlanterGroup.add(standLowerRing);
+
+            const standUpperRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.282, 0.0095, 10, 44),
+                entryBrassTrimMat
+            );
+            standUpperRing.rotation.x = Math.PI / 2;
+            standUpperRing.position.y = 0.44;
+            entryPlanterGroup.add(standUpperRing);
+
+            for (let l = 0; l < 4; l++) {
+                const a = (l / 4) * Math.PI * 2 + Math.PI / 4;
+                const legCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(Math.cos(a) * 0.252, 0.0, Math.sin(a) * 0.252),
+                    new THREE.Vector3(Math.cos(a) * 0.246, 0.14, Math.sin(a) * 0.246),
+                    new THREE.Vector3(Math.cos(a) * 0.282, 0.44, Math.sin(a) * 0.282),
+                ]);
+                const legGeo = new THREE.TubeGeometry(legCurve, 10, 0.0085, 8, false);
+                r1DisposableAssets.push(legGeo);
+                entryPlanterGroup.add(new THREE.Mesh(legGeo, entryBrassTrimMat));
+
+                // Subtle brass foot cap touching glossy marble floor
+                const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.014, 12), entryBrassTrimMat);
+                foot.position.set(Math.cos(a) * 0.252, 0.007, Math.sin(a) * 0.252);
+                entryPlanterGroup.add(foot);
+            }
+
+            // Fluted matte volcanic-charcoal ceramic vessel + brushed-gold rim collar
+            const designerPotMesh = new THREE.Mesh(designerPotGeo, designerPotMat);
+            designerPotMesh.position.y = potElevationY;
+            entryPlanterGroup.add(designerPotMesh);
+
+            const designerPotInner = new THREE.Mesh(designerPotGeo, designerPotInnerMat);
+            designerPotInner.position.y = potElevationY;
+            designerPotInner.scale.set(0.95, 0.99, 0.95);
+            entryPlanterGroup.add(designerPotInner);
+
+            const potBottomCap = new THREE.Mesh(new THREE.CircleGeometry(0.175, 24), designerPotMat);
+            potBottomCap.rotation.x = Math.PI / 2;
+            potBottomCap.position.y = potElevationY + 0.004;
+            entryPlanterGroup.add(potBottomCap);
+
+            const potRimCollar = new THREE.Mesh(
+                new THREE.TorusGeometry(0.232, 0.011, 12, 48),
+                entryBrassTrimMat
+            );
+            potRimCollar.rotation.x = Math.PI / 2;
+            potRimCollar.position.y = potElevationY + 0.50;
+            entryPlanterGroup.add(potRimCollar);
+
+            // Soil bed + decorative matte travertine & river stone pebbles
+            const soilBed = new THREE.Mesh(new THREE.CircleGeometry(0.218, 28), designerSoilMat);
+            soilBed.rotation.x = -Math.PI / 2;
+            soilBed.position.y = potElevationY + 0.455;
+            entryPlanterGroup.add(soilBed);
+
+            const zenPebbleGeo = new THREE.SphereGeometry(0.024, 10, 8);
+            for (let p = 0; p < 14; p++) {
+                const pa = (p / 14) * Math.PI * 2 + (p % 3) * 0.24;
+                const pr = 0.065 + (p % 3) * 0.044;
+                const peb = new THREE.Mesh(
+                    zenPebbleGeo,
+                    p % 2 === 0 ? designerPebbleLightMat : designerPebbleDarkMat
+                );
+                peb.scale.set(1.25, 0.48, 0.92);
+                peb.position.set(Math.cos(pa) * pr, potElevationY + 0.462, Math.sin(pa) * pr);
+                peb.rotation.y = pa * 1.4;
+                entryPlanterGroup.add(peb);
+            }
+
+            // Sculpted glossy cupped Ficus / Olive botanical leaf blade geometry
+            const buildSculptedFicusLeafGeo = () => {
+                const g = new THREE.PlaneGeometry(0.165, 0.295, 5, 9);
+                g.translate(0, 0.1475, 0);
+                const pos = g.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const lx = pos.getX(i);
+                    const ly = pos.getY(i);
+                    const t = ly / 0.295;
+                    const bladeEnv = Math.sin(Math.pow(t, 0.68) * Math.PI) * (0.85 + 0.26 * Math.sin(t * Math.PI));
+                    const sx = lx * bladeEnv;
+                    const archZ = Math.sin(t * Math.PI * 0.72) * 0.042 - t * t * 0.048;
+                    const cupZ = Math.abs(sx) * 0.24;
+                    pos.setX(i, sx);
+                    pos.setZ(i, archZ + cupZ);
+                }
+                g.computeVertexNormals();
+                return g;
+            };
+            const ficusLeafGeo = buildSculptedFicusLeafGeo();
+            const ficusLeafMats = [0x243e25, 0x2f5430, 0x41683f, 0x52774b].map(
+                (hex) =>
+                    new THREE.MeshStandardMaterial({
+                        color: hex,
+                        emissive: 0x091208,
+                        emissiveIntensity: 0.20,
+                        roughness: 0.30,
+                        metalness: 0.04,
+                        envMap: r4StudioEnvMap,
+                        envMapIntensity: 0.55,
+                        side: THREE.DoubleSide,
+                    })
+            );
+            r1DisposableAssets.push(
+                designerPotGeo,
+                designerPotMat,
+                designerPotInnerMat,
+                designerSoilMat,
+                designerPebbleLightMat,
+                designerPebbleDarkMat,
+                designerTrunkMat,
+                zenPebbleGeo,
+                ficusLeafGeo,
+                ...ficusLeafMats
+            );
+
+            // 3 Graceful Multi-Stem Architectural Woody Trunks rising from the fluted ceramic urn
+            const trunkBaseY = potElevationY + 0.44;
+            const trunkSpecs = [
+                {
+                    pts: [
+                        [0.0, trunkBaseY, 0.0],
+                        [-0.04, trunkBaseY + 0.36, 0.03],
+                        [-0.09, trunkBaseY + 0.76, 0.07],
+                        [-0.05, trunkBaseY + 1.16, 0.09],
+                    ],
+                    r: 0.018,
+                    leafCluster: [
+                        { t: 0.58, az: 0.4, tilt: 0.85, sc: 0.88 },
+                        { t: 0.66, az: 2.3, tilt: 0.78, sc: 0.94 },
+                        { t: 0.74, az: 4.1, tilt: 0.72, sc: 0.98 },
+                        { t: 0.80, az: 5.4, tilt: 0.68, sc: 1.02 },
+                        { t: 0.86, az: 1.1, tilt: 0.58, sc: 1.05 },
+                        { t: 0.92, az: 3.1, tilt: 0.46, sc: 0.96 },
+                        { t: 0.96, az: 5.0, tilt: 0.34, sc: 0.86 },
+                        { t: 1.00, az: 0.9, tilt: 0.22, sc: 0.82 },
+                    ],
+                },
+                {
+                    pts: [
+                        [0.035, trunkBaseY, -0.02],
+                        [0.10, trunkBaseY + 0.32, 0.01],
+                        [0.19, trunkBaseY + 0.66, 0.04],
+                        [0.24, trunkBaseY + 0.94, 0.06],
+                    ],
+                    r: 0.015,
+                    leafCluster: [
+                        { t: 0.52, az: 0.2, tilt: 0.92, sc: 0.86 },
+                        { t: 0.62, az: 1.8, tilt: 0.84, sc: 0.95 },
+                        { t: 0.72, az: 3.5, tilt: 0.76, sc: 0.92 },
+                        { t: 0.80, az: 5.2, tilt: 0.68, sc: 1.00 },
+                        { t: 0.88, az: 0.9, tilt: 0.54, sc: 0.96 },
+                        { t: 0.95, az: 2.7, tilt: 0.40, sc: 0.88 },
+                        { t: 1.00, az: 4.6, tilt: 0.28, sc: 0.80 },
+                    ],
+                },
+                {
+                    pts: [
+                        [-0.035, trunkBaseY, 0.025],
+                        [-0.12, trunkBaseY + 0.26, 0.08],
+                        [-0.21, trunkBaseY + 0.54, 0.13],
+                        [-0.26, trunkBaseY + 0.78, 0.15],
+                    ],
+                    r: 0.014,
+                    leafCluster: [
+                        { t: 0.48, az: 1.1, tilt: 0.94, sc: 0.84 },
+                        { t: 0.60, az: 2.9, tilt: 0.86, sc: 0.92 },
+                        { t: 0.72, az: 4.6, tilt: 0.76, sc: 0.96 },
+                        { t: 0.84, az: 0.4, tilt: 0.62, sc: 0.94 },
+                        { t: 0.94, az: 2.2, tilt: 0.44, sc: 0.86 },
+                        { t: 1.00, az: 3.9, tilt: 0.30, sc: 0.78 },
+                    ],
+                },
+            ];
+
+            trunkSpecs.forEach((ts, sIdx) => {
+                const curve = new THREE.CatmullRomCurve3(
+                    ts.pts.map(([x, y, z]) => new THREE.Vector3(x, y, z))
+                );
+                const tGeo = new THREE.TubeGeometry(curve, 14, ts.r, 8, false);
+                r1DisposableAssets.push(tGeo);
+                entryPlanterGroup.add(new THREE.Mesh(tGeo, designerTrunkMat));
+
+                ts.leafCluster.forEach((lc, lIdx) => {
+                    const basePt = curve.getPoint(lc.t);
+                    const twigLen = 0.09 + (lIdx % 3) * 0.035;
+                    const tx = Math.cos(lc.az) * twigLen;
+                    const tz = Math.sin(lc.az) * twigLen * 0.75;
+                    const tipPt = new THREE.Vector3(basePt.x + tx, basePt.y + 0.045, basePt.z + tz);
+
+                    const twigCurve = new THREE.LineCurve3(basePt, tipPt);
+                    const twigGeo = new THREE.TubeGeometry(twigCurve, 4, 0.0052, 5, false);
+                    r1DisposableAssets.push(twigGeo);
+                    entryPlanterGroup.add(new THREE.Mesh(twigGeo, designerTrunkMat));
+
+                    // Pair primary sculptural leaf + subtle companion shoot for rich natural volume
+                    const leaf = new THREE.Mesh(
+                        ficusLeafGeo,
+                        ficusLeafMats[(sIdx + lIdx) % ficusLeafMats.length]
+                    );
+                    leaf.position.copy(tipPt);
+                    leaf.rotation.order = "YXZ";
+                    leaf.rotation.y = -lc.az + Math.PI / 2;
+                    leaf.rotation.x = lc.tilt;
+                    leaf.rotation.z = ((lIdx % 3) - 1) * 0.14;
+                    leaf.scale.set(lc.sc, lc.sc * 1.05, lc.sc);
+                    entryPlanterGroup.add(leaf);
+
+                    if (lIdx % 2 === 0) {
+                        const leaf2 = new THREE.Mesh(
+                            ficusLeafGeo,
+                            ficusLeafMats[(sIdx + lIdx + 2) % ficusLeafMats.length]
+                        );
+                        leaf2.position.copy(tipPt);
+                        leaf2.rotation.order = "YXZ";
+                        leaf2.rotation.y = -lc.az + Math.PI / 2 + 0.65;
+                        leaf2.rotation.x = Math.min(1.15, lc.tilt + 0.16);
+                        leaf2.rotation.z = -0.12;
+                        leaf2.scale.set(lc.sc * 0.78, lc.sc * 0.82, lc.sc * 0.78);
+                        entryPlanterGroup.add(leaf2);
+                    }
+                });
+            });
+
+            scene.add(entryPlanterGroup);
 
             // ========================================================================
             // LEFT WALL HERO ARTWORK: "INTRODUCING THE THEME — YUGANTAR" (Exact 1024x378 Ratio)
@@ -8352,27 +8612,27 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                     setPoolLight(3, 0xffe4b8, 3.8, 10, 1.35, -3.4, 1.85, -11.15);
                     setPoolLight(
                         4,
-                        0xffd8a4,
-                        3.5 + entryVestWeight * 1.1,
+                        0xf7dcb8,
+                        3.0 + entryVestWeight * 0.4,
                         22,
                         1.45,
-                        4.5 + entryVestWeight * 3.1,
-                        4.0,
-                        5.0 - entryVestWeight * 0.6
+                        4.8 + entryVestWeight * 3.6,
+                        3.9,
+                        5.0 - entryVestWeight * 0.5
                     );
                     setPoolLight(5, 0xffcc90, 3.6, 24, 1.45, -2.0, 3.9, -6.1);
                     setPoolLight(6, 0xffc67c, 3.2, 16, 1.45, 6.2, 3.3, -10.8);
                     if (entryVestWeight > 0.02) {
-                        // Portal 1 is culled while p < 0.19 -> repurpose slot 7 to warmly light left walnut slats, palm & hallway
-                        setPoolLight(7, 0xffdfad, 4.2 * entryVestWeight, 14, 1.4, 1.85, 3.25, 3.85);
-                        pooledSpotLight.color.setHex(0xffe8c2);
-                        pooledSpotLight.intensity = 6.0 * entryVestWeight;
+                        // Gentle balanced gallery illumination across left designer planter, walnut slats & right corner
+                        setPoolLight(7, 0xf8dfbe, 2.3 * entryVestWeight, 14, 1.45, 2.2, 3.1, 3.9);
+                        pooledSpotLight.color.setHex(0xfbe5c4);
+                        pooledSpotLight.intensity = 2.6 * entryVestWeight;
                         pooledSpotLight.distance = 12;
-                        pooledSpotLight.angle = Math.PI * 0.34;
-                        pooledSpotLight.penumbra = 0.85;
-                        pooledSpotLight.decay = 1.25;
-                        pooledSpotLight.position.set(5.80, 4.62, 2.24);
-                        pooledSpotTarget.position.set(5.80, 1.70, 2.02);
+                        pooledSpotLight.angle = Math.PI * 0.36;
+                        pooledSpotLight.penumbra = 0.92;
+                        pooledSpotLight.decay = 1.3;
+                        pooledSpotLight.position.set(5.80, 4.58, 2.45);
+                        pooledSpotTarget.position.set(5.80, 1.85, 2.02);
                         pooledSpotTarget.updateMatrixWorld();
                     } else {
                         setPoolLight(7, 0xffb870, 2.2, 16, 1.5, 15.2, 2.8, -10.5);
@@ -9383,8 +9643,11 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                         {/* 3D thickness edge visible as the leaf swings open */}
                         <div className="tk27-door-edge-bevel" aria-hidden="true" />
 
-                        {/* Recessed architectural arched inlay frame & lower wainscoting molding */}
-                        <div className="tk27-door-inlay-frame" aria-hidden="true" />
+                        {/* Recessed architectural arched inlay frame, subtle gold shimmer & lower wainscoting panel */}
+                        <div className="tk27-door-inlay-frame" aria-hidden="true">
+                            <span className="tk27-door-sheen" />
+                        </div>
+                        <div className="tk27-door-mid-rail" aria-hidden="true" />
                         <div className="tk27-door-lower-panel" aria-hidden="true" />
 
                         {/* Subtle brushed-brass hinges on right pivot edge */}
@@ -9400,46 +9663,64 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
 
                         {/* Typography & Invitational Copy Mounted Directly On The Door */}
                         <div className="tk27-door-content">
-                            <div className="tk27-door-top-block">
-                                <svg
-                                    className="tk27-door-crest-svg"
-                                    viewBox="0 0 64 26"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    aria-hidden="true"
-                                >
-                                    <line x1="2" y1="13" x2="21" y2="13" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
-                                    <line x1="43" y1="13" x2="62" y2="13" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
-                                    <polygon
-                                        points="32,3 41,13 32,23 23,13"
-                                        stroke="#f0c378"
-                                        strokeWidth="1.25"
-                                        fill="rgba(240, 195, 120, 0.12)"
-                                    />
-                                    <polygon points="32,8 36,13 32,18 28,13" fill="#ffd995" />
-                                </svg>
-                                <span className="tk27-door-eyebrow">NAVONMESH &apos;27 &bull; SSGMCE</span>
-                            </div>
+                            <div className="tk27-door-upper-group">
+                                <div className="tk27-door-top-block">
+                                    <svg
+                                        className="tk27-door-crest-svg"
+                                        viewBox="0 0 120 28"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true"
+                                    >
+                                        {/* Delicate PCB-inspired gilded architectural wings matching the hero circuit tree */}
+                                        <path d="M6 14 H36 L42 10" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
+                                        <path d="M18 14 L24 18 H38" stroke="rgba(232, 184, 112, 0.32)" strokeWidth="0.9" />
+                                        <circle cx="5" cy="14" r="1.8" fill="#f0c378" fillOpacity="0.9" />
+                                        <circle cx="38" cy="18" r="1.2" fill="#e8be76" fillOpacity="0.7" />
 
-                            <div className="tk27-door-title-block">
-                                <span className="tk27-door-lead">STEP INSIDE</span>
-                                <h2 className="tk27-door-heading">NAVONMESH</h2>
-                                <div className="tk27-door-divider" aria-hidden="true">
-                                    <span className="tk27-door-divider-line" />
-                                    <span className="tk27-door-divider-diamond" />
-                                    <span className="tk27-door-divider-line" />
+                                        <path d="M114 14 H84 L78 10" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
+                                        <path d="M102 14 L96 18 H82" stroke="rgba(232, 184, 112, 0.32)" strokeWidth="0.9" />
+                                        <circle cx="115" cy="14" r="1.8" fill="#f0c378" fillOpacity="0.9" />
+                                        <circle cx="82" cy="18" r="1.2" fill="#e8be76" fillOpacity="0.7" />
+
+                                        {/* Center faceted royal double-diamond emblem */}
+                                        <polygon
+                                            points="60,2 72,14 60,26 48,14"
+                                            stroke="#f0c378"
+                                            strokeWidth="1.25"
+                                            fill="rgba(240, 195, 120, 0.08)"
+                                        />
+                                        <polygon
+                                            points="60,6.5 67.5,14 60,21.5 52.5,14"
+                                            stroke="rgba(255, 226, 168, 0.55)"
+                                            strokeWidth="0.8"
+                                            fill="rgba(240, 195, 120, 0.14)"
+                                        />
+                                        <polygon points="60,10 64,14 60,18 56,14" fill="#ffe1a3" />
+                                    </svg>
+                                    <span className="tk27-door-eyebrow">NAVONMESH &apos;27 &bull; SSGMCE</span>
                                 </div>
-                            </div>
 
-                            <div className="tk27-door-story-block">
-                                <p className="tk27-door-story">
-                                    Beyond this doorway unfolds the living world of Navonmesh &mdash;
-                                    wander through grand halls of innovation, flagship competitions,
-                                    hands-on workshops, and timeless vision.
-                                </p>
-                                <span className="tk27-door-motto">
-                                    Where Bold Ideas Come Alive.
-                                </span>
+                                <div className="tk27-door-title-block">
+                                    <span className="tk27-door-lead">STEP INSIDE</span>
+                                    <h2 className="tk27-door-heading">NAVONMESH</h2>
+                                    <div className="tk27-door-divider" aria-hidden="true">
+                                        <span className="tk27-door-divider-line" />
+                                        <span className="tk27-door-divider-diamond" />
+                                        <span className="tk27-door-divider-line" />
+                                    </div>
+                                </div>
+
+                                <div className="tk27-door-story-block">
+                                    <p className="tk27-door-story">
+                                        Beyond this doorway unfolds the living world of Navonmesh &mdash;
+                                        wander through grand halls of innovation, flagship competitions,
+                                        hands-on workshops, and timeless vision.
+                                    </p>
+                                    <span className="tk27-door-motto">
+                                        Where Bold Ideas Come Alive.
+                                    </span>
+                                </div>
                             </div>
 
                             <div className="tk27-door-cta-block">
@@ -9447,7 +9728,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                                     <span className="tk27-door-scroll-wheel" />
                                 </div>
                                 <span className="tk27-door-cta-kicker">SCROLL TO VISIT</span>
-                                <span className="tk27-door-cta-brand">THE NAVONMESH</span>
+                                <span className="tk27-door-cta-brand">NAVONMESH &apos;27</span>
                                 <div className="tk27-door-scan-line" aria-hidden="true" />
                                 <span className="tk27-door-cta-sub">OR CLICK TO OPEN</span>
                             </div>

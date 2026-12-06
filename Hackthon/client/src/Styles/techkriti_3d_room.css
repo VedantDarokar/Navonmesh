@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    TECHKRITI '27 â€” EXACT 1:1 VISUAL STYLING (Matches refrence_video_01.mp4)
    - Fullscreen WebGL 5-Room Museum Stage
    - 76vw Sliding Dark Obsidian Hero Panel with Peeking 3D Room 1 on Right
@@ -39,21 +39,105 @@
 }
 
 /* ==========================================================================
-   2. SLIDING HERO PANEL (Left 76vw, revealing 3D Room 1 on the right 24vw!)
+   2. UNIFIED ENTRY FACADE (Left 76.5% Hero Wall + Right 23.5% Grand Door)
+      Scroll zooms directly onto the door, swings it open, and enters THROUGH it
    ========================================================================== */
-.tk27-hero-panel {
+.tk27-entry-viewport {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 76.5vw;
+  inset: 0;
+  width: 100vw;
   height: 100vh;
   z-index: 30;
+  overflow: hidden;
+}
+
+.tk27-entry-facade {
+  --door-lintel-h: clamp(72px, 9.2vh, 88px);
+  --door-sill-h: 15px;
+  --mobile-hero-opacity: 1;
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  transform-origin: 88.25% 46%;
+}
+
+/* Extended obsidian-walnut wall wings outside 0..100% so panning & zooming
+   onto the right-corner door never reveals any gap around the doorframe */
+.tk27-facade-wing {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tk27-facade-wing--right {
+  top: 0;
+  bottom: 0;
+  left: calc(100% - 1px);
+  width: 72vw;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 0% 52%, rgba(168, 92, 34, 0.14) 0%, rgba(24, 12, 6, 0.08) 42%, rgba(4, 4, 6, 0.99) 78%),
+    linear-gradient(90deg, #0a0605 0%, #050406 42%, #040406 100%);
+  box-shadow: inset 18px 0 38px rgba(0, 0, 0, 0.72);
+}
+
+.tk27-facade-wing-cornice {
+  position: absolute;
+  top: calc(var(--door-lintel-h) - 7px);
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: linear-gradient(180deg,
+      rgba(255, 224, 168, 0.34) 0%,
+      rgba(186, 128, 58, 0.56) 28%,
+      rgba(42, 22, 10, 0.96) 62%,
+      rgba(226, 174, 102, 0.34) 100%);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.72);
+}
+
+.tk27-facade-wing-plinth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--door-sill-h);
+  background: linear-gradient(180deg,
+      rgba(236, 188, 114, 0.52) 0%,
+      rgba(164, 108, 44, 0.36) 14%,
+      #1a0f08 32%,
+      #090504 100%);
+}
+
+.tk27-facade-wing--top {
+  left: -40vw;
+  right: -72vw;
+  top: -65vh;
+  height: calc(65vh + 2px);
+  background: #050406;
+}
+
+.tk27-facade-wing--bottom {
+  left: -40vw;
+  right: -72vw;
+  bottom: -65vh;
+  height: calc(65vh + 2px);
+  background: #070504;
+}
+
+.tk27-hero-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 76.5%;
+  height: 100%;
+  z-index: 2;
   background:
     radial-gradient(circle at 68% 52%, rgba(168, 92, 34, 0.16) 0%, rgba(44, 21, 8, 0.06) 44%, rgba(4, 4, 6, 0.99) 76%),
     #040406;
-  box-shadow: 24px 0 65px rgba(0, 0, 0, 0.88);
-  border-right: 1px solid rgba(255, 190, 120, 0.08);
-  will-change: transform;
+  border-right: 1px solid rgba(255, 190, 120, 0.1);
   overflow: hidden;
 }
 
@@ -302,13 +386,196 @@
 }
 
 /* ==========================================================================
-   3. "SCROLL TO VISIT" HINT ON RIGHT PEEKING 3D WALL (00:00 - 00:05)
+   3. GRAND RIGHT-CORNER ENTRANCE DOOR (23.5% Luxury Arched Museum Portal)
+      - Mounted seamlessly inside the unified front facade beside the Hero Wall
+      - Creaks subtly ajar on hover with warm interior light spill
+      - Scroll zooms onto the doorway, swings the leaf open, and flies THROUGH it
    ========================================================================== */
-.tk27-scroll-visit-hint {
-  position: fixed;
-  right: 11.5vw;
-  bottom: 34.5vh;
-  z-index: 35;
+.tk27-hero-door-stage {
+  --door-jamb-w: clamp(12px, 1.25vw, 20px);
+  --door-arch-h: clamp(50px, 8.2vh, 86px);
+  --door-hover-deg: 0deg;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(23.5% + 2px);
+  height: 100%;
+  z-index: 3;
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.tk27-hero-door-stage:focus-visible {
+  box-shadow: inset 0 0 0 2px #ffd38a;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover {
+  --door-hover-deg: -9.5deg;
+}
+
+/* Solid obsidian-walnut upper lintel cleanly framing top-right navbar SIGN IN */
+.tk27-door-lintel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--door-lintel-h);
+  z-index: 6;
+  background:
+    linear-gradient(90deg, #040406 0%, #0b0706 16%, #130b07 52%, #090605 100%),
+    linear-gradient(180deg, #050406 0%, #110a06 100%);
+  border-left: 1px solid rgba(232, 176, 102, 0.22);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 210, 146, 0.08),
+    0 8px 22px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+
+.tk27-door-cornice-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: linear-gradient(180deg,
+      rgba(255, 224, 168, 0.42) 0%,
+      rgba(186, 128, 58, 0.72) 28%,
+      rgba(42, 22, 10, 0.96) 62%,
+      rgba(226, 174, 102, 0.48) 100%);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.78);
+}
+
+.tk27-door-overhead-wash {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -24px;
+  height: 28px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 212, 142, 0.28) 0%, rgba(255, 196, 112, 0) 74%);
+  pointer-events: none;
+}
+
+/* Fluted architectural left & right vertical doorway jamb pilasters */
+.tk27-door-jamb {
+  position: absolute;
+  top: var(--door-lintel-h);
+  bottom: var(--door-sill-h);
+  width: var(--door-jamb-w);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.tk27-door-jamb--left {
+  left: 0;
+  background:
+    linear-gradient(90deg,
+      #040406 0%,
+      #140b06 32%,
+      #25140a 58%,
+      #100805 84%,
+      rgba(232, 184, 112, 0.72) 94%,
+      #180d07 100%);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 198, 124, 0.16),
+    4px 0 16px rgba(0, 0, 0, 0.65);
+}
+
+.tk27-door-jamb--right {
+  right: 0;
+  background:
+    linear-gradient(90deg,
+      #180d07 0%,
+      rgba(232, 184, 112, 0.62) 8%,
+      #100805 18%,
+      #24130a 48%,
+      #120905 78%,
+      #060404 100%);
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.65);
+}
+
+/* Dark Emperador stone & antique-brass bottom doorway threshold sill */
+.tk27-door-threshold {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--door-sill-h);
+  z-index: 6;
+  background: linear-gradient(180deg,
+      rgba(236, 188, 114, 0.75) 0%,
+      rgba(164, 108, 44, 0.55) 14%,
+      #1a0f08 32%,
+      #090504 100%);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+/* Transparent Arched Aperture (WebGL Room 1 shines through when door opens!) */
+.tk27-door-aperture {
+  position: absolute;
+  top: var(--door-lintel-h);
+  left: var(--door-jamb-w);
+  right: var(--door-jamb-w);
+  bottom: var(--door-sill-h);
+  z-index: 2;
+  background: transparent;
+  perspective: 1450px;
+  perspective-origin: 96% 52%;
+}
+
+/* Warm golden interior light spilling through the seam on hover & scroll */
+.tk27-door-reveal-glow {
+  --door-spill: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-top-left-radius: 50% var(--door-arch-h);
+  border-top-right-radius: 50% var(--door-arch-h);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      rgba(255, 214, 140, 0.52) 0%,
+      rgba(236, 166, 78, 0.2) 14%,
+      rgba(236, 166, 78, 0.04) 34%,
+      transparent 62%),
+    radial-gradient(ellipse at 0% 52%,
+      rgba(255, 224, 162, 0.42) 0%,
+      rgba(232, 162, 74, 0.12) 38%,
+      transparent 72%);
+  opacity: calc(0.22 + var(--door-spill) * 0.78);
+  transition: opacity 0.45s ease;
+}
+
+.tk27-hero-door-stage[data-scrolling="false"]:hover .tk27-door-reveal-glow {
+  opacity: 0.92;
+}
+
+/* Exact mathematical elliptical spandrels masking only upper corners outside arch */
+.tk27-door-spandrels {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: var(--door-arch-h);
+  z-index: 4;
+  pointer-events: none;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+
+/* Sculpted antique-gold arch keystone diamond centered at apex */
+.tk27-door-keystone {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 15px;
+  z-index: 5;
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -904,9 +1171,38 @@
 /* ==========================================================================
    RESPONSIVE ADJUSTMENTS
    ========================================================================== */
+@media screen and (max-height: 760px) and (min-width: 769px) {
+  .tk27-entry-facade {
+    --door-lintel-h: 66px;
+  }
+
+  .tk27-hero-door-stage {
+    --door-arch-h: 50px;
+  }
+
+  .tk27-door-content {
+    padding-top: 32px;
+    padding-bottom: 14px;
+  }
+
+  .tk27-door-story-block {
+    gap: 6px;
+  }
+
+  .tk27-door-story {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .tk27-door-cta-block {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+}
+
 @media screen and (max-width: 1024px) {
   .tk27-hero-panel {
-    width: 84vw;
+    width: 74%;
   }
 
   .tk27-hero-inner {
@@ -917,14 +1213,19 @@
     flex: 0 0 48%;
   }
 
-  .tk27-scroll-visit-hint {
-    right: 4vw;
+  .tk27-hero-door-stage {
+    width: calc(26% + 2px);
   }
 }
 
 @media screen and (max-width: 768px) {
+  .tk27-facade-wing {
+    display: none;
+  }
+
   .tk27-hero-panel {
-    width: 100vw;
+    width: 100%;
+    opacity: var(--mobile-hero-opacity, 1);
   }
 
   .tk27-hero-inner {
@@ -958,9 +1259,23 @@
     margin-left: 0;
   }
 
-  .tk27-scroll-visit-hint {
-    right: 24px;
-    bottom: 24px;
+  /* Compact Arched Entrance Door Card in Bottom-Right Corner on Mobile */
+  .tk27-hero-door-stage {
+    --door-lintel-h: 0px;
+    --door-jamb-w: 6px;
+    --door-sill-h: 6px;
+    --door-arch-h: 34px;
+    top: auto;
+    bottom: 16px;
+    right: 14px;
+    width: 170px;
+    height: 198px;
+    background: transparent;
+    border: 1px solid rgba(232, 184, 112, 0.55);
+    border-radius: 50% 50% 8px 8px / 38px 38px 8px 8px;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.8),
+      0 0 24px rgba(232, 174, 92, 0.24);
   }
 
   .tk27-event-dock {

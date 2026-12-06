@@ -40,7 +40,7 @@ const Portal3DBackground = ({ variant = 'login' }) => {
         }
 
         renderer.setSize(width, height);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
         container.appendChild(renderer.domElement);
@@ -287,11 +287,16 @@ const Portal3DBackground = ({ variant = 'login' }) => {
 
         const animate = () => {
             animFrameId = requestAnimationFrame(animate);
+            if (document.hidden) {
+                clock.getDelta();
+                return;
+            }
             const dt = Math.min(clock.getDelta(), 0.05);
             const t = clock.getElapsedTime();
 
-            smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.045;
-            smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.045;
+            const mouseAlpha = 1 - Math.exp(-4.5 * dt);
+            smoothMouse.x += (targetMouse.x - smoothMouse.x) * mouseAlpha;
+            smoothMouse.y += (targetMouse.y - smoothMouse.y) * mouseAlpha;
 
             // Camera subtle 3D parallax
             const baseZ = variant === 'dashboard' ? 11.5 : 9.5;

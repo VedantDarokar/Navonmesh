@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Navbar from "../Components/Navbar";
 import SocialBar from "../Components/SocialBar";
 import Footer from "../Components/Footer";
@@ -10,6 +10,7 @@ import { getRoomReturnTarget } from "../utils/roomNavigation";
 
 const MainLayout = () => {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const bgVideoRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const isHomePage = location.pathname === "/" || location.pathname === "";
@@ -18,6 +19,22 @@ const MainLayout = () => {
     ? getRoomReturnTarget(location.pathname, location.state)
     : null;
 
+  // Pause background ambient video when tab is hidden so GPU decode never wastes cycles
+  useEffect(() => {
+    if (isImmersive3D) return undefined;
+    const onVisChange = () => {
+      const vid = bgVideoRef.current;
+      if (!vid) return;
+      if (document.hidden) {
+        vid.pause();
+      } else {
+        vid.play().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", onVisChange);
+    return () => document.removeEventListener("visibilitychange", onVisChange);
+  }, [isImmersive3D]);
+
   const openRegister = () => setIsRegisterOpen(true);
   const closeRegister = () => setIsRegisterOpen(false);
 
@@ -25,12 +42,14 @@ const MainLayout = () => {
     <div className={isImmersive3D ? "tk27-home-layout" : "app-layout"}>
       {!isImmersive3D && (
         <video
+          ref={bgVideoRef}
           className="global-bg-video"
           src={bgVideo}
           autoPlay
           loop
           muted
           playsInline
+          preload="metadata"
         />
       )}
 

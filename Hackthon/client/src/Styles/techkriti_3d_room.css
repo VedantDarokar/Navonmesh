@@ -260,13 +260,198 @@
   color: rgba(246, 238, 226, 0.9);
 }
 
-/* Hero CTA Buttons Zone */
+/* Hero CTA Buttons & Countdown Zone */
 .tk27-hero-cta-zone {
   position: relative;
   width: 100%;
   max-width: 100%;
-  padding-top: 4px;
+  padding-top: 2px;
   padding-bottom: 4px;
+}
+
+/* Decorative copper PCB micro-traces & IC microchip layered cleanly behind timer/CTAs */
+.tk27-cta-pcb-svg {
+  position: absolute;
+  top: -10px;
+  right: -18px;
+  width: min(100%, 460px);
+  height: auto;
+  opacity: 0.68;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Luxury Obsidian & Champagne-Gold Event Countdown Dock (March 1, 2027) */
+.tk27-hero-countdown {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  margin-bottom: 18px;
+  padding: 12px 16px 14px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(236, 174, 88, 0.12) 0%, transparent 72%),
+    linear-gradient(135deg, rgba(34, 20, 10, 0.92) 0%, rgba(14, 9, 5, 0.96) 100%);
+  border: 1px solid rgba(232, 168, 86, 0.5);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.54),
+    0 0 24px rgba(218, 148, 64, 0.18),
+    inset 0 1px 0 rgba(255, 228, 180, 0.24);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.tk27-hero-countdown::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -45%;
+  width: 45%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 224, 164, 0.92), transparent);
+  box-shadow: 0 0 10px rgba(255, 212, 134, 0.85);
+  animation: tk27-scan-line 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tk27-countdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tk27-countdown-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Orbitron', 'JetBrains Mono', sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(246, 238, 226, 0.86);
+}
+
+.tk27-countdown-pulse {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #f5c068;
+  box-shadow: 0 0 10px rgba(245, 192, 104, 0.95);
+  animation: tk27-countdown-dot-pulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes tk27-countdown-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 8px rgba(245, 192, 104, 0.85);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+    box-shadow: 0 0 14px rgba(255, 214, 136, 1);
+  }
+}
+
+.tk27-countdown-date {
+  padding: 2.5px 9px;
+  border-radius: 9999px;
+  background: rgba(232, 168, 86, 0.12);
+  border: 1px solid rgba(232, 168, 86, 0.36);
+  font-family: 'JetBrains Mono', 'Orbitron', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffd791;
+  text-shadow: 0 0 12px rgba(245, 184, 88, 0.4);
+  white-space: nowrap;
+}
+
+.tk27-countdown-grid {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tk27-countdown-tile {
+  position: relative;
+  min-width: 66px;
+  padding: 8px 10px 7px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(28, 17, 9, 0.94) 0%, rgba(10, 6, 4, 0.98) 100%);
+  border: 1px solid rgba(232, 174, 96, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 180, 0.18),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.55),
+    0 4px 14px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.tk27-countdown-tile--seconds {
+  border-color: rgba(245, 192, 104, 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 198, 0.26),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.55),
+    0 0 16px rgba(236, 174, 88, 0.18);
+}
+
+.tk27-countdown-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.12rem, 1.45vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fffaf0 0%, #ffd992 54%, #d69342 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(245, 184, 88, 0.36));
+}
+
+.tk27-countdown-unit {
+  font-family: 'JetBrains Mono', 'Orbitron', monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(246, 238, 226, 0.68);
+  padding-left: 0.18em;
+}
+
+.tk27-countdown-sep {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: rgba(245, 192, 104, 0.72);
+  text-shadow: 0 0 10px rgba(245, 184, 88, 0.45);
+  margin-top: -10px;
+  user-select: none;
+  animation: tk27-countdown-sep-blink 2s ease-in-out infinite;
+}
+
+@keyframes tk27-countdown-sep-blink {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+
+  50% {
+    opacity: 0.32;
+  }
 }
 
 .tk27-hero-cta-group {
@@ -1741,6 +1926,34 @@
    RESPONSIVE ADJUSTMENTS
    ========================================================================== */
 @media screen and (max-height: 760px) and (min-width: 769px) {
+  .tk27-hero-left {
+    padding-top: 12px;
+  }
+
+  .tk27-hero-brand-lockup {
+    margin-bottom: 12px;
+  }
+
+  .tk27-hero-desc {
+    margin-bottom: 16px;
+    line-height: 1.62;
+  }
+
+  .tk27-hero-highlights {
+    margin-bottom: 14px;
+  }
+
+  .tk27-hero-countdown {
+    margin-bottom: 14px;
+    padding: 10px 14px 11px;
+    gap: 8px;
+  }
+
+  .tk27-countdown-tile {
+    min-width: 60px;
+    padding: 6px 8px 6px;
+  }
+
   .tk27-entry-facade {
     --door-lintel-h: 66px;
   }
@@ -1811,6 +2024,15 @@
     flex: 0 0 48%;
   }
 
+  .tk27-countdown-tile {
+    min-width: 56px;
+    padding: 7px 7px 6px;
+  }
+
+  .tk27-countdown-grid {
+    gap: 5px;
+  }
+
   .tk27-hero-door-stage {
     width: calc(26% + 2px);
   }
@@ -1862,6 +2084,34 @@
 
   .tk27-hero-cta-group {
     flex-wrap: wrap;
+  }
+
+  .tk27-cta-pcb-svg {
+    opacity: 0.35;
+    right: 0;
+  }
+
+  .tk27-hero-countdown {
+    width: 100%;
+    max-width: 360px;
+    padding: 10px 12px 12px;
+    margin-bottom: 14px;
+  }
+
+  .tk27-countdown-grid {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .tk27-countdown-tile {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 4px 6px;
+  }
+
+  .tk27-countdown-val {
+    font-size: 1.05rem;
   }
 
   .tk27-hero-tree-col {

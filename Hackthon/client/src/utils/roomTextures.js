@@ -1291,143 +1291,1094 @@ export function createRoom1PlasterWallTexture(repeatX = 4, repeatY = 1, showSeam
 }
 
 /**
- * Room 1 Back Feature Wall: "CHAPTER - 01 / THE AGE OF GRAVITY"
- * Exact luxury matte dark espresso-charcoal architectural wall matching the reference render:
- * - Warm overhead ceiling downlight scallops
- * - Crisp thin champagne-gold diagonal geometric line inlays
- * - Minimalist wide-tracked champagne-gold geometric typography
- * - Warm upward ambient bounce zones aligned behind the 3D dark planter console plants
- * Native 2560x866 aspect (2.956) matching the 14.2m x 4.8m wall with zero text distortion.
+ * Shared exact cubic-Bezier parametric curves for the Room 1 Back Feature Wall
+ * (Navonmesh Exhibition & Prize Pool Wall).
+ * Coordinates are normalized: u in [0, 1] left-to-right, v in [0, 1] floor-to-ceiling.
+ * Both the 3D extruded sculpted wings / LED rim tubes in Techkriti3DRoom.jsx and
+ * the 3200x1360 high-res canvas textures share these exact helpers for sub-millimeter alignment.
  */
-export function createRoom1GravityWallTexture() {
-  const w = 2560;
-  const h = 866;
+function sampleCubicBezierSegments(segments, stepsPerSeg = 22) {
+  const pts = [];
+  for (let s = 0; s < segments.length; s++) {
+    const [p0, p1, p2, p3] = segments[s];
+    const startIdx = s === 0 ? 0 : 1;
+    for (let i = startIdx; i <= stepsPerSeg; i++) {
+      const t = i / stepsPerSeg;
+      const mt = 1 - t;
+      const u =
+        mt * mt * mt * p0[0] +
+        3 * mt * mt * t * p1[0] +
+        3 * mt * t * t * p2[0] +
+        t * t * t * p3[0];
+      const v =
+        mt * mt * mt * p0[1] +
+        3 * mt * mt * t * p1[1] +
+        3 * mt * t * t * p2[1] +
+        t * t * t * p3[1];
+      pts.push([u, v]);
+    }
+  }
+  return pts;
+}
+
+const NAVONMESH_OUTER_LEFT_SEGS = [
+  // Top ceiling edge curving gently inward to upper cove neck (v = 1.00 -> 0.855)
+  [
+    [0.108, 1.0],
+    [0.126, 0.958],
+    [0.138, 0.905],
+    [0.138, 0.855],
+  ],
+  // Sweeping graceful S-curve outward to mid-height rounded wing apex (v = 0.855 -> 0.500)
+  [
+    [0.138, 0.855],
+    [0.138, 0.755],
+    [0.015, 0.612],
+    [0.015, 0.5],
+  ],
+  // Symmetrical sweeping curve inward down to lower cove neck (v = 0.500 -> 0.115)
+  [
+    [0.015, 0.5],
+    [0.015, 0.388],
+    [0.164, 0.235],
+    [0.164, 0.115],
+  ],
+  // Clean sculpted vertical foot meeting marble floor (v = 0.115 -> 0.000)
+  [
+    [0.164, 0.115],
+    [0.164, 0.065],
+    [0.162, 0.028],
+    [0.160, 0.0],
+  ],
+];
+
+const NAVONMESH_INNER_LEFT_SEGS = [
+  // Upper inner wing contour descending from ceiling alongside outer curve (v = 1.00 -> 0.855)
+  [
+    [0.180, 1.0],
+    [0.185, 0.945],
+    [0.186, 0.900],
+    [0.186, 0.855],
+  ],
+  // Sweeping outward parallel to outer wing to form bold sculptural matte cheek rib (v = 0.855 -> 0.500)
+  [
+    [0.186, 0.855],
+    [0.186, 0.758],
+    [0.095, 0.635],
+    [0.095, 0.5],
+  ],
+  // Graceful rounded bottom-left sweep into horizontal base beneath the 5 events (v = 0.500 -> 0.158)
+  [
+    [0.095, 0.5],
+    [0.095, 0.295],
+    [0.155, 0.158],
+    [0.290, 0.158],
+  ],
+];
+
+export function getNavonmeshOuterLeftCurvePoints(stepsPerSeg = 24) {
+  return sampleCubicBezierSegments(NAVONMESH_OUTER_LEFT_SEGS, stepsPerSeg);
+}
+
+export function getNavonmeshInnerLeftCurvePoints(stepsPerSeg = 22) {
+  return sampleCubicBezierSegments(NAVONMESH_INNER_LEFT_SEGS, stepsPerSeg);
+}
+
+/**
+ * Photorealistic Warm Backlit Champagne-Gold Recessed Alcove Texture for Room 1 Back Wall.
+ * Uses multi-pass Gaussian canvas blur to simulate silky, banding-free indirect LED cove light
+ * washing smoothly across matte champagne-taupe architectural plaster behind the floating S-curve wings.
+ */
+export function createRoom1NavonmeshAlcoveTexture() {
+  const w = 1600;
+  const h = 680;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   const tex = finalizeCanvasTexture(canvas);
 
+  // 1. Rich warm satin champagne-bronze architectural plaster base
+  const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
+  baseGrad.addColorStop(0.0, "#6d5237");
+  baseGrad.addColorStop(0.22, "#60472f");
+  baseGrad.addColorStop(0.50, "#503a25");
+  baseGrad.addColorStop(0.76, "#6f5337");
+  baseGrad.addColorStop(1.0, "#8c6943");
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // 2. Silky multi-pass Gaussian blurred indirect LED radiance radiating from BOTH outer S-curves
+  const outerLeft = getNavonmeshOuterLeftCurvePoints(28);
+  const drawSmoothCurveBacklight = (mirror) => {
+    const tracePath = () => {
+      ctx.beginPath();
+      outerLeft.forEach(([u, v], idx) => {
+        const px = (mirror ? 1 - u : u) * w;
+        const py = (1 - v) * h;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+    };
+
+    const passes = [
+      { blur: 52, lw: 92, col: "rgba(232, 178, 112, 0.55)" },
+      { blur: 28, lw: 48, col: "rgba(248, 204, 138, 0.68)" },
+      { blur: 12, lw: 22, col: "rgba(255, 228, 176, 0.84)" },
+      { blur: 4, lw: 8, col: "rgba(255, 246, 224, 0.96)" },
+    ];
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    passes.forEach(({ blur, lw, col }) => {
+      ctx.filter = `blur(${blur}px)`;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      tracePath();
+      ctx.stroke();
+    });
+    ctx.filter = "none";
+    ctx.restore();
+  };
+  drawSmoothCurveBacklight(false);
+  drawSmoothCurveBacklight(true);
+
+  // 3. Silky warm-gold indirect floor cove wash along bottom pockets (left & right)
+  const floorWash = ctx.createLinearGradient(0, h, 0, h * 0.62);
+  floorWash.addColorStop(0.0, "rgba(255, 238, 198, 0.92)");
+  floorWash.addColorStop(0.10, "rgba(255, 214, 150, 0.62)");
+  floorWash.addColorStop(0.36, "rgba(230, 174, 104, 0.28)");
+  floorWash.addColorStop(0.72, "rgba(190, 134, 72, 0.08)");
+  floorWash.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+  ctx.fillStyle = floorWash;
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+  // 4. Warm top ceiling cove wash along upper pockets
+  const topWash = ctx.createLinearGradient(0, 0, 0, h * 0.28);
+  topWash.addColorStop(0.0, "rgba(255, 234, 188, 0.78)");
+  topWash.addColorStop(0.24, "rgba(242, 196, 130, 0.34)");
+  topWash.addColorStop(0.65, "rgba(205, 150, 88, 0.08)");
+  topWash.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+  ctx.fillStyle = topWash;
+  ctx.fillRect(0, 0, w, h * 0.28);
+
+  // 5. Soft warm indirect glow hugging the lower alcove outer corner (u = 0.015 & 0.985)
+  [w * 0.015, w * 0.985].forEach((ex) => {
+    const isLeft = ex < w * 0.5;
+    const sideGlow = ctx.createLinearGradient(
+      ex,
+      0,
+      ex + (isLeft ? 95 : -95),
+      0
+    );
+    sideGlow.addColorStop(0.0, "rgba(255, 224, 172, 0.52)");
+    sideGlow.addColorStop(0.28, "rgba(235, 182, 114, 0.20)");
+    sideGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+    ctx.fillStyle = sideGlow;
+    ctx.fillRect(isLeft ? ex : ex - 95, h * 0.49, 95, h * 0.51);
+  });
+
+  // 6. Soft architectural occlusion shadow right beside the upper fluted wood columns (u = 0.068 & 0.932)
+  const leftFluteShadow = ctx.createLinearGradient(w * 0.068, 0, w * 0.108, 0);
+  leftFluteShadow.addColorStop(0.0, "rgba(18, 11, 5, 0.52)");
+  leftFluteShadow.addColorStop(0.55, "rgba(18, 11, 5, 0.16)");
+  leftFluteShadow.addColorStop(1.0, "rgba(18, 11, 5, 0.0)");
+  ctx.fillStyle = leftFluteShadow;
+  ctx.fillRect(w * 0.068, 0, w * 0.040, h * 0.52);
+
+  const rightFluteShadow = ctx.createLinearGradient(w * 0.932, 0, w * 0.892, 0);
+  rightFluteShadow.addColorStop(0.0, "rgba(18, 11, 5, 0.52)");
+  rightFluteShadow.addColorStop(0.55, "rgba(18, 11, 5, 0.16)");
+  rightFluteShadow.addColorStop(1.0, "rgba(18, 11, 5, 0.0)");
+  ctx.fillStyle = rightFluteShadow;
+  ctx.fillRect(w * 0.892, 0, w * 0.040, h * 0.52);
+
+  // Subtle matte mineral micro-grain on top so glow feels tactile like architectural plaster
+  for (let i = 0; i < 6500; i++) {
+    const gx = (i * 227 + (i % 17) * 37) % w;
+    const gy = (i * 173 + Math.floor(i / 29) * 31) % h;
+    ctx.fillStyle =
+      i % 2 === 0 ? "rgba(255, 236, 204, 0.015)" : "rgba(24, 14, 6, 0.022)";
+    ctx.fillRect(gx, gy, 2, 2);
+  }
+
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Room 1 Back Feature Wall: Luxury Navonmesh Exhibition Showcase Wall
+ * Exact recreation of the reference design:
+ * - Velvety matte dark espresso-charcoal architectural centerpiece with 3 warm overhead spotlight washes
+ * - Sculpted inner recessed rounded contour with subtle champagne-gold rim accent
+ * - Header split by vertical gold divider: Official SSGMCE College Logo + Name (left)
+ *   and Official Navonmesh Logo + "A FESTIVAL OF INNOVATION & TECHNOLOGY" (right)
+ * - 5 symmetrical event columns separated by thin fading gold dividers:
+ *   SRIJAN (₹78,000) | ANKUR (₹26,000) | Udbhav | VAYU VEGA (₹26,000) | Pitching Competition
+ * - Luminous rounded gold-bordered "TOTAL PRIZE POOL / ₹1,30,000+" centerpiece pill with flanking light lines
+ * Native 3200x1360 aspect (2.353) matching the 11.00m x 4.68m sculptural curved wall 1:1.
+ */
+export function createRoom1GravityWallTexture(
+  collegeLogoSrc = null,
+  navonmeshLogoSrc = null
+) {
+  const w = 3200;
+  const h = 1360;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const tex = finalizeCanvasTexture(canvas);
+
+  let loadedCollegeLogo = null;
+  let loadedNavonmeshLogo = null;
+  const innerLeftPts = getNavonmeshInnerLeftCurvePoints(24);
+
   const paint = () => {
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Deep velvety matte dark espresso-charcoal base
+    // 1. Deep velvety matte dark espresso-charcoal architectural surface
     const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
-    baseGrad.addColorStop(0.0, "#1c1510");
-    baseGrad.addColorStop(0.42, "#19120d");
-    baseGrad.addColorStop(0.82, "#140e0a");
-    baseGrad.addColorStop(1.0, "#0f0a07");
+    baseGrad.addColorStop(0.0, "#1f1711");
+    baseGrad.addColorStop(0.28, "#1b140e");
+    baseGrad.addColorStop(0.68, "#16100b");
+    baseGrad.addColorStop(1.0, "#100b07");
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle matte architectural micro-plaster texture
-    for (let i = 0; i < 7500; i++) {
-      const gx = (i * 233 + (i % 19) * 41) % w;
-      const gy = (i * 179 + Math.floor(i / 23) * 29) % h;
+    // Ultra-fine matte architectural plaster/cladding micro-grain
+    for (let i = 0; i < 14000; i++) {
+      const gx = (i * 251 + (i % 19) * 43) % w;
+      const gy = (i * 181 + Math.floor(i / 23) * 31) % h;
       ctx.fillStyle =
-        i % 2 === 0 ? "rgba(255, 222, 180, 0.015)" : "rgba(0, 0, 0, 0.04)";
+        i % 2 === 0 ? "rgba(255, 224, 182, 0.014)" : "rgba(0, 0, 0, 0.036)";
       ctx.fillRect(gx, gy, 2, 2);
     }
 
-    // 2. Three warm overhead ceiling downlight scallops washing smoothly down the dark wall
-    const downlightXs = [w * 0.18, w * 0.48, w * 0.78];
-    downlightXs.forEach((lx) => {
-      const cone = ctx.createRadialGradient(lx, -30, 12, lx, h * 0.15, h * 0.64);
-      cone.addColorStop(0.0, "rgba(255, 214, 152, 0.36)");
-      cone.addColorStop(0.28, "rgba(214, 150, 78, 0.18)");
-      cone.addColorStop(0.62, "rgba(130, 78, 32, 0.05)");
+    // 2. Overhead warm golden architectural spotlight cones + ceiling linear cove bounce
+    const topCoveWash = ctx.createLinearGradient(0, 0, 0, h * 0.14);
+    topCoveWash.addColorStop(0.0, "rgba(255, 224, 174, 0.24)");
+    topCoveWash.addColorStop(0.42, "rgba(222, 164, 96, 0.08)");
+    topCoveWash.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+    ctx.fillStyle = topCoveWash;
+    ctx.fillRect(0, 0, w, h * 0.14);
+
+    // Three warm ceiling downlight scallops (aligned symmetrically at u = 0.22, 0.50, 0.78)
+    [
+      { x: w * 0.22, r: h * 0.72, a0: 0.34, a1: 0.15 },
+      { x: w * 0.50, r: h * 0.82, a0: 0.42, a1: 0.19 },
+      { x: w * 0.78, r: h * 0.72, a0: 0.34, a1: 0.15 },
+    ].forEach(({ x, r, a0, a1 }) => {
+      const cone = ctx.createRadialGradient(x, -45, 24, x, h * 0.18, r);
+      cone.addColorStop(0.0, `rgba(255, 222, 166, ${a0})`);
+      cone.addColorStop(0.32, `rgba(226, 164, 88, ${a1})`);
+      cone.addColorStop(0.68, "rgba(146, 90, 38, 0.055)");
       cone.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
       ctx.fillStyle = cone;
       ctx.fillRect(0, 0, w, h);
     });
 
-    // 3. Soft warm upward glow aligned behind the 3 planter spots (x = -5.1, -3.4, -1.7 -> u = 0.345, 0.465, 0.585)
-    [w * 0.345, w * 0.465, w * 0.585].forEach((px) => {
-      const upGlow = ctx.createRadialGradient(px, h * 0.90, 12, px, h * 0.82, 215);
-      upGlow.addColorStop(0.0, "rgba(255, 212, 140, 0.42)");
-      upGlow.addColorStop(0.45, "rgba(218, 146, 66, 0.16)");
-      upGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-      ctx.fillStyle = upGlow;
-      ctx.fillRect(px - 230, h * 0.50, 460, h * 0.50);
-    });
+    // Broad warm ambient museum center bloom behind events & hero prize pool
+    const centerGlow = ctx.createRadialGradient(
+      w * 0.5,
+      h * 0.48,
+      60,
+      w * 0.5,
+      h * 0.48,
+      w * 0.44
+    );
+    centerGlow.addColorStop(0.0, "rgba(246, 192, 114, 0.14)");
+    centerGlow.addColorStop(0.55, "rgba(192, 130, 62, 0.055)");
+    centerGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+    ctx.fillStyle = centerGlow;
+    ctx.fillRect(0, 0, w, h);
 
-    // 4. Crisp thin champagne-gold diagonal geometric accent inlays (exact reference motif)
-    const drawGoldLine = (x1, y1, x2, y2, width = 2.6, glow = true) => {
-      ctx.save();
-      if (glow) {
-        ctx.strokeStyle = "rgba(232, 184, 114, 0.24)";
-        ctx.lineWidth = width * 3.2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-      }
-      const lg = ctx.createLinearGradient(x1, y1, x2, y2);
-      lg.addColorStop(0.0, "rgba(218, 174, 112, 0.48)");
-      lg.addColorStop(0.35, "rgba(246, 214, 162, 0.94)");
-      lg.addColorStop(0.7, "rgba(230, 186, 124, 0.86)");
-      lg.addColorStop(1.0, "rgba(196, 146, 84, 0.42)");
-      ctx.strokeStyle = lg;
-      ctx.lineWidth = width;
+    // Soft warm glow cast behind & below the bench base
+    const bottomGlow = ctx.createRadialGradient(
+      w * 0.5,
+      h * 0.88,
+      40,
+      w * 0.5,
+      h * 0.85,
+      w * 0.30
+    );
+    bottomGlow.addColorStop(0.0, "rgba(255, 206, 134, 0.18)");
+    bottomGlow.addColorStop(0.55, "rgba(212, 144, 68, 0.06)");
+    bottomGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+    ctx.fillStyle = bottomGlow;
+    ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+    // 3. Sculpted Inner Recessed Niche Contour (matching Image 1's sleek dark recessed lozenge & subtle gold edge)
+    const traceInnerContour = () => {
       ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-      ctx.restore();
+      innerLeftPts.forEach(([u, v], idx) => {
+        const px = u * w;
+        const py = (1 - v) * h;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      // Bottom horizontal span connecting left sweep to right sweep (v = 0.158 -> y = 1145)
+      ctx.lineTo((1 - 0.29) * w, (1 - 0.158) * h);
+      for (let i = innerLeftPts.length - 1; i >= 0; i--) {
+        const [u, v] = innerLeftPts[i];
+        ctx.lineTo((1 - u) * w, (1 - v) * h);
+      }
     };
 
-    // Upper-left diagonal crease descending from ceiling to left corner edge
-    drawGoldLine(w * 0.20, 0, w * 0.008, h * 0.46, 2.5);
-    // Lower-left diagonal crease angling from bottom-left down-right toward planter bench
-    drawGoldLine(w * 0.008, h * 0.72, w * 0.155, h * 0.935, 2.4);
-    // Upper-right diagonal crease rising from mid-right to top-right ceiling
-    drawGoldLine(w * 0.68, h * 0.37, w * 0.88, 0, 2.6);
-    // Delicate upper-right horizontal branch intersecting the diagonal
-    drawGoldLine(w * 0.73, h * 0.28, w * 0.94, h * 0.28, 2.2);
-    // Lower-right diagonal rising from right edge of planter bench to right edge
-    drawGoldLine(w * 0.70, h * 0.935, w * 0.93, h * 0.56, 2.8);
+    // Subtle dark architectural recess shadow along the inner contour lip
+    ctx.save();
+    traceInnerContour();
+    ctx.strokeStyle = "rgba(5, 3, 1, 0.72)";
+    ctx.lineWidth = 18;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 22;
+    ctx.stroke();
 
-    // 5. Minimalist Luxury Champagne-Gold Typography ("CHAPTER - 01 / THE AGE OF GRAVITY")
-    const tx = w * 0.205;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
+    // Soft warm golden specular catch-light along the sculpted inner bezel
+    const rimGrad = ctx.createLinearGradient(0, h * 0.16, 0, h * 0.86);
+    rimGrad.addColorStop(0.0, "rgba(235, 192, 126, 0.12)");
+    rimGrad.addColorStop(0.28, "rgba(242, 202, 138, 0.48)");
+    rimGrad.addColorStop(0.62, "rgba(248, 212, 150, 0.56)");
+    rimGrad.addColorStop(0.88, "rgba(222, 174, 108, 0.34)");
+    rimGrad.addColorStop(1.0, "rgba(186, 136, 74, 0.18)");
+    traceInnerContour();
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = "rgba(245, 194, 114, 0.24)";
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.restore();
 
-    const drawTrackedText = (str, x, y, tracking) => {
+    // Helper for tracked text measurement & rendering
+    const measureTracked = (str, tracking) => {
+      let total = 0;
+      for (let i = 0; i < str.length; i++) {
+        total += ctx.measureText(str[i]).width;
+        if (i < str.length - 1) total += tracking;
+      }
+      return total;
+    };
+
+    const drawTrackedLeft = (str, x, y, tracking) => {
       let cx = x;
       for (let i = 0; i < str.length; i++) {
         const ch = str[i];
         ctx.fillText(ch, cx, y);
         cx += ctx.measureText(ch).width + tracking;
       }
+      return cx;
     };
 
-    // Eyebrow: "CHAPTER - 01"
-    ctx.font = '500 32px "Space Grotesk", "Inter", sans-serif';
-    ctx.fillStyle = "#d9b580";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-    ctx.shadowBlur = 10;
-    drawTrackedText("CHAPTER - 01", tx, h * 0.415, 4.5);
+    const drawTrackedCenter = (str, cx, y, tracking) => {
+      const total = measureTracked(str, tracking);
+      drawTrackedLeft(str, cx - total / 2, y, tracking);
+    };
 
-    // Main Headline: "THE AGE OF GRAVITY"
-    ctx.font = '400 72px "Michroma", "Orbitron", "Space Grotesk", sans-serif';
-    ctx.fillStyle = "#efd6ae";
-    ctx.shadowColor = "rgba(255, 206, 134, 0.24)";
-    ctx.shadowBlur = 16;
-    drawTrackedText("THE AGE OF GRAVITY", tx, h * 0.525, 3.5);
-    ctx.shadowBlur = 0;
+    // Helper: sleek fading champagne-gold horizontal hairline rule
+    const drawGoldHRule = (cx, y, halfLen, lineW = 1.8, alpha = 0.48) => {
+      ctx.save();
+      const g = ctx.createLinearGradient(cx - halfLen, y, cx + halfLen, y);
+      g.addColorStop(0.0, "rgba(226, 182, 114, 0.0)");
+      g.addColorStop(0.22, `rgba(232, 190, 124, ${alpha})`);
+      g.addColorStop(0.5, `rgba(246, 214, 156, ${Math.min(1, alpha * 1.25)})`);
+      g.addColorStop(0.78, `rgba(232, 190, 124, ${alpha})`);
+      g.addColorStop(1.0, "rgba(226, 182, 114, 0.0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = lineW;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfLen, y);
+      ctx.lineTo(cx + halfLen, y);
+      ctx.stroke();
+      ctx.restore();
+    };
 
-    // Subtitle: "— It begins with a falling apple... every revolution starts small. —"
-    ctx.font = '400 29px "Lora", Georgia, serif';
-    ctx.fillStyle = "#c9b290";
-    ctx.fillText(
-      "— It begins with a falling apple... every revolution starts small. —",
-      tx,
-      h * 0.595
+    // Helper: metallic vertical champagne-gold text gradient
+    const makeGoldTextGrad = (yTop, yBot, bright = false) => {
+      const g = ctx.createLinearGradient(0, yTop, 0, yBot);
+      if (bright) {
+        g.addColorStop(0.0, "#fff2c9");
+        g.addColorStop(0.45, "#f3cb7c");
+        g.addColorStop(1.0, "#d29642");
+      } else {
+        g.addColorStop(0.0, "#f9e3b2");
+        g.addColorStop(0.5, "#e8c079");
+        g.addColorStop(1.0, "#c8964c");
+      }
+      return g;
+    };
+
+    // =========================================================================
+    // 4. TOP HEADER LOCKUP: OFFICIAL COLLEGE LOGO + NAME | OFFICIAL NAVONMESH LOGO
+    // =========================================================================
+    const centerX = w * 0.5;
+
+    // Subtle vertical gold center divider between College lockup & Navonmesh lockup
+    ctx.save();
+    const hdrDivGrad = ctx.createLinearGradient(0, 96, 0, 276);
+    hdrDivGrad.addColorStop(0.0, "rgba(224, 182, 118, 0.08)");
+    hdrDivGrad.addColorStop(0.22, "rgba(236, 198, 136, 0.58)");
+    hdrDivGrad.addColorStop(0.78, "rgba(236, 198, 136, 0.58)");
+    hdrDivGrad.addColorStop(1.0, "rgba(224, 182, 118, 0.08)");
+    ctx.strokeStyle = hdrDivGrad;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(centerX, 96);
+    ctx.lineTo(centerX, 276);
+    ctx.stroke();
+    ctx.restore();
+
+    // --- 4A. LEFT HEADER: Official SSGMCE College Logo + 3-Line Institution Name ---
+    const collegeLogoCX = 842;
+    const collegeLogoCY = 186;
+    if (loadedCollegeLogo) {
+      const logoH = 186;
+      const aspect =
+        loadedCollegeLogo.width / Math.max(1, loadedCollegeLogo.height);
+      const logoW = logoH * aspect;
+
+      // Soft warm radial champagne lift behind the dark navy crest so every detail stays crystal-clear
+      const crestLift = ctx.createRadialGradient(
+        collegeLogoCX,
+        collegeLogoCY,
+        14,
+        collegeLogoCX,
+        collegeLogoCY,
+        logoW * 0.64
+      );
+      crestLift.addColorStop(0.0, "rgba(255, 232, 188, 0.28)");
+      crestLift.addColorStop(0.55, "rgba(238, 196, 134, 0.11)");
+      crestLift.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+      ctx.fillStyle = crestLift;
+      ctx.beginPath();
+      ctx.arc(collegeLogoCX, collegeLogoCY, logoW * 0.64, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 5;
+      ctx.drawImage(
+        loadedCollegeLogo,
+        collegeLogoCX - logoW / 2,
+        collegeLogoCY - logoH / 2,
+        logoW,
+        logoH
+      );
+      ctx.restore();
+    } else {
+      // Graceful golden crest placeholder if image not yet decoded
+      ctx.save();
+      ctx.strokeStyle = "#e6c07c";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(collegeLogoCX, collegeLogoCY, 68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3-Line College Name directly beside the logo (EXACT Image 1 phrasing & rhythm)
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '500 26px "Montserrat", "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "#ebd7b4";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 8;
+    const collegeTextX = 984;
+    drawTrackedLeft("SHRI SANT GAJANAN", collegeTextX, 152, 1.5);
+    drawTrackedLeft("MAHARAJ COLLEGE OF ENGINEERING,", collegeTextX, 192, 1.3);
+    drawTrackedLeft("SHEGAON", collegeTextX, 232, 1.6);
+    ctx.restore();
+
+    // --- 4B. RIGHT HEADER: Official Navonmesh Logo + Tagline ---
+    const navonmeshCX = 2022;
+    if (loadedNavonmeshLogo) {
+      const nLogoH = 186;
+      const nAspect =
+        loadedNavonmeshLogo.width / Math.max(1, loadedNavonmeshLogo.height);
+      const nLogoW = Math.min(525, nLogoH * nAspect);
+      const drawH = nLogoW / Math.max(0.1, nAspect);
+      const nX = navonmeshCX - nLogoW / 2;
+      const nY = 52 + (182 - drawH) * 0.5;
+
+      // Subtle warm golden aura behind official Navonmesh emblem
+      const navGlow = ctx.createRadialGradient(
+        navonmeshCX,
+        nY + drawH * 0.5,
+        18,
+        navonmeshCX,
+        nY + drawH * 0.5,
+        nLogoW * 0.56
+      );
+      navGlow.addColorStop(0.0, "rgba(255, 222, 162, 0.16)");
+      navGlow.addColorStop(0.6, "rgba(232, 174, 96, 0.05)");
+      navGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+      ctx.fillStyle = navGlow;
+      ctx.fillRect(nX - 60, nY - 30, nLogoW + 120, drawH + 60);
+
+      ctx.save();
+      ctx.shadowColor = "rgba(255, 212, 138, 0.32)";
+      ctx.shadowBlur = 18;
+      ctx.drawImage(loadedNavonmeshLogo, nX, nY, nLogoW, drawH);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.textAlign = "left";
+      ctx.font = '700 66px "Montserrat", "Space Grotesk", sans-serif';
+      ctx.fillStyle = makeGoldTextGrad(120, 200, true);
+      drawTrackedCenter("NAVONMESH", navonmeshCX, 198, 9.0);
+      ctx.restore();
+    }
+
+    // Tagline centered cleanly under the Navonmesh logo (EXACT Image 1 wording)
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '500 20px "Montserrat", "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = "#dcc090";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 6;
+    drawTrackedCenter(
+      "A FESTIVAL OF INNOVATION & TECHNOLOGY",
+      navonmeshCX,
+      258,
+      2.3
     );
+    ctx.restore();
+
+    // =========================================================================
+    // 5. MIDDLE SHOWCASE ROW — 5 SYMMETRICAL EVENT COLUMNS & 4 VERTICAL DIVIDERS
+    // =========================================================================
+    const colXs = [585, 1092, 1600, 2108, 2615];
+    const divXs = [838, 1346, 1854, 2362];
+
+    // 4 sleek vertical fading champagne-gold dividers separating the 5 columns
+    divXs.forEach((dx) => {
+      ctx.save();
+      const dg = ctx.createLinearGradient(0, 368, 0, 868);
+      dg.addColorStop(0.0, "rgba(232, 190, 122, 0.0)");
+      dg.addColorStop(0.14, "rgba(232, 190, 122, 0.46)");
+      dg.addColorStop(0.5, "rgba(244, 208, 146, 0.56)");
+      dg.addColorStop(0.86, "rgba(232, 190, 122, 0.46)");
+      dg.addColorStop(1.0, "rgba(232, 190, 122, 0.0)");
+      ctx.strokeStyle = dg;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(dx, 368);
+      ctx.lineTo(dx, 868);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    const iconY = 432;
+
+    // Shared soft warm circular halo behind each event icon
+    const drawIconAura = (cx, cy, withRing = false) => {
+      ctx.save();
+      const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, 78);
+      aura.addColorStop(0.0, "rgba(255, 224, 166, 0.22)");
+      aura.addColorStop(0.55, "rgba(230, 174, 96, 0.07)");
+      aura.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (withRing) {
+        ctx.strokeStyle = "rgba(232, 192, 128, 0.42)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    // --- Icon 1: SRIJAN `</>` inside gold circle ---
+    {
+      const cx = colXs[0];
+      drawIconAura(cx, iconY, true);
+      ctx.save();
+      ctx.strokeStyle = makeGoldTextGrad(iconY - 30, iconY + 30, true);
+      ctx.lineWidth = 5.4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(255, 212, 138, 0.35)";
+      ctx.shadowBlur = 10;
+      // Left `<`
+      ctx.beginPath();
+      ctx.moveTo(cx - 17, iconY - 17);
+      ctx.lineTo(cx - 34, iconY);
+      ctx.lineTo(cx - 17, iconY + 17);
+      ctx.stroke();
+      // Right `>`
+      ctx.beginPath();
+      ctx.moveTo(cx + 17, iconY - 17);
+      ctx.lineTo(cx + 34, iconY);
+      ctx.lineTo(cx + 17, iconY + 17);
+      ctx.stroke();
+      // Center `/`
+      ctx.beginPath();
+      ctx.moveTo(cx + 7, iconY - 22);
+      ctx.lineTo(cx - 7, iconY + 22);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // --- Icon 2: ANKUR Sprouting Plant Seedling ---
+    {
+      const cx = colXs[1];
+      drawIconAura(cx, iconY, false);
+      ctx.save();
+      const grad = makeGoldTextGrad(iconY - 40, iconY + 42, true);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = grad;
+      ctx.shadowColor = "rgba(255, 212, 138, 0.34)";
+      ctx.shadowBlur = 10;
+
+      // Central stem
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx, iconY + 26);
+      ctx.quadraticCurveTo(cx, iconY + 2, cx, iconY - 12);
+      ctx.stroke();
+
+      // Left sculpted leaf
+      ctx.beginPath();
+      ctx.moveTo(cx - 2, iconY - 4);
+      ctx.bezierCurveTo(cx - 38, iconY - 6, cx - 44, iconY - 38, cx - 22, iconY - 40);
+      ctx.bezierCurveTo(cx - 2, iconY - 42, cx - 2, iconY - 16, cx - 2, iconY - 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right sculpted leaf
+      ctx.beginPath();
+      ctx.moveTo(cx + 2, iconY - 6);
+      ctx.bezierCurveTo(cx + 38, iconY - 8, cx + 44, iconY - 38, cx + 22, iconY - 40);
+      ctx.bezierCurveTo(cx + 2, iconY - 42, cx + 2, iconY - 18, cx + 2, iconY - 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Curved soil mound base
+      ctx.beginPath();
+      ctx.ellipse(cx, iconY + 32, 34, 10, 0, Math.PI, Math.PI * 2);
+      ctx.lineTo(cx + 34, iconY + 35);
+      ctx.lineTo(cx - 34, iconY + 35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // --- Icon 3: Udbhav Open Book inside subtle ring ---
+    {
+      const cx = colXs[2];
+      drawIconAura(cx, iconY, true);
+      ctx.save();
+      const grad = makeGoldTextGrad(iconY - 30, iconY + 32, true);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = grad;
+      ctx.shadowColor = "rgba(255, 212, 138, 0.34)";
+      ctx.shadowBlur = 10;
+
+      // Left open page
+      ctx.beginPath();
+      ctx.moveTo(cx - 3, iconY - 16);
+      ctx.quadraticCurveTo(cx - 20, iconY - 24, cx - 35, iconY - 21);
+      ctx.lineTo(cx - 35, iconY + 18);
+      ctx.quadraticCurveTo(cx - 20, iconY + 15, cx - 3, iconY + 23);
+      ctx.closePath();
+      ctx.fill();
+
+      // Right open page
+      ctx.beginPath();
+      ctx.moveTo(cx + 3, iconY - 16);
+      ctx.quadraticCurveTo(cx + 20, iconY - 24, cx + 35, iconY - 21);
+      ctx.lineTo(cx + 35, iconY + 18);
+      ctx.quadraticCurveTo(cx + 20, iconY + 15, cx + 3, iconY + 23);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bottom open book cover cradle line
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 40, iconY + 23);
+      ctx.quadraticCurveTo(cx - 18, iconY + 21, cx, iconY + 29);
+      ctx.quadraticCurveTo(cx + 18, iconY + 21, cx + 40, iconY + 23);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // --- Icon 4: VAYU VEGA Sleek Quadcopter Drone ---
+    {
+      const cx = colXs[3];
+      drawIconAura(cx, iconY, false);
+      ctx.save();
+      const grad = makeGoldTextGrad(iconY - 32, iconY + 34, true);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = grad;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(255, 212, 138, 0.35)";
+      ctx.shadowBlur = 10;
+
+      // Main horizontal arm bar
+      ctx.lineWidth = 5.0;
+      ctx.beginPath();
+      ctx.moveTo(cx - 44, iconY - 4);
+      ctx.lineTo(cx + 44, iconY - 4);
+      ctx.stroke();
+
+      // Central fuselage body + gimbal camera pod
+      ctx.beginPath();
+      ctx.roundRect(cx - 22, iconY - 12, 44, 16, 7);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, iconY + 10, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4 Rotor shafts + spinning propeller blades (outer left/right + inner angled)
+      [-44, -24, 24, 44].forEach((ox, idx) => {
+        const stemTop = idx === 0 || idx === 3 ? iconY - 17 : iconY - 15;
+        const propHalf = idx === 0 || idx === 3 ? 17 : 12;
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + ox, iconY - 4);
+        ctx.lineTo(cx + ox, stemTop);
+        ctx.stroke();
+
+        ctx.lineWidth = 4.0;
+        ctx.beginPath();
+        ctx.moveTo(cx + ox - propHalf, stemTop);
+        ctx.lineTo(cx + ox + propHalf, stemTop);
+        ctx.stroke();
+      });
+
+      // Angled landing skids
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - 18, iconY + 4);
+      ctx.lineTo(cx - 26, iconY + 26);
+      ctx.lineTo(cx - 16, iconY + 26);
+      ctx.moveTo(cx + 18, iconY + 4);
+      ctx.lineTo(cx + 26, iconY + 26);
+      ctx.lineTo(cx + 16, iconY + 26);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // --- Icon 5: Pitching Competition Speaker at Podium inside gold circle ---
+    {
+      const cx = colXs[4];
+      drawIconAura(cx, iconY, true);
+      ctx.save();
+      const grad = makeGoldTextGrad(iconY - 38, iconY + 38, true);
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = grad;
+      ctx.shadowColor = "rgba(255, 212, 138, 0.35)";
+      ctx.shadowBlur = 10;
+
+      // Speaker head
+      ctx.beginPath();
+      ctx.arc(cx, iconY - 22, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Speaker shoulders/torso behind lectern
+      ctx.beginPath();
+      ctx.moveTo(cx - 18, iconY + 2);
+      ctx.quadraticCurveTo(cx - 18, iconY - 10, cx, iconY - 10);
+      ctx.quadraticCurveTo(cx + 18, iconY - 10, cx + 18, iconY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Podium top tabletop bar
+      ctx.beginPath();
+      ctx.roundRect(cx - 26, iconY + 2, 52, 8, 3);
+      ctx.fill();
+
+      // Tapered podium lectern body
+      ctx.beginPath();
+      ctx.moveTo(cx - 21, iconY + 11);
+      ctx.lineTo(cx + 21, iconY + 11);
+      ctx.lineTo(cx + 16, iconY + 34);
+      ctx.lineTo(cx - 16, iconY + 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // --- Event Column Typography (EXACT Image 1 content, spacing & gold hierarchy) ---
+    const drawColumnHeader = (cx, title, y = 550) => {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = '700 45px "Montserrat", "Space Grotesk", sans-serif';
+      ctx.fillStyle = makeGoldTextGrad(y - 36, y + 6, true);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 10;
+      ctx.fillText(title, cx, y);
+      ctx.restore();
+    };
+
+    const drawPrizeBlock = (cx, amountText) => {
+      // Upper subtle fading gold rule
+      drawGoldHRule(cx, 690, 148, 1.8, 0.44);
+
+      // "PRIZE POOL" tracked label
+      ctx.save();
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = '600 24px "Montserrat", "Inter", sans-serif';
+      ctx.fillStyle = "#e2c593";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = 6;
+      drawTrackedCenter("PRIZE POOL", cx, 734, 2.8);
+      ctx.restore();
+
+      // Lower subtle fading gold rule directly below PRIZE POOL
+      drawGoldHRule(cx, 752, 138, 1.4, 0.34);
+
+      // Bold luminous gold Rupee Prize Amount
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = '700 62px "Montserrat", "Inter", "Segoe UI", sans-serif';
+      ctx.fillStyle = makeGoldTextGrad(774, 834, true);
+      ctx.shadowColor = "rgba(255, 198, 108, 0.30)";
+      ctx.shadowBlur = 16;
+      ctx.fillText(amountText, cx, 824);
+      ctx.restore();
+    };
+
+    // Column 1: SRIJAN
+    drawColumnHeader(colXs[0], "SRIJAN", 552);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '400 29px "Inter", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#e6d6bc";
+    ctx.fillText("24 HR Hackathon", colXs[0], 600);
+    ctx.textAlign = "left";
+    ctx.font = '600 23px "Montserrat", "Inter", sans-serif';
+    ctx.fillStyle = "#ddc08e";
+    drawTrackedCenter("3 CATEGORIES", colXs[0], 652, 2.2);
+    ctx.restore();
+    drawPrizeBlock(colXs[0], "₹78,000");
+
+    // Column 2: ANKUR
+    drawColumnHeader(colXs[1], "ANKUR", 552);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '400 29px "Inter", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#e6d6bc";
+    ctx.fillText("National Level", colXs[1], 602);
+    ctx.fillText("Project Competition", colXs[1], 642);
+    ctx.restore();
+    drawPrizeBlock(colXs[1], "₹26,000");
+
+    // Column 3: Udbhav
+    drawColumnHeader(colXs[2], "Udbhav", 552);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '400 29px "Inter", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#e6d6bc";
+    ctx.fillText("National Level", colXs[2], 602);
+    ctx.fillText("Student Conference", colXs[2], 642);
+    ctx.restore();
+    drawGoldHRule(colXs[2], 690, 148, 1.8, 0.40);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '500 30px "Inter", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#ebd9bc";
+    ctx.fillText("Best Paper Awards", colXs[2], 758);
+    ctx.fillText("& Paper Publication", colXs[2], 802);
+    ctx.restore();
+
+    // Column 4: VAYU VEGA
+    drawColumnHeader(colXs[3], "VAYU VEGA", 552);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '400 29px "Inter", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#e6d6bc";
+    ctx.fillText("National Level", colXs[3], 602);
+    ctx.fillText("Drone Competition", colXs[3], 642);
+    ctx.restore();
+    drawPrizeBlock(colXs[3], "₹26,000");
+
+    // Column 5: Pitching Competition
+    drawColumnHeader(colXs[4], "Pitching", 564);
+    drawColumnHeader(colXs[4], "Competition", 618);
+    drawGoldHRule(colXs[4], 690, 148, 1.8, 0.40);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '500 30px "Inter", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#ebd9bc";
+    ctx.fillText("For SSGMCE", colXs[4], 758);
+    ctx.fillText("Students Only", colXs[4], 802);
+    ctx.restore();
+
+    // =========================================================================
+    // 6. BOTTOM CENTERPIECE: "TOTAL PRIZE POOL / ₹1,30,000+" GLOWING PILL BADGE
+    // =========================================================================
+    const pillW = 910;
+    const pillH = 166;
+    const pillX = centerX - pillW / 2;
+    const pillY = 948;
+    const pillR = 30;
+
+    // Symmetrical glowing horizontal accent light lines flanking the pill (EXACT Image 1 motif!)
+    const drawFlankBars = (dir) => {
+      const startX = dir < 0 ? pillX - 20 : pillX + pillW + 20;
+      const endX1 = dir < 0 ? pillX - 410 : pillX + pillW + 410;
+      const endX2 = dir < 0 ? pillX - 285 : pillX + pillW + 285;
+      const y1 = pillY + pillH * 0.48;
+      const y2 = y1 + 18;
+
+      ctx.save();
+      // Primary luminous gold streak
+      const g1 = ctx.createLinearGradient(startX, y1, endX1, y1);
+      g1.addColorStop(0.0, "rgba(255, 224, 162, 0.88)");
+      g1.addColorStop(0.35, "rgba(244, 198, 122, 0.56)");
+      g1.addColorStop(1.0, "rgba(220, 164, 86, 0.0)");
+      ctx.strokeStyle = g1;
+      ctx.lineWidth = 4.2;
+      ctx.shadowColor = "rgba(255, 206, 126, 0.45)";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(startX, y1);
+      ctx.lineTo(endX1, y1);
+      ctx.stroke();
+
+      // Secondary delicate lower streak
+      const g2 = ctx.createLinearGradient(startX, y2, endX2, y2);
+      g2.addColorStop(0.0, "rgba(232, 184, 114, 0.44)");
+      g2.addColorStop(0.5, "rgba(218, 166, 94, 0.22)");
+      g2.addColorStop(1.0, "rgba(218, 166, 94, 0.0)");
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = g2;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(startX, y2);
+      ctx.lineTo(endX2, y2);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawFlankBars(-1);
+    drawFlankBars(1);
+
+    // Dark recessed interior fill of the hero badge
+    ctx.save();
+    const pillFill = ctx.createLinearGradient(0, pillY, 0, pillY + pillH);
+    pillFill.addColorStop(0.0, "#19120c");
+    pillFill.addColorStop(0.55, "#150f0a");
+    pillFill.addColorStop(1.0, "#1d140c");
+    ctx.fillStyle = pillFill;
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, pillR);
+    ctx.fill();
+
+    // Soft warm glow from bottom border inside the pill
+    const pillInnerGlow = ctx.createRadialGradient(
+      centerX,
+      pillY + pillH,
+      20,
+      centerX,
+      pillY + pillH * 0.72,
+      pillW * 0.48
+    );
+    pillInnerGlow.addColorStop(0.0, "rgba(248, 194, 112, 0.14)");
+    pillInnerGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+    ctx.fillStyle = pillInnerGlow;
+    ctx.fill();
+    ctx.restore();
+
+    // Glowing gold rounded pill border with clean top gap for "TOTAL PRIZE POOL" label!
+    const topGapHalf = 216;
+    ctx.save();
+    const borderGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
+    borderGrad.addColorStop(0.0, "#e2b265");
+    borderGrad.addColorStop(0.28, "#f7d694");
+    borderGrad.addColorStop(0.5, "#d8a04f");
+    borderGrad.addColorStop(0.75, "#f7d694");
+    borderGrad.addColorStop(1.0, "#dfa858");
+
+    ctx.strokeStyle = borderGrad;
+    ctx.lineWidth = 3.6;
+    ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(255, 200, 112, 0.48)";
+    ctx.shadowBlur = 18;
+
+    ctx.beginPath();
+    // Start right of top label gap -> top-right corner -> right edge -> bottom-right -> bottom -> bottom-left -> left -> top-left -> left of gap
+    ctx.moveTo(centerX + topGapHalf, pillY);
+    ctx.lineTo(pillX + pillW - pillR, pillY);
+    ctx.arcTo(pillX + pillW, pillY, pillX + pillW, pillY + pillR, pillR);
+    ctx.lineTo(pillX + pillW, pillY + pillH - pillR);
+    ctx.arcTo(
+      pillX + pillW,
+      pillY + pillH,
+      pillX + pillW - pillR,
+      pillY + pillH,
+      pillR
+    );
+    ctx.lineTo(pillX + pillR, pillY + pillH);
+    ctx.arcTo(pillX, pillY + pillH, pillX, pillY + pillH - pillR, pillR);
+    ctx.lineTo(pillX, pillY + pillR);
+    ctx.arcTo(pillX, pillY, pillX + pillR, pillY, pillR);
+    ctx.lineTo(centerX - topGapHalf, pillY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Top inline label: "TOTAL PRIZE POOL" breaking seamlessly across top pill border
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = '600 30px "Montserrat", "Space Grotesk", sans-serif';
+    ctx.fillStyle = "#f2d6a0";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 10;
+    drawTrackedCenter("TOTAL PRIZE POOL", centerX, pillY, 4.6);
+    ctx.restore();
+
+    // Hero Centerpiece Amount: "₹1,30,000+"
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = '700 96px "Montserrat", "Inter", "Segoe UI", sans-serif';
+    ctx.fillStyle = makeGoldTextGrad(pillY + 42, pillY + 138, true);
+    ctx.shadowColor = "rgba(255, 204, 114, 0.36)";
+    ctx.shadowBlur = 22;
+    ctx.fillText("₹1,30,000+", centerX, pillY + 126);
+    ctx.restore();
 
     tex.needsUpdate = true;
   };
+
+  const loadLogo = (src, assign) => {
+    if (!src) return;
+    const cached = getCachedImage(src);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      assign(cached);
+    } else {
+      loadImageCached(src, (img) => {
+        assign(img);
+        paint();
+      });
+    }
+  };
+
+  loadLogo(collegeLogoSrc, (img) => {
+    loadedCollegeLogo = img;
+  });
+  loadLogo(navonmeshLogoSrc, (img) => {
+    loadedNavonmeshLogo = img;
+  });
 
   paint();
   repaintWhenFontsReady(paint);
@@ -4029,74 +4980,74 @@ export function createChromaKeyedHaarTextures(haarImgSrc) {
   };
 
   const processHaarImage = (img) => {
-      // 1. Chroma-key source studio rose photo at 512x682 (4x faster CPU pass, identical floral density)
-      const srcCanvas = document.createElement("canvas");
-      srcCanvas.width = 512;
-      srcCanvas.height = 682;
-      const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
-      srcCtx.drawImage(img, 0, 0, 512, 682);
-      const imgData = srcCtx.getImageData(0, 0, 512, 682);
-      const data = imgData.data;
+    // 1. Chroma-key source studio rose photo at 512x682 (4x faster CPU pass, identical floral density)
+    const srcCanvas = document.createElement("canvas");
+    srcCanvas.width = 512;
+    srcCanvas.height = 682;
+    const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
+    srcCtx.drawImage(img, 0, 0, 512, 682);
+    const imgData = srcCtx.getImageData(0, 0, 512, 682);
+    const data = imgData.data;
 
-      for (let i = 0; i < data.length; i += 4) {
-        let r = data[i];
-        let g = data[i + 1];
-        let b = data[i + 2];
-        const maxRG = r > g ? r : g;
-        const blueExcess = b - maxRG;
+    for (let i = 0; i < data.length; i += 4) {
+      let r = data[i];
+      let g = data[i + 1];
+      let b = data[i + 2];
+      const maxRG = r > g ? r : g;
+      const blueExcess = b - maxRG;
 
-        if (blueExcess > 65) {
-          data[i + 3] = 0;
-          continue;
-        } else if (blueExcess > 14) {
-          const t = (blueExcess - 14) / (65 - 14);
-          data[i + 3] = Math.round((1 - t * t) * 255);
-          b = Math.min(b, Math.round(maxRG * 0.88));
-        }
-
-        r = Math.min(255, Math.round(r * 0.96));
-        g = Math.min(255, Math.round(g * 0.86 + r * 0.04));
-        b = Math.min(255, Math.round(b * 0.76));
-        data[i] = r;
-        data[i + 1] = g;
-        data[i + 2] = b;
+      if (blueExcess > 65) {
+        data[i + 3] = 0;
+        continue;
+      } else if (blueExcess > 14) {
+        const t = (blueExcess - 14) / (65 - 14);
+        data[i + 3] = Math.round((1 - t * t) * 255);
+        b = Math.min(b, Math.round(maxRG * 0.88));
       }
-      srcCtx.putImageData(imgData, 0, 0);
 
-      // 2. Slice real individual studio-photographed roses & mogra with soft organic scalloped petal feathering
-      const extractBloom = (sxOrig, syOrig, radOrig) => {
-        const sx = Math.round(sxOrig * 0.5);
-        const sy = Math.round(syOrig * 0.5);
-        const rad = Math.max(12, Math.round(radOrig * 0.5));
-        const bc = document.createElement("canvas");
-        const sz = rad * 2;
-        bc.width = sz;
-        bc.height = sz;
-        const bCtx = bc.getContext("2d");
-        bCtx.drawImage(srcCanvas, sx - rad, sy - rad, sz, sz, 0, 0, sz, sz);
-        bCtx.globalCompositeOperation = "destination-in";
-        const mask = bCtx.createRadialGradient(rad, rad, rad * 0.52, rad, rad, rad * 0.96);
-        mask.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
-        mask.addColorStop(0.76, "rgba(255, 255, 255, 0.94)");
-        mask.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
-        bCtx.fillStyle = mask;
-        bCtx.fillRect(0, 0, sz, sz);
-        return bc;
-      };
+      r = Math.min(255, Math.round(r * 0.96));
+      g = Math.min(255, Math.round(g * 0.86 + r * 0.04));
+      b = Math.min(255, Math.round(b * 0.76));
+      data[i] = r;
+      data[i + 1] = g;
+      data[i + 2] = b;
+    }
+    srcCtx.putImageData(imgData, 0, 0);
 
-      const roseAssets = {
-        raniRoses: [
-          extractBloom(142, 66, 48),
-          extractBloom(158, 174, 48),
-          extractBloom(884, 68, 48),
-          extractBloom(858, 184, 48),
-          extractBloom(504, 1148, 52),
-        ],
-        crimsonRose: extractBloom(506, 1004, 52),
-        mograCluster: extractBloom(506, 1074, 48),
-      };
+    // 2. Slice real individual studio-photographed roses & mogra with soft organic scalloped petal feathering
+    const extractBloom = (sxOrig, syOrig, radOrig) => {
+      const sx = Math.round(sxOrig * 0.5);
+      const sy = Math.round(syOrig * 0.5);
+      const rad = Math.max(12, Math.round(radOrig * 0.5));
+      const bc = document.createElement("canvas");
+      const sz = rad * 2;
+      bc.width = sz;
+      bc.height = sz;
+      const bCtx = bc.getContext("2d");
+      bCtx.drawImage(srcCanvas, sx - rad, sy - rad, sz, sz, 0, 0, sz, sz);
+      bCtx.globalCompositeOperation = "destination-in";
+      const mask = bCtx.createRadialGradient(rad, rad, rad * 0.52, rad, rad, rad * 0.96);
+      mask.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+      mask.addColorStop(0.76, "rgba(255, 255, 255, 0.94)");
+      mask.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
+      bCtx.fillStyle = mask;
+      bCtx.fillRect(0, 0, sz, sz);
+      return bc;
+    };
 
-      composeHaar(roseAssets);
+    const roseAssets = {
+      raniRoses: [
+        extractBloom(142, 66, 48),
+        extractBloom(158, 174, 48),
+        extractBloom(884, 68, 48),
+        extractBloom(858, 184, 48),
+        extractBloom(504, 1148, 52),
+      ],
+      crimsonRose: extractBloom(506, 1004, 52),
+      mograCluster: extractBloom(506, 1074, 48),
+    };
+
+    composeHaar(roseAssets);
   };
 
   if (haarImgSrc) {
@@ -6586,72 +7537,72 @@ export function createStaffNameplateTexture(
   return tex;
 }
 
-  /**
-   * Room 4 Left Side Wall Warm Cream-Beige Architectural Plaster Backing (1536 x 688)
-   * Matches the Core Team reference: smooth warm beige plaster, 3 dramatic warm spotlight cones,
-   * and subtle architectural contact shadow behind the raised chamfered walnut board.
-   */
-  export function createCoreTeamBackWallTexture() {
-    const w = 1536;
-    const h = 688;
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
+/**
+ * Room 4 Left Side Wall Warm Cream-Beige Architectural Plaster Backing (1536 x 688)
+ * Matches the Core Team reference: smooth warm beige plaster, 3 dramatic warm spotlight cones,
+ * and subtle architectural contact shadow behind the raised chamfered walnut board.
+ */
+export function createCoreTeamBackWallTexture() {
+  const w = 1536;
+  const h = 688;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
 
-    // Warm matte cream-beige architectural plaster base
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0.0, "#dcd0be");
-    bg.addColorStop(0.35, "#d2c3ae");
-    bg.addColorStop(0.78, "#c7b69f");
-    bg.addColorStop(1.0, "#baa78e");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+  // Warm matte cream-beige architectural plaster base
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.0, "#dcd0be");
+  bg.addColorStop(0.35, "#d2c3ae");
+  bg.addColorStop(0.78, "#c7b69f");
+  bg.addColorStop(1.0, "#baa78e");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
 
-    // Fine tactile warm plaster micro-grain
-    for (let i = 0; i < 4200; i++) {
-      const sx = (i * 7919) % w;
-      const sy = (i * 3571) % h;
-      ctx.fillStyle = i % 2 === 0 ? "rgba(255, 250, 240, 0.06)" : "rgba(72, 54, 38, 0.05)";
-      ctx.fillRect(sx, sy, 2, 2);
-    }
-
-    // 3 clean warm-gold ceiling spotlight cones beneath the 3 black cylindrical fixtures
-    [0.21, 0.50, 0.79].forEach((fx) => {
-      const lx = w * fx;
-      const warmCone = ctx.createRadialGradient(lx, 18, 8, lx, 155, 310);
-      warmCone.addColorStop(0.0, "rgba(255, 248, 226, 0.92)");
-      warmCone.addColorStop(0.22, "rgba(255, 234, 192, 0.55)");
-      warmCone.addColorStop(0.54, "rgba(235, 204, 162, 0.18)");
-      warmCone.addColorStop(1.0, "rgba(210, 182, 148, 0)");
-      ctx.fillStyle = warmCone;
-      ctx.fillRect(lx - 330, 0, 660, 440);
-    });
-
-    // Soft natural drop shadow behind the raised chamfered walnut wood display board
-    ctx.save();
-    ctx.shadowColor = "rgba(38, 22, 10, 0.45)";
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 10;
-    ctx.fillStyle = "rgba(44, 26, 14, 0.35)";
-    ctx.fillRect(w * 0.075, h * 0.06, w * 0.85, h * 0.885);
-    ctx.restore();
-
-    // Subtle top ceiling contact shadow
-    const topAO = ctx.createLinearGradient(0, 0, 0, 22);
-    topAO.addColorStop(0, "rgba(56, 40, 26, 0.24)");
-    topAO.addColorStop(1, "rgba(56, 40, 26, 0)");
-    ctx.fillStyle = topAO;
-    ctx.fillRect(0, 0, w, 22);
-
-    return finalizeCanvasTexture(canvas);
+  // Fine tactile warm plaster micro-grain
+  for (let i = 0; i < 4200; i++) {
+    const sx = (i * 7919) % w;
+    const sy = (i * 3571) % h;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(255, 250, 240, 0.06)" : "rgba(72, 54, 38, 0.05)";
+    ctx.fillRect(sx, sy, 2, 2);
   }
 
-  /**
-   * Room 4 Left Side Wall 3D Chamfered Smoked-Walnut Core Team Board Backdrop (2048 x 954)
-   * Handcrafted horizontal dark walnut wood grain with warm cream "CORE TEAM" crown title
-   * and centered "EXECUTIVE COUNCIL" sub-header unifying all 17 members.
-   */
+  // 3 clean warm-gold ceiling spotlight cones beneath the 3 black cylindrical fixtures
+  [0.21, 0.50, 0.79].forEach((fx) => {
+    const lx = w * fx;
+    const warmCone = ctx.createRadialGradient(lx, 18, 8, lx, 155, 310);
+    warmCone.addColorStop(0.0, "rgba(255, 248, 226, 0.92)");
+    warmCone.addColorStop(0.22, "rgba(255, 234, 192, 0.55)");
+    warmCone.addColorStop(0.54, "rgba(235, 204, 162, 0.18)");
+    warmCone.addColorStop(1.0, "rgba(210, 182, 148, 0)");
+    ctx.fillStyle = warmCone;
+    ctx.fillRect(lx - 330, 0, 660, 440);
+  });
+
+  // Soft natural drop shadow behind the raised chamfered walnut wood display board
+  ctx.save();
+  ctx.shadowColor = "rgba(38, 22, 10, 0.45)";
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 10;
+  ctx.fillStyle = "rgba(44, 26, 14, 0.35)";
+  ctx.fillRect(w * 0.075, h * 0.06, w * 0.85, h * 0.885);
+  ctx.restore();
+
+  // Subtle top ceiling contact shadow
+  const topAO = ctx.createLinearGradient(0, 0, 0, 22);
+  topAO.addColorStop(0, "rgba(56, 40, 26, 0.24)");
+  topAO.addColorStop(1, "rgba(56, 40, 26, 0)");
+  ctx.fillStyle = topAO;
+  ctx.fillRect(0, 0, w, 22);
+
+  return finalizeCanvasTexture(canvas);
+}
+
+/**
+ * Room 4 Left Side Wall 3D Chamfered Smoked-Walnut Core Team Board Backdrop (2048 x 954)
+ * Handcrafted horizontal dark walnut wood grain with warm cream "CORE TEAM" crown title
+ * and centered "EXECUTIVE COUNCIL" sub-header unifying all 17 members.
+ */
 export function createCoreTeamChamberBackdropTexture() {
   const w = 2048;
   const h = 954;
@@ -6767,61 +7718,61 @@ export function createCoreTeamChamberBackdropTexture() {
   return tex;
 }
 
-  /**
-   * Faint Warm Champagne-Amber Cove Halo Texture for 3D LED Wall Channels (AdditiveBlending)
-   * Intentionally soft & understated so the warm light strip stays faint and never too bright
-   */
-  export function createNeonGlowStripTexture() {
-    const w = 64;
-    const h = 128;
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
+/**
+ * Faint Warm Champagne-Amber Cove Halo Texture for 3D LED Wall Channels (AdditiveBlending)
+ * Intentionally soft & understated so the warm light strip stays faint and never too bright
+ */
+export function createNeonGlowStripTexture() {
+  const w = 64;
+  const h = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
 
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0.0, "rgba(222, 162, 86, 0)");
-    g.addColorStop(0.24, "rgba(226, 170, 96, 0.10)");
-    g.addColorStop(0.40, "rgba(240, 196, 134, 0.28)");
-    g.addColorStop(0.48, "rgba(255, 228, 184, 0.52)");
-    g.addColorStop(0.50, "rgba(255, 242, 216, 0.66)");
-    g.addColorStop(0.52, "rgba(255, 228, 184, 0.52)");
-    g.addColorStop(0.60, "rgba(240, 196, 134, 0.28)");
-    g.addColorStop(0.76, "rgba(226, 170, 96, 0.10)");
-    g.addColorStop(1.0, "rgba(222, 162, 86, 0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0.0, "rgba(222, 162, 86, 0)");
+  g.addColorStop(0.24, "rgba(226, 170, 96, 0.10)");
+  g.addColorStop(0.40, "rgba(240, 196, 134, 0.28)");
+  g.addColorStop(0.48, "rgba(255, 228, 184, 0.52)");
+  g.addColorStop(0.50, "rgba(255, 242, 216, 0.66)");
+  g.addColorStop(0.52, "rgba(255, 228, 184, 0.52)");
+  g.addColorStop(0.60, "rgba(240, 196, 134, 0.28)");
+  g.addColorStop(0.76, "rgba(226, 170, 96, 0.10)");
+  g.addColorStop(1.0, "rgba(222, 162, 86, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
 
-    return finalizeCanvasTexture(canvas);
-  }
+  return finalizeCanvasTexture(canvas);
+}
 
-  /**
-   * Soft Warm Studio Ceiling Downlight Parabolic Wall-Wash Cone Texture (AdditiveBlending)
-   */
-  export function createCoolWallWashTexture() {
-    const size = 512;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
+/**
+ * Soft Warm Studio Ceiling Downlight Parabolic Wall-Wash Cone Texture (AdditiveBlending)
+ */
+export function createCoolWallWashTexture() {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
 
-    ctx.clearRect(0, 0, size, size);
-    const g = ctx.createRadialGradient(size / 2, 18, 6, size / 2, size * 0.40, size * 0.50);
-    g.addColorStop(0.0, "rgba(255, 248, 232, 0.68)");
-    g.addColorStop(0.26, "rgba(255, 236, 204, 0.30)");
-    g.addColorStop(0.58, "rgba(232, 200, 158, 0.08)");
-    g.addColorStop(1.0, "rgba(210, 176, 134, 0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, size, size);
+  ctx.clearRect(0, 0, size, size);
+  const g = ctx.createRadialGradient(size / 2, 18, 6, size / 2, size * 0.40, size * 0.50);
+  g.addColorStop(0.0, "rgba(255, 248, 232, 0.68)");
+  g.addColorStop(0.26, "rgba(255, 236, 204, 0.30)");
+  g.addColorStop(0.58, "rgba(232, 200, 158, 0.08)");
+  g.addColorStop(1.0, "rgba(210, 176, 134, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
 
-    return finalizeCanvasTexture(canvas);
-  }
+  return finalizeCanvasTexture(canvas);
+}
 
-  /**
-   * Room 4 Right Side Wall 3D Chamfered Smoked-Walnut Campus Map Board Backdrop (2048 x 954)
-   * Exact architectural twin of the Left Core Team walnut board: handcrafted horizontal smoked-walnut
-   * wood grain, subtle overhead spotlight washes, warm cream "SSGMCE CAMPUS MAP" crown title, and column headers.
-   */
+/**
+ * Room 4 Right Side Wall 3D Chamfered Smoked-Walnut Campus Map Board Backdrop (2048 x 954)
+ * Exact architectural twin of the Left Core Team walnut board: handcrafted horizontal smoked-walnut
+ * wood grain, subtle overhead spotlight washes, warm cream "SSGMCE CAMPUS MAP" crown title, and column headers.
+ */
 export function createCampusMapChamberBackdropTexture() {
   const w = 2048;
   const h = 954;

@@ -19,6 +19,9 @@ import {
     createChapter1IntroTexture,
     createRoom1PlasterWallTexture,
     createRoom1GravityWallTexture,
+    createRoom1NavonmeshAlcoveTexture,
+    getNavonmeshOuterLeftCurvePoints,
+    getNavonmeshInnerLeftCurvePoints,
     createTrophyShieldTexture,
     createTrophyAwardPlaqueTexture,
     createObsidianMarbleFloorTexture,
@@ -195,8 +198,9 @@ const CAMERA_KEYFRAMES = [
     // 00:12 - 00:16: Full-frame on Left Wall ("EVERY REVOLUTION HAS AN ORIGIN") at optimal 6.0m distance
     { p: 0.155, pos: [-3.9, 2.1, -6.8], look: [-9.92, 2.25, -6.8] },
     { p: 0.18, pos: [-3.9, 2.1, -6.8], look: [-9.92, 2.25, -6.8] },
-    // 00:17 - 00:18: Pan right onto Back Wall ("CHAPTER 01 / THE AGE OF GRAVITY") at optimal 6.1m distance
-    { p: 0.215, pos: [-2.5, 2.05, -7.8], look: [-2.5, 2.2, -13.94] },
+    // 00:17 - 00:18: Pan right onto Symmetrical Navonmesh Exhibition Showcase Back Wall (exact full-wall framing)
+    { p: 0.207, pos: [-2.9, 2.04, -8.08], look: [-2.9, 2.20, -13.98] },
+    { p: 0.220, pos: [-2.9, 2.04, -8.08], look: [-2.9, 2.20, -13.98] },
     // 00:18 - 00:19: Pan across rotating gears toward Portal 1 (Twisted Wood Tunnel)
     { p: 0.24, pos: [5.4, 2.05, -8.8], look: [7.2, 2.35, -13.76] },
     { p: 0.26, pos: [7.6, 2.05, -10.5], look: [16.5, 2.05, -10.5] },
@@ -1358,6 +1362,91 @@ function computeHeroDoorMotion(progress) {
 }
 
 // ============================================================================
+// HERO COUNTDOWN TIMER — MARCH 1, 2027 (00:00:00 IST)
+// Isolated & memoized so 1s ticks never re-render the 3D WebGL scene component.
+// ============================================================================
+const NAVONMESH_EVENT_TARGET_MS = new Date("2027-03-01T00:00:00+05:30").getTime();
+
+function getNavonmeshTimeLeft() {
+    const diff = NAVONMESH_EVENT_TARGET_MS - Date.now();
+    if (diff <= 0) {
+        return { days: 0, hours: 0, minutes: 0, seconds: 0, isLive: true };
+    }
+    return {
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+        isLive: false,
+    };
+}
+
+const HeroCountdownTimer = React.memo(() => {
+    const [timeLeft, setTimeLeft] = useState(getNavonmeshTimeLeft);
+
+    useEffect(() => {
+        const update = () => {
+            if (!document.hidden) {
+                setTimeLeft(getNavonmeshTimeLeft());
+            }
+        };
+        const intervalId = window.setInterval(update, 1000);
+        const handleVisibility = () => {
+            if (!document.hidden) {
+                setTimeLeft(getNavonmeshTimeLeft());
+            }
+        };
+        document.addEventListener("visibilitychange", handleVisibility);
+        return () => {
+            window.clearInterval(intervalId);
+            document.removeEventListener("visibilitychange", handleVisibility);
+        };
+    }, []);
+
+    const units = [
+        { key: "days", label: "DAYS", value: String(timeLeft.days).padStart(2, "0") },
+        { key: "hours", label: "HRS", value: String(timeLeft.hours).padStart(2, "0") },
+        { key: "minutes", label: "MIN", value: String(timeLeft.minutes).padStart(2, "0") },
+        { key: "seconds", label: "SEC", value: String(timeLeft.seconds).padStart(2, "0") },
+    ];
+
+    return (
+        <div
+            className="tk27-hero-countdown"
+            role="timer"
+            aria-live="off"
+            aria-label="Countdown to Navonmesh '27 on 1 March 2027"
+        >
+            <div className="tk27-countdown-header">
+                <span className="tk27-countdown-status">
+                    <span className="tk27-countdown-pulse" aria-hidden="true" />
+                    {timeLeft.isLive ? "FESTIVAL IS LIVE" : "EVENT STARTS IN"}
+                </span>
+                <span className="tk27-countdown-date">01 MAR 2027</span>
+            </div>
+
+            <div className="tk27-countdown-grid">
+                {units.map((unit, idx) => (
+                    <React.Fragment key={unit.key}>
+                        <div className={`tk27-countdown-tile tk27-countdown-tile--${unit.key}`}>
+                            <span className="tk27-countdown-val">{unit.value}</span>
+                            <span className="tk27-countdown-unit">{unit.label}</span>
+                        </div>
+                        {idx < units.length - 1 && (
+                            <span className="tk27-countdown-sep" aria-hidden="true">
+                                :
+                            </span>
+                        )}
+                    </React.Fragment>
+                ))}
+            </div>
+        </div>
+    );
+});
+
+HeroCountdownTimer.displayName = "HeroCountdownTimer";
+
+// ============================================================================
 // MAIN COMPONENT: EXACT 1:1 RECREATION OF refrence_video_01.mp4
 // ============================================================================
 const Techkriti3DRoom = ({ onRegisterClick }) => {
@@ -2263,8 +2352,17 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             const chapter1IntroTex = createChapter1IntroTexture(ssgmceLogoImg);
             const r1PlasterWallTex = createRoom1PlasterWallTexture(5, 1, true);
             const r1PlasterSoffitTex = createRoom1PlasterWallTexture(3, 3, false);
-            const r1GravityWallTex = createRoom1GravityWallTexture();
-            r1DisposableAssets.push(r1PlasterWallTex, r1PlasterSoffitTex, r1GravityWallTex);
+            const r1GravityWallTex = createRoom1GravityWallTexture(
+                ssgmceLogoImg,
+                navonmeshLogoImg
+            );
+            const r1NavonmeshAlcoveTex = createRoom1NavonmeshAlcoveTexture();
+            r1DisposableAssets.push(
+                r1PlasterWallTex,
+                r1PlasterSoffitTex,
+                r1GravityWallTex,
+                r1NavonmeshAlcoveTex
+            );
 
             // Warm matte stone-beige architectural plaster for Left/Right/Front gallery bays
             const r1PlasterMat = new THREE.MeshStandardMaterial({
@@ -2761,10 +2859,10 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 r1CeilingHalosGroup.add(halo);
             };
             [
-                // Back soffit aligned above THE AGE OF GRAVITY wall-wash cones & Brass Gears Trophy Corner
-                [-7.44, -13.10, r1WallH],
-                [-3.18, -13.10, r1WallH],
-                [1.08, -13.10, r1WallH],
+                // Back soffit aligned symmetrically above Navonmesh Exhibition Wall & Brass Gears Trophy Corner
+                [-6.55, -13.34, r1WallH],
+                [-2.90, -13.34, r1WallH],
+                [0.75, -13.34, r1WallH],
                 [6.80, -13.10, r1WallH],
                 [9.28, -13.32, r1WallH],
                 // Left soffit framing YUGANTAR & fluted walnut columns
@@ -3938,210 +4036,526 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             // (Room 1 wall-wash & museum lights are driven by the pooled 8-light rig in animate())
 
             // ========================================================================
-            // BACK WALL: "CHAPTER - 01 / THE AGE OF GRAVITY" (Matte Espresso + Gold Diagonal Lines + 3-Plant Bench)
+            // BACK WALL: LUXURY NAVONMESH EXHIBITION SHOWCASE WALL & TRAPEZOIDAL LED BENCH
+            // Exact 3D architectural recreation of the sculptural curved backlit exhibition wall:
+            // - Far-left & far-right dark vertical fluted wood slat panels (1 InstancedMesh)
+            // - Warm backlit champagne-gold recessed side alcoves with vertical & floor LED coves
+            // - Floating sculpted dark charcoal S-curve feature wall with concealed warm LED rim tubes
+            // - Raised 3D beveled outer curved wing frame embracing the 3200x1360 showcase panel
+            // - Sculptural dark matte-charcoal trapezoidal bench with diagonal & base LED glow strips
             // ========================================================================
-            const gravityMural = new THREE.Mesh(
-                new THREE.PlaneGeometry(14.2, r1WallH),
-                new THREE.MeshBasicMaterial({ map: r1GravityWallTex })
-            );
-            gravityMural.position.set(-2.9, r1WallH / 2, -13.98);
-            scene.add(gravityMural);
+            const navWallCX = -2.9;
+            const navWallW = 11.0;
+            const navWallH = r1WallH;
+            const navWallZ = -13.98;
+            const navWallGroup = new THREE.Group();
+            navWallGroup.position.set(navWallCX, 0, navWallZ);
 
-            // Luxury Bespoke Architectural Planter Console Table under "THE AGE OF GRAVITY" (x = -6.4..-0.4)
-            // High-contrast Warm Champagne-Travertine body + 3 Recessed Fluted Caramel-Walnut Bays framed in Brushed Gold
-            // + Overhanging Veined Calacatta Cream-Marble Counter Slab + Floating Warm Gold Under-Plinth LED Glow!
-            const r1ConsoleTravertineMat = new THREE.MeshStandardMaterial({
-                map: r1PlasterSoffitTex,
-                color: 0xebdcca,
-                emissive: 0x453423,
-                emissiveIntensity: 0.44,
+            const navU2X = (u) => (u - 0.5) * navWallW;
+            const navV2Y = (v) => v * navWallH;
+
+            // Helper: apply exact normalized (u, v) mapping onto a planar ShapeGeometry in local wall space
+            const normalizeNavWallUVs = (geo) => {
+                const posAttr = geo.attributes.position;
+                const uvs = new Float32Array(posAttr.count * 2);
+                for (let i = 0; i < posAttr.count; i++) {
+                    uvs[i * 2] = posAttr.getX(i) / navWallW + 0.5;
+                    uvs[i * 2 + 1] = posAttr.getY(i) / navWallH;
+                }
+                geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+                return geo;
+            };
+
+            // Shared materials for the sculptural exhibition wall & trapezoidal bench
+            const navWingSideMat = new THREE.MeshStandardMaterial({
+                color: 0x1c1510,
+                emissive: 0x0d0804,
+                emissiveIntensity: 0.35,
+                roughness: 0.54,
+                metalness: 0.16,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.72,
+            });
+            const navWingBezelMat = new THREE.MeshStandardMaterial({
+                color: 0x2e241b,
+                emissive: 0x160f09,
+                emissiveIntensity: 0.42,
                 roughness: 0.46,
-                metalness: 0.05,
+                metalness: 0.18,
                 envMap: r4StudioEnvMap,
-                envMapIntensity: 0.75,
+                envMapIntensity: 0.88,
             });
-            const r1ConsoleWalnutMat = new THREE.MeshStandardMaterial({
+            const navFluteDarkMat = new THREE.MeshStandardMaterial({
                 map: gunmetalTex,
-                color: 0x8e613e,
-                emissive: 0x2f1a0c,
-                emissiveIntensity: 0.34,
-                roughness: 0.40,
-                metalness: 0.12,
+                color: 0x352b24,
+                emissive: 0x150f0a,
+                emissiveIntensity: 0.36,
+                roughness: 0.54,
+                metalness: 0.14,
                 envMap: r4StudioEnvMap,
-                envMapIntensity: 0.78,
+                envMapIntensity: 0.68,
             });
-            const r1ConsoleMarbleTopMat = new THREE.MeshStandardMaterial({
-                map: calacattaMarbleTex,
-                color: 0xf7eee0,
-                emissive: 0x4a3b2a,
-                emissiveIntensity: 0.38,
-                roughness: 0.16,
-                metalness: 0.08,
-                envMap: r4StudioEnvMap,
-                envMapIntensity: 0.95,
+            const navFluteBackMat = new THREE.MeshBasicMaterial({ color: 0x0c0805 });
+            const navAlcoveMat = new THREE.MeshBasicMaterial({ map: r1NavonmeshAlcoveTex });
+            const navFaceMat = new THREE.MeshBasicMaterial({ map: r1GravityWallTex });
+            const navLedCoreMat = new THREE.MeshBasicMaterial({
+                color: 0xfff1cc,
+                toneMapped: false,
             });
-            const r1ConsoleFloorGlowMat = new THREE.MeshBasicMaterial({
-                map: bulbGlowTex,
-                color: 0xffcd82,
+            const navLedSoftMat = new THREE.MeshBasicMaterial({
+                color: 0xffdfa2,
                 transparent: true,
-                opacity: 0.38,
+                opacity: 0.72,
+                toneMapped: false,
+            });
+            const navLedHaloMat = new THREE.MeshBasicMaterial({
+                color: 0xffbc62,
+                transparent: true,
+                opacity: 0.36,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+            });
+            const navBenchBodyMat = new THREE.MeshStandardMaterial({
+                map: gunmetalTex,
+                color: 0x625a52,
+                emissive: 0x262019,
+                emissiveIntensity: 0.50,
+                roughness: 0.42,
+                metalness: 0.14,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 0.96,
+            });
+            const navBenchTopMat = new THREE.MeshStandardMaterial({
+                map: gunmetalTex,
+                color: 0x7c7166,
+                emissive: 0x362b20,
+                emissiveIntensity: 0.50,
+                roughness: 0.28,
+                metalness: 0.16,
+                envMap: r4StudioEnvMap,
+                envMapIntensity: 1.08,
+            });
+            const navBenchRecessMat = new THREE.MeshStandardMaterial({
+                color: 0x26211d,
+                emissive: 0x15100b,
+                emissiveIntensity: 0.42,
+                roughness: 0.58,
+                metalness: 0.10,
+            });
+            const navBenchFloorGlowMat = new THREE.MeshBasicMaterial({
+                map: bulbGlowTex,
+                color: 0xffcf82,
+                transparent: true,
+                opacity: 0.46,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+            });
+            const navBenchCavityGlowMat = new THREE.MeshBasicMaterial({
+                color: 0xffcf82,
+                transparent: true,
+                opacity: 0.65,
                 blending: THREE.AdditiveBlending,
                 depthWrite: false,
             });
             r1DisposableAssets.push(
-                r1ConsoleTravertineMat,
-                r1ConsoleWalnutMat,
-                r1ConsoleMarbleTopMat,
-                r1ConsoleFloorGlowMat
+                navWingSideMat,
+                navWingBezelMat,
+                navFluteDarkMat,
+                navFluteBackMat,
+                navAlcoveMat,
+                navFaceMat,
+                navLedCoreMat,
+                navLedSoftMat,
+                navLedHaloMat,
+                navBenchBodyMat,
+                navBenchTopMat,
+                navBenchRecessMat,
+                navBenchFloorGlowMat,
+                navBenchCavityGlowMat
             );
 
-            const backBenchGroup = new THREE.Group();
-            backBenchGroup.position.set(-3.4, 0, -13.56);
+            // 1. Full Seamless Matte Dark Espresso Back Wall spanning x = -10.0..+4.2 (zero gaps on ultrawide!)
+            const navBackBase = new THREE.Mesh(
+                new THREE.PlaneGeometry(14.2, navWallH),
+                r1DarkWallMat
+            );
+            navBackBase.position.set(0, navWallH / 2, 0.0);
+            navWallGroup.add(navBackBase);
 
-            // 1. Recessed Dark Bronze Floating Kick-Plinth + Continuous Warm Gold Under-Plinth LED Strip & Floor Halo
-            const benchPlinth = new THREE.Mesh(new THREE.BoxGeometry(5.46, 0.09, 0.46), r1BaseboardMat);
-            benchPlinth.position.set(0, 0.045, 0);
-            backBenchGroup.add(benchPlinth);
+            // 2. Far-Left & Far-Right Vertical Dark Fluted Wood Slat Panels (1 InstancedMesh Draw Call)
+            const fluteMinX = -6.24; // world -9.14 (clean edge-to-edge, clear of left planter & right shelves)
+            const fluteInnerX = navU2X(0.068); // -4.752
+            const fluteSpanW = fluteInnerX - fluteMinX; // 1.268m
+            const fluteCenterAbsX = Math.abs(fluteMinX + fluteSpanW / 2);
+            const flutePitch = 0.092;
+            const flutesPerSide = Math.max(2, Math.floor(fluteSpanW / flutePitch));
 
-            const plinthFrontLed = new THREE.Mesh(new THREE.BoxGeometry(5.58, 0.018, 0.022), r1CoveLedMat);
-            plinthFrontLed.position.set(0, 0.088, 0.258);
-            backBenchGroup.add(plinthFrontLed);
-
-            [-2.78, 2.78].forEach((sx) => {
-                const sideLed = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.018, 0.50), r1CoveLedMat);
-                sideLed.position.set(sx, 0.088, 0.01);
-                backBenchGroup.add(sideLed);
-            });
-
-            const benchFloorGlow = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 0.95), r1ConsoleFloorGlowMat);
-            benchFloorGlow.rotation.x = -Math.PI / 2;
-            benchFloorGlow.position.set(0, 0.014, 0.24);
-            backBenchGroup.add(benchFloorGlow);
-
-            // 2. Sculpted Warm Ivory-Travertine Console Carcass (clearly visible against dark back wall & dark floor!)
-            const benchBody = new THREE.Mesh(new THREE.BoxGeometry(5.84, 0.43, 0.62), r1ConsoleTravertineMat);
-            benchBody.position.set(0, 0.305, 0);
-            backBenchGroup.add(benchBody);
-
-            // Crisp Brushed Champagne-Gold Horizontal Top & Bottom Architectural Fascia Rails
-            const benchBotGoldRail = new THREE.Mesh(new THREE.BoxGeometry(5.88, 0.022, 0.64), r1CeilGoldTrimMat);
-            benchBotGoldRail.position.set(0, 0.102, 0);
-            backBenchGroup.add(benchBotGoldRail);
-
-            const benchTopGoldRail = new THREE.Mesh(new THREE.BoxGeometry(5.88, 0.022, 0.64), r1CeilGoldTrimMat);
-            benchTopGoldRail.position.set(0, 0.510, 0);
-            backBenchGroup.add(benchTopGoldRail);
-
-            // 3. Front Architectural Facade: 3 Framed Fluted Caramel-Walnut Bays + 4 Gold-Inlaid Travertine Pilasters
-            [-2.68, -0.85, 0.85, 2.68].forEach((px) => {
-                const pilasterAccent = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.024, 0.34, 0.016),
-                    r1CeilGoldTrimMat
+            // Dark matte fluted backing strips on left & right
+            [-1, 1].forEach((side) => {
+                const fBack = new THREE.Mesh(
+                    new THREE.PlaneGeometry(fluteSpanW + 0.06, navWallH),
+                    navFluteBackMat
                 );
-                pilasterAccent.position.set(px, 0.305, 0.314);
-                backBenchGroup.add(pilasterAccent);
+                fBack.position.set(side * fluteCenterAbsX, navWallH / 2, 0.008);
+                navWallGroup.add(fBack);
             });
 
-            const consoleFluteGeo = new THREE.BoxGeometry(0.044, 0.29, 0.024);
-            r1DisposableAssets.push(consoleFluteGeo);
-            const flutesPerBay = 13;
-            const consoleFlutesInst = new THREE.InstancedMesh(
-                consoleFluteGeo,
-                r1ConsoleWalnutMat,
-                flutesPerBay * 3
+            const navFluteGeo = new THREE.BoxGeometry(0.056, navWallH, 0.052);
+            r1DisposableAssets.push(navFluteGeo);
+            const navFlutesInst = new THREE.InstancedMesh(
+                navFluteGeo,
+                navFluteDarkMat,
+                flutesPerSide * 2
             );
-            const fluteDummy = new THREE.Object3D();
-            let fIdx = 0;
+            const navFluteDummy = new THREE.Object3D();
+            let navFluteIdx = 0;
+            for (let i = 0; i < flutesPerSide; i++) {
+                const offsetFromOuter = (i + 0.5) * (fluteSpanW / flutesPerSide);
+                const lx = fluteMinX + offsetFromOuter;
+                navFluteDummy.position.set(lx, navWallH / 2, 0.032);
+                navFluteDummy.rotation.set(0, 0, 0);
+                navFluteDummy.updateMatrix();
+                navFlutesInst.setMatrixAt(navFluteIdx++, navFluteDummy.matrix);
 
-            [-1.7, 0, 1.7].forEach((bx) => {
-                // Deep recessed shadow panel behind flutes
-                const bayBack = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.31), r1BaseboardMat);
-                bayBack.position.set(bx, 0.305, 0.312);
-                backBenchGroup.add(bayBack);
+                const rx = -lx;
+                navFluteDummy.position.set(rx, navWallH / 2, 0.032);
+                navFluteDummy.updateMatrix();
+                navFlutesInst.setMatrixAt(navFluteIdx++, navFluteDummy.matrix);
+            }
+            navFlutesInst.instanceMatrix.needsUpdate = true;
+            navWallGroup.add(navFlutesInst);
 
-                // Brushed champagne-gold picture-frame borders around each fluted bay
-                const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.018, 0.022), r1CeilGoldTrimMat);
-                topBar.position.set(bx, 0.464, 0.316);
-                backBenchGroup.add(topBar);
-
-                const botBar = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.018, 0.022), r1CeilGoldTrimMat);
-                botBar.position.set(bx, 0.146, 0.316);
-                backBenchGroup.add(botBar);
-
-                [-0.72, 0.72].forEach((sideX) => {
-                    const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.336, 0.022), r1CeilGoldTrimMat);
-                    vBar.position.set(bx + sideX, 0.305, 0.316);
-                    backBenchGroup.add(vBar);
-                });
-
-                // 13 carved vertical caramel-walnut fluted ribs per bay
-                for (let f = 0; f < flutesPerBay; f++) {
-                    const fx = bx - 0.62 + (f / (flutesPerBay - 1)) * 1.24;
-                    fluteDummy.position.set(fx, 0.305, 0.319);
-                    fluteDummy.rotation.set(0, 0, 0);
-                    fluteDummy.updateMatrix();
-                    consoleFlutesInst.setMatrixAt(fIdx++, fluteDummy.matrix);
+            // 3. Warm Backlit Champagne-Gold Recessed Alcove Panels behind BOTH Sculpted S-Curves
+            // Upper half starts cleanly at fluted panel edge (u = 0.068); lower half wraps out to u = 0.015
+            // matching Image 1's luminous warm upper & lower side pockets!
+            const buildAlcoveSide = (mirror) => {
+                const uX = (u) => navU2X(mirror ? 1 - u : u);
+                const s = new THREE.Shape();
+                if (!mirror) {
+                    s.moveTo(uX(0.015), 0);
+                    s.lineTo(uX(0.22), 0);
+                    s.lineTo(uX(0.22), navWallH);
+                    s.lineTo(uX(0.068), navWallH);
+                    s.lineTo(uX(0.068), navV2Y(0.5));
+                    s.lineTo(uX(0.015), navV2Y(0.5));
+                } else {
+                    s.moveTo(uX(0.22), 0);
+                    s.lineTo(uX(0.015), 0);
+                    s.lineTo(uX(0.015), navV2Y(0.5));
+                    s.lineTo(uX(0.068), navV2Y(0.5));
+                    s.lineTo(uX(0.068), navWallH);
+                    s.lineTo(uX(0.22), navWallH);
                 }
+                s.closePath();
+                const geo = normalizeNavWallUVs(new THREE.ShapeGeometry(s));
+                r1DisposableAssets.push(geo);
+                const mesh = new THREE.Mesh(geo, navAlcoveMat);
+                mesh.position.z = 0.064;
+                navWallGroup.add(mesh);
+            };
+            buildAlcoveSide(false);
+            buildAlcoveSide(true);
+
+            // 4. Sculpted Dark S-Curve Feature Wall + Concealed Backlit Warm-Gold LED Rim Tubes
+            const navOuterLeftPts = getNavonmeshOuterLeftCurvePoints(26);
+            const navInnerLeftPts = getNavonmeshInnerLeftCurvePoints(22);
+
+            const outerWingShape = new THREE.Shape();
+            // Trace left outer S-curve top-to-bottom (v: 1 -> 0)
+            navOuterLeftPts.forEach(([u, v], idx) => {
+                const px = navU2X(u);
+                const py = navV2Y(v);
+                if (idx === 0) outerWingShape.moveTo(px, py);
+                else outerWingShape.lineTo(px, py);
             });
-            consoleFlutesInst.instanceMatrix.needsUpdate = true;
-            backBenchGroup.add(consoleFlutesInst);
+            // Across floor to right outer foot, then up right outer S-curve bottom-to-top (v: 0 -> 1)
+            for (let i = navOuterLeftPts.length - 1; i >= 0; i--) {
+                const [u, v] = navOuterLeftPts[i];
+                outerWingShape.lineTo(navU2X(1 - u), navV2Y(v));
+            }
+            outerWingShape.closePath();
 
-            // 4. Overhanging Beveled Polished Calacatta Cream-Marble Counter Top Slab + Brushed-Gold Lip Collar
-            const benchMarbleTop = new THREE.Mesh(
-                new THREE.BoxGeometry(6.04, 0.054, 0.70),
-                r1ConsoleMarbleTopMat
-            );
-            benchMarbleTop.position.set(0, 0.548, 0.01);
-            backBenchGroup.add(benchMarbleTop);
-
-            const benchTopBevelGold = new THREE.Mesh(
-                new THREE.BoxGeometry(6.06, 0.014, 0.715),
-                r1CeilGoldTrimMat
-            );
-            benchTopBevelGold.position.set(0, 0.522, 0.01);
-            backBenchGroup.add(benchTopBevelGold);
-
-            // 5. Three Built-In Brushed-Gold Collared Planter Troughs + Backlit Tropical Botanicals
-            [-1.7, 0, 1.7].forEach((bx, idx) => {
-                // Sculpted raised brushed-gold collar framing each recessed soil bed on the marble counter
-                const troughW = 0.96;
-                const troughD = 0.44;
-                const rimH = 0.026;
-                const rimT = 0.024;
-                const rimY = 0.586;
-
-                const rimFront = new THREE.Mesh(new THREE.BoxGeometry(troughW, rimH, rimT), r1CeilGoldTrimMat);
-                rimFront.position.set(bx, rimY, troughD / 2);
-                backBenchGroup.add(rimFront);
-
-                const rimBack = new THREE.Mesh(new THREE.BoxGeometry(troughW, rimH, rimT), r1CeilGoldTrimMat);
-                rimBack.position.set(bx, rimY, -troughD / 2);
-                backBenchGroup.add(rimBack);
-
-                [-troughW / 2, troughW / 2].forEach((rx) => {
-                    const rimSide = new THREE.Mesh(new THREE.BoxGeometry(rimT, rimH, troughD + rimT), r1CeilGoldTrimMat);
-                    rimSide.position.set(bx + rx, rimY, 0);
-                    backBenchGroup.add(rimSide);
-                });
-
-                const troughSoil = new THREE.Mesh(new THREE.PlaneGeometry(troughW - 0.04, troughD - 0.04), r1SoilMat);
-                troughSoil.rotation.x = -Math.PI / 2;
-                troughSoil.position.set(bx, 0.580, 0);
-                backBenchGroup.add(troughSoil);
-
-                const pLed = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.016, 0.024), r1UplightBarMat);
-                pLed.position.set(bx, 0.592, -0.18);
-                backBenchGroup.add(pLed);
-
-                const pGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 1.24), r1UplightGlowMat);
-                pGlow.position.set(bx, 0.96, -0.355);
-                backBenchGroup.add(pGlow);
-
-                const plant = buildR1BroadLeafCluster(0.92, idx * 1.15 + 0.3);
-                plant.position.set(bx, 0.576, 0.01);
-                backBenchGroup.add(plant);
+            // Thick extruded matte charcoal architectural wing body (depth 0.11m floating proud of alcove!)
+            const outerWingBodyGeo = new THREE.ExtrudeGeometry(outerWingShape, {
+                depth: 0.105,
+                bevelEnabled: true,
+                bevelThickness: 0.011,
+                bevelSize: 0.011,
+                bevelSegments: 3,
+                curveSegments: 24,
             });
-            scene.add(backBenchGroup);
+            r1DisposableAssets.push(outerWingBodyGeo);
+            const outerWingBody = new THREE.Mesh(outerWingBodyGeo, navWingSideMat);
+            outerWingBody.position.z = 0.082;
+            navWallGroup.add(outerWingBody);
+
+            // Crisp UV-normalized 3200x1360 Navonmesh Exhibition Face flush on the extruded wing front
+            const outerWingFaceGeo = normalizeNavWallUVs(
+                new THREE.ShapeGeometry(outerWingShape)
+            );
+            r1DisposableAssets.push(outerWingFaceGeo);
+            const outerWingFace = new THREE.Mesh(outerWingFaceGeo, navFaceMat);
+            outerWingFace.position.z = 0.200;
+            navWallGroup.add(outerWingFace);
+
+            // 5. Raised 3D Sculptural Outer Curved Cheek Frame (steps 3.4cm forward around recessed inner panel!)
+            // Forms continuous beveled matte charcoal curved side wings + bottom apron framing the 5 events
+            const cheekFrameShape = new THREE.Shape();
+            navOuterLeftPts.forEach(([u, v], idx) => {
+                const px = navU2X(u);
+                const py = navV2Y(v);
+                if (idx === 0) cheekFrameShape.moveTo(px, py);
+                else cheekFrameShape.lineTo(px, py);
+            });
+            for (let i = navOuterLeftPts.length - 1; i >= 0; i--) {
+                const [u, v] = navOuterLeftPts[i];
+                cheekFrameShape.lineTo(navU2X(1 - u), navV2Y(v));
+            }
+            // Step inward across ceiling to right inner contour, trace down right inner -> across bottom -> up left inner
+            cheekFrameShape.lineTo(
+                navU2X(1 - navInnerLeftPts[0][0]),
+                navV2Y(navInnerLeftPts[0][1])
+            );
+            for (let i = 1; i < navInnerLeftPts.length; i++) {
+                const [u, v] = navInnerLeftPts[i];
+                cheekFrameShape.lineTo(navU2X(1 - u), navV2Y(v));
+            }
+            for (let i = navInnerLeftPts.length - 1; i >= 0; i--) {
+                const [u, v] = navInnerLeftPts[i];
+                cheekFrameShape.lineTo(navU2X(u), navV2Y(v));
+            }
+            cheekFrameShape.closePath();
+
+            const cheekFrameGeo = new THREE.ExtrudeGeometry(cheekFrameShape, {
+                depth: 0.026,
+                bevelEnabled: true,
+                bevelThickness: 0.008,
+                bevelSize: 0.008,
+                bevelSegments: 2,
+            });
+            r1DisposableAssets.push(cheekFrameGeo);
+            const cheekFrameMesh = new THREE.Mesh(cheekFrameGeo, navWingBezelMat);
+            cheekFrameMesh.position.z = 0.209;
+            navWallGroup.add(cheekFrameMesh);
+
+            // 6. Luminous Warm-Gold Curved Rim LED Tubes + Soft Backlit Halos + Cove Accent Strips
+            // Offset along the exact outward 2D curve normal so the glowing gold rim wraps 100%
+            // uninterrupted around both far-left and far-right mid-height rounded wing apexes!
+            [false, true].forEach((mirror) => {
+                const rawPts = navOuterLeftPts.map(([u, v]) => ({
+                    x: navU2X(mirror ? 1 - u : u),
+                    y: navV2Y(v),
+                }));
+                const buildOffsetCurve = (normalOffset) =>
+                    new THREE.CatmullRomCurve3(
+                        rawPts.map((pt, i) => {
+                            const prev = rawPts[Math.max(0, i - 1)];
+                            const next = rawPts[Math.min(rawPts.length - 1, i + 1)];
+                            const dx = next.x - prev.x;
+                            const dy = next.y - prev.y;
+                            const len = Math.hypot(dx, dy) || 1;
+                            // Left curve travels top->bottom (dy < 0), outward normal points left (-x): (dy, -dx)
+                            // Right mirrored curve travels top->bottom, outward normal points right (+x): (-dy, dx)
+                            const nx = (mirror ? -dy : dy) / len;
+                            const ny = (mirror ? dx : -dx) / len;
+                            return new THREE.Vector3(
+                                pt.x + nx * normalOffset,
+                                THREE.MathUtils.clamp(pt.y + ny * normalOffset, 0.008, navWallH - 0.008),
+                                0
+                            );
+                        })
+                    );
+
+                const rimCurve = buildOffsetCurve(0.015);
+                const haloCurve = buildOffsetCurve(0.024);
+                const ledCoreGeo = new THREE.TubeGeometry(rimCurve, 104, 0.014, 8, false);
+                const ledHaloGeo = new THREE.TubeGeometry(haloCurve, 84, 0.056, 8, false);
+                r1DisposableAssets.push(ledCoreGeo, ledHaloGeo);
+
+                // Crisp luminous warm-gold LED filament hugging the entire sculpted curved outer edge
+                const ledCore = new THREE.Mesh(ledCoreGeo, navLedCoreMat);
+                ledCore.position.z = 0.214;
+                navWallGroup.add(ledCore);
+
+                // Soft additive golden halo glowing outward from the floating curved wing edge
+                const ledHalo = new THREE.Mesh(ledHaloGeo, navLedHaloMat);
+                ledHalo.position.z = 0.168;
+                navWallGroup.add(ledHalo);
+
+                // Subtle warm recessed vertical glow line framing the outer edge of the lower alcove
+                const vEdgeX = navU2X(mirror ? 0.985 : 0.015);
+                const vEdgeH = navV2Y(0.490);
+                const vLedBar = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.012, vEdgeH, 0.010),
+                    navLedSoftMat
+                );
+                vLedBar.position.set(vEdgeX, vEdgeH / 2 + 0.010, 0.068);
+                navWallGroup.add(vLedBar);
+
+                // Lower alcove crisp horizontal floor cove LED strip (u = 0.015..0.160 / 0.840..0.985)
+                const hFloorStart = navU2X(mirror ? 0.840 : 0.015);
+                const hFloorEnd = navU2X(mirror ? 0.985 : 0.160);
+                const hFloorW = Math.abs(hFloorEnd - hFloorStart);
+                const hFloorLed = new THREE.Mesh(
+                    new THREE.BoxGeometry(hFloorW, 0.016, 0.016),
+                    navLedCoreMat
+                );
+                hFloorLed.position.set(
+                    (hFloorStart + hFloorEnd) / 2,
+                    0.012,
+                    0.072
+                );
+                navWallGroup.add(hFloorLed);
+            });
+
+            // Continuous warm ceiling linear cove LED strip running across top of the feature wall
+            const topCoveLed = new THREE.Mesh(
+                new THREE.BoxGeometry(12.48, 0.022, 0.024),
+                navLedCoreMat
+            );
+            topCoveLed.position.set(0, navWallH - 0.015, 0.115);
+            navWallGroup.add(topCoveLed);
+
+            const topCoveGlow = new THREE.Mesh(
+                new THREE.PlaneGeometry(12.48, 0.18),
+                navLedHaloMat
+            );
+            topCoveGlow.position.set(0, navWallH - 0.055, 0.092);
+            navWallGroup.add(topCoveGlow);
+
+            scene.add(navWallGroup);
+
+            // ========================================================================
+            // SCULPTURAL MODERN MATTE-CHARCOAL TRAPEZOIDAL BENCH / PODIUM
+            // Centered directly below "TOTAL PRIZE POOL ₹1,30,000+" (x = -2.90, z = -13.34)
+            // Features cantilevered beveled top deck, inward-sloping trapezoidal legs,
+            // glowing diagonal warm-gold LED strips (\____/), and luminous under-base cove glow!
+            // ========================================================================
+            const benchGroup = new THREE.Group();
+            benchGroup.position.set(navWallCX, 0, -13.34);
+
+            const benchTopHalfW = 2.80; // 5.60m total top width
+            const benchBotHalfW = 2.26; // 4.52m bottom footprint width
+            const benchH = 0.60;
+            const benchDeckH = 0.105;
+            const benchDepth = 0.72;
+            const legThick = 0.34;
+            const baseUndercutH = 0.055;
+
+            // 1. Sculpted Inverted-Trapezoid Outer Frame (Top cantilevered deck + two angled legs)
+            const benchFrameShape = new THREE.Shape();
+            benchFrameShape.moveTo(-benchTopHalfW, benchH);
+            benchFrameShape.lineTo(benchTopHalfW, benchH);
+            benchFrameShape.lineTo(benchBotHalfW, 0);
+            benchFrameShape.lineTo(benchBotHalfW - legThick, 0);
+            benchFrameShape.lineTo(
+                benchTopHalfW - legThick - 0.08,
+                benchH - benchDeckH
+            );
+            benchFrameShape.lineTo(
+                -(benchTopHalfW - legThick - 0.08),
+                benchH - benchDeckH
+            );
+            benchFrameShape.lineTo(-(benchBotHalfW - legThick), 0);
+            benchFrameShape.lineTo(-benchBotHalfW, 0);
+            benchFrameShape.closePath();
+
+            const benchFrameGeo = new THREE.ExtrudeGeometry(benchFrameShape, {
+                depth: benchDepth - 0.02,
+                bevelEnabled: true,
+                bevelThickness: 0.012,
+                bevelSize: 0.012,
+                bevelSegments: 3,
+            });
+            benchFrameGeo.translate(0, 0, -(benchDepth - 0.02) / 2);
+            r1DisposableAssets.push(benchFrameGeo);
+            const benchFrameMesh = new THREE.Mesh(benchFrameGeo, navBenchBodyMat);
+            benchGroup.add(benchFrameMesh);
+
+            // Subtle satin top deck cap plate catching warm overhead downlight pools (just like Image 1!)
+            const benchTopCap = new THREE.Mesh(
+                new THREE.BoxGeometry(benchTopHalfW * 2 - 0.04, 0.018, benchDepth - 0.02),
+                navBenchTopMat
+            );
+            benchTopCap.position.set(0, benchH + 0.008, 0);
+            benchGroup.add(benchTopCap);
+
+            // Soft twin warm spotlight reflection pools on top of the bench deck
+            [-1.12, 1.12].forEach((rx) => {
+                const topSheen = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.75, 0.44),
+                    navBenchFloorGlowMat
+                );
+                topSheen.rotation.x = -Math.PI / 2;
+                topSheen.position.set(rx, benchH + 0.020, 0.02);
+                benchGroup.add(topSheen);
+            });
+
+            // 2. Recessed Matte-Charcoal Inner Fascia Panel between the slanted legs (lifted for glowing bottom cove)
+            const recessTopHalfW = benchTopHalfW - legThick - 0.06;
+            const recessBotHalfW = benchBotHalfW - legThick + 0.04;
+            const recessShape = new THREE.Shape();
+            recessShape.moveTo(-recessTopHalfW, benchH - benchDeckH + 0.01);
+            recessShape.lineTo(recessTopHalfW, benchH - benchDeckH + 0.01);
+            recessShape.lineTo(recessBotHalfW, baseUndercutH + 0.075);
+            recessShape.lineTo(-recessBotHalfW, baseUndercutH + 0.075);
+            recessShape.closePath();
+
+            const recessGeo = new THREE.ExtrudeGeometry(recessShape, {
+                depth: benchDepth - 0.14,
+                bevelEnabled: false,
+            });
+            recessGeo.translate(0, 0, -(benchDepth - 0.14) / 2 - 0.02);
+            r1DisposableAssets.push(recessGeo);
+            const recessMesh = new THREE.Mesh(recessGeo, navBenchRecessMat);
+            benchGroup.add(recessMesh);
+
+            // 3. Signature Glowing Warm-Gold Trapezoidal LED Accent Strips (\____/)
+            const diagTopX = benchTopHalfW - legThick - 0.07; // 2.39
+            const diagBotX = benchBotHalfW - legThick - 0.01; // 1.91
+            const diagTopY = benchH - benchDeckH + 0.002; // 0.497
+            const diagBotY = 0.028;
+            const ledFrontZ = benchDepth / 2 - 0.002;
+
+            [-1, 1].forEach((side) => {
+                const diagCurve = new THREE.LineCurve3(
+                    new THREE.Vector3(side * diagTopX, diagTopY, ledFrontZ),
+                    new THREE.Vector3(side * diagBotX, diagBotY, ledFrontZ)
+                );
+                const diagCoreGeo = new THREE.TubeGeometry(diagCurve, 12, 0.011, 8, false);
+                const diagHaloGeo = new THREE.TubeGeometry(diagCurve, 12, 0.036, 8, false);
+                r1DisposableAssets.push(diagCoreGeo, diagHaloGeo);
+
+                benchGroup.add(new THREE.Mesh(diagCoreGeo, navLedCoreMat));
+                benchGroup.add(new THREE.Mesh(diagHaloGeo, navLedHaloMat));
+            });
+
+            // Bright recessed horizontal under-bench LED bar & warm golden cove cavity
+            const botBarW = diagBotX * 2 + 0.04;
+            const botLedBar = new THREE.Mesh(
+                new THREE.BoxGeometry(botBarW, 0.026, 0.032),
+                navLedCoreMat
+            );
+            botLedBar.position.set(0, 0.032, ledFrontZ - 0.06);
+            benchGroup.add(botLedBar);
+
+            const botCavityWash = new THREE.Mesh(
+                new THREE.PlaneGeometry(botBarW + 0.10, 0.135),
+                navBenchCavityGlowMat
+            );
+            botCavityWash.position.set(0, 0.068, ledFrontZ - 0.08);
+            benchGroup.add(botCavityWash);
+
+            // Warm golden floor light pool directly under & in front of the bench
+            const benchFloorGlow = new THREE.Mesh(
+                new THREE.PlaneGeometry(5.6, 1.35),
+                navBenchFloorGlowMat
+            );
+            benchFloorGlow.rotation.x = -Math.PI / 2;
+            benchFloorGlow.position.set(0, 0.014, 0.34);
+            benchGroup.add(benchFloorGlow);
+
+            scene.add(benchGroup);
 
             // ========================================================================
             // ROOM 1 BACK-RIGHT ARCHITECTURAL TROPHY SHOWCASE & SIMPLE BRONZE GEARS CORNER
@@ -8608,8 +9022,8 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                     const entryVestWeight = 1 - THREE.MathUtils.smoothstep(p, 0.105, 0.145);
                     setPoolLight(0, 0xffe6c4, 5.6, 14, 1.45, -6.6, 4.2, -9.8);
                     setPoolLight(1, 0xffe6c4, 5.6, 14, 1.45, -6.6, 4.2, -3.8);
-                    setPoolLight(2, 0xffe0b0, 4.8, 14, 1.45, -3.4, 3.9, -11.4);
-                    setPoolLight(3, 0xffe4b8, 3.8, 10, 1.35, -3.4, 1.85, -11.15);
+                    setPoolLight(2, 0xffe0b0, 4.8, 14, 1.45, -2.9, 3.9, -11.4);
+                    setPoolLight(3, 0xffe4b8, 3.8, 10, 1.35, -2.9, 1.85, -11.15);
                     setPoolLight(
                         4,
                         0xf7dcb8,
@@ -9114,8 +9528,11 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 camera.position.set(camSample.pos[0], camSample.pos[1], camSample.pos[2]);
 
                 const inEntryWallWeight = 1 - THREE.MathUtils.smoothstep(s.currentProgress, 0.098, 0.122);
+                const inNavonmeshWallWeight =
+                    THREE.MathUtils.smoothstep(s.currentProgress, 0.190, 0.205) *
+                    (1 - THREE.MathUtils.smoothstep(s.currentProgress, 0.222, 0.236));
                 const inRoom4Weight = THREE.MathUtils.smoothstep(s.currentProgress, 0.856, 0.870);
-                const tightWallWeight = Math.max(inEntryWallWeight, inRoom4Weight);
+                const tightWallWeight = Math.max(inEntryWallWeight, inNavonmeshWallWeight, inRoom4Weight);
                 const baseHalfTanV = Math.tan(THREE.MathUtils.degToRad(28));
                 const minTightAspect = 1.76;
                 const neededHalfTanV =
@@ -9130,8 +9547,9 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 }
 
                 const entryParallaxDamp = 1 - 0.58 * inEntryWallWeight;
+                const navWallParallaxDamp = 1 - 0.58 * inNavonmeshWallWeight;
                 const room4ParallaxDamp = 1 - 0.72 * THREE.MathUtils.smoothstep(s.currentProgress, 0.860, 0.872);
-                const parallaxDamp = Math.min(entryParallaxDamp, room4ParallaxDamp);
+                const parallaxDamp = Math.min(entryParallaxDamp, navWallParallaxDamp, room4ParallaxDamp);
                 const px = s.smoothMouseX * 0.42 * parallaxDamp;
                 const py = s.smoothMouseY * 0.24 * parallaxDamp;
                 lookTarget.set(camSample.look[0], camSample.look[1] + py, camSample.look[2]);
@@ -9403,339 +9821,341 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
 
                     {/* Left 76.5%: Dark Obsidian Hero Wall */}
                     <section className="tk27-hero-panel">
-                <div className="tk27-hero-inner">
-                    {/* Left Hero Copy + Decorative Copper PCB Traces + REGISTER NOW */}
-                    <div className="tk27-hero-left">
-                        <div className="tk27-hero-brand-lockup">
-                            <img
-                                src={navonmeshLogoImg}
-                                alt="Navonmesh'27 Logo"
-                                className="tk27-hero-logo"
-                            />
-                            <h1 className="tk27-hero-wordmark">NAVONMESH&apos;27</h1>
-                        </div>
-                        <p className="tk27-hero-desc">
-                            The 33rd edition of Asia&apos;s largest technical and entrepreneurial
-                            festival. A celebration of innovation, technology, and engineering
-                            excellence.
-                        </p>
-
-                        {/* Highlight Perks: Prize Pool & Free Accommodation */}
-                        <div className="tk27-hero-highlights">
-                            <div className="tk27-highlight-pill tk27-highlight-prize">
-                                <span className="tk27-highlight-dot" aria-hidden="true" />
-                                <span className="tk27-highlight-val">₹1.5 LAKH+</span>
-                                <span className="tk27-highlight-label">PRIZE POOL</span>
-                            </div>
-                            <div className="tk27-highlight-pill tk27-highlight-accom">
-                                <span className="tk27-highlight-dot" aria-hidden="true" />
-                                <span className="tk27-highlight-val">FREE</span>
-                                <span className="tk27-highlight-label">ACCOMMODATION</span>
-                            </div>
-                        </div>
-
-                        {/* Circuit Board Micro-Trace & IC Chip Decoration + Hero CTA Pills */}
-                        <div className="tk27-hero-cta-zone">
-                            <svg
-                                className="tk27-cta-pcb-svg"
-                                viewBox="0 0 460 150"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                                aria-hidden="true"
-                            >
-                                {/* Upper horizontal PCB trace leading to IC microchip */}
-                                <path
-                                    d="M0 58 H165 L188 35 H270"
-                                    stroke="rgba(212, 146, 78, 0.34)"
-                                    strokeWidth="1.2"
-                                />
-                                <path
-                                    d="M110 58 L132 82 H242 L262 62 H276"
-                                    stroke="rgba(212, 146, 78, 0.25)"
-                                    strokeWidth="1.1"
-                                />
-                                <path
-                                    d="M210 105 H285 L312 78 H345"
-                                    stroke="rgba(212, 146, 78, 0.22)"
-                                    strokeWidth="1.1"
-                                />
-                                <path
-                                    d="M20 132 H155 L176 112 H240"
-                                    stroke="rgba(212, 146, 78, 0.2)"
-                                    strokeWidth="1"
-                                />
-                                {/* Solder dots */}
-                                <circle cx="165" cy="58" r="2.2" fill="#d99752" fillOpacity="0.65" />
-                                <circle cx="132" cy="82" r="2.2" fill="#d99752" fillOpacity="0.55" />
-                                <circle cx="345" cy="78" r="2.6" stroke="#e4a964" strokeWidth="1.2" />
-                                <circle cx="240" cy="112" r="2.2" fill="#d99752" fillOpacity="0.5" />
-
-                                {/* Crisp Miniature IC Microchip (Exact detail from 00:00!) */}
-                                <g transform="translate(278, 16)">
-                                    <rect
-                                        x="6"
-                                        y="6"
-                                        width="28"
-                                        height="28"
-                                        rx="2"
-                                        stroke="rgba(232, 174, 112, 0.72)"
-                                        strokeWidth="1.3"
-                                        fill="rgba(18, 12, 6, 0.85)"
+                        <div className="tk27-hero-inner">
+                            {/* Left Hero Copy + Decorative Copper PCB Traces + REGISTER NOW */}
+                            <div className="tk27-hero-left">
+                                <div className="tk27-hero-brand-lockup">
+                                    <img
+                                        src={navonmeshLogoImg}
+                                        alt="Navonmesh'27 Logo"
+                                        className="tk27-hero-logo"
                                     />
-                                    <rect
-                                        x="13"
-                                        y="13"
-                                        width="14"
-                                        height="14"
-                                        rx="1"
-                                        stroke="rgba(232, 174, 112, 0.45)"
-                                        strokeWidth="1"
-                                    />
-                                    {/* IC Pins on all 4 sides */}
-                                    {[11, 16, 21, 26, 30].map((pos, idx) => (
-                                        <g key={idx}>
-                                            <line x1={pos} y1="0" x2={pos} y2="6" stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
-                                            <line x1={pos} y1="34" x2={pos} y2="40" stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
-                                            <line x1="0" y1={pos} x2="6" y2={pos} stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
-                                            <line x1="34" y1={pos} x2="40" y2={pos} stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
-                                        </g>
-                                    ))}
-                                </g>
-                            </svg>
+                                    <h1 className="tk27-hero-wordmark">NAVONMESH&apos;27</h1>
+                                </div>
+                                <p className="tk27-hero-desc">
+                                    The 33rd edition of Asia&apos;s largest technical and entrepreneurial
+                                    festival. A celebration of innovation, technology, and engineering
+                                    excellence.
+                                </p>
 
-                            <div className="tk27-hero-cta-group">
-                                <button
-                                    type="button"
-                                    className="tk27-hero-register-btn"
-                                    onClick={() => jumpToProgress(0.36)}
-                                >
-                                    <span className="tk27-btn-label">EXPLORE EVENTS</span>
-                                    <span className="tk27-btn-arrow-circle" aria-hidden="true">
-                                        →
-                                    </span>
-                                </button>
+                                {/* Highlight Perks: Prize Pool & Free Accommodation */}
+                                <div className="tk27-hero-highlights">
+                                    <div className="tk27-highlight-pill tk27-highlight-prize">
+                                        <span className="tk27-highlight-dot" aria-hidden="true" />
+                                        <span className="tk27-highlight-val">₹1.5 LAKH+</span>
+                                        <span className="tk27-highlight-label">PRIZE POOL</span>
+                                    </div>
+                                    <div className="tk27-highlight-pill tk27-highlight-accom">
+                                        <span className="tk27-highlight-dot" aria-hidden="true" />
+                                        <span className="tk27-highlight-val">FREE</span>
+                                        <span className="tk27-highlight-label">ACCOMMODATION</span>
+                                    </div>
+                                </div>
 
-                                <button
-                                    type="button"
-                                    className="tk27-hero-register-btn tk27-hero-cta-secondary"
-                                    onClick={() => handleAccommodation("hero")}
-                                >
-                                    <span className="tk27-btn-label">REGISTER ACCOMMODATION</span>
-                                    <span className="tk27-btn-arrow-circle" aria-hidden="true">
-                                        →
-                                    </span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    className="tk27-hero-register-btn tk27-hero-cta-secondary"
-                                    onClick={() => handleGallery("hero")}
-                                >
-                                    <span className="tk27-btn-label">EXPLORE GALLERY</span>
-                                    <span className="tk27-btn-arrow-circle" aria-hidden="true">
-                                        →
-                                    </span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right-Center of Hero Panel: Dense Symmetrical Golden PCB Circuit Tree */}
-                    <div className="tk27-hero-tree-col">
-                        <TechTreeCanvas activeRef={heroActiveRef} />
-                    </div>
-                </div>
-            </section>
-
-            {/* Right 23.5%: Grand Arched Entrance Doorway (zooms & opens to enter Room 1) */}
-            <aside
-                ref={doorStageRef}
-                className="tk27-hero-door-stage"
-                data-scrolling={initialMotion.isScrolling ? "true" : "false"}
-                onClick={() => jumpToProgress(0.088)}
-                role="button"
-                tabIndex={0}
-                aria-label="Scroll or click to open the door and visit Navonmesh"
-                onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        jumpToProgress(0.088);
-                    }
-                }}
-            >
-                {/* Solid dark architectural header lintel cleanly framing top-right navbar button */}
-                <div className="tk27-door-lintel" aria-hidden="true">
-                    <div className="tk27-door-cornice-bar" />
-                    <div className="tk27-door-overhead-wash" />
-                </div>
-
-                {/* Sculpted vertical architectural jambs flanking the doorway opening */}
-                <div className="tk27-door-jamb tk27-door-jamb--left" aria-hidden="true" />
-                <div className="tk27-door-jamb tk27-door-jamb--right" aria-hidden="true" />
-
-                {/* Polished dark stone & brushed-gold floor threshold sill */}
-                <div className="tk27-door-threshold" aria-hidden="true" />
-
-                {/* Transparent arched portal aperture — live gallery peeks through as the door opens */}
-                <div className="tk27-door-aperture">
-                    {/* Warm golden interior reveal light along opening seam */}
-                    <div
-                        ref={doorGlowRef}
-                        className="tk27-door-reveal-glow"
-                        style={{ "--door-spill": initialMotion.lightSpill.toFixed(3) }}
-                        aria-hidden="true"
-                    />
-
-                    {/* Exact mathematical elliptical arch spandrels & gilded arch trim */}
-                    <svg
-                        className="tk27-door-spandrels"
-                        viewBox="0 0 200 100"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                    >
-                        <defs>
-                            <linearGradient id="tk27DoorSpandrelBg" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#090605" />
-                                <stop offset="100%" stopColor="#120a07" />
-                            </linearGradient>
-                            <linearGradient id="tk27DoorArchGold" x1="0" y1="1" x2="1" y2="0">
-                                <stop offset="0%" stopColor="#8f5d28" />
-                                <stop offset="35%" stopColor="#e8be76" />
-                                <stop offset="50%" stopColor="#fff0c9" />
-                                <stop offset="65%" stopColor="#e8be76" />
-                                <stop offset="100%" stopColor="#8f5d28" />
-                            </linearGradient>
-                        </defs>
-                        <path
-                            d="M 0 0 H 200 V 100 A 100 100 0 0 0 0 100 Z"
-                            fill="url(#tk27DoorSpandrelBg)"
-                        />
-                        <path
-                            d="M 1 100 A 99 99 0 0 1 199 100"
-                            fill="none"
-                            stroke="url(#tk27DoorArchGold)"
-                            strokeWidth="2.2"
-                            vectorEffect="non-scaling-stroke"
-                        />
-                        <path
-                            d="M 6 100 A 94 94 0 0 1 194 100"
-                            fill="none"
-                            stroke="rgba(232, 184, 112, 0.28)"
-                            strokeWidth="1"
-                            vectorEffect="non-scaling-stroke"
-                        />
-                    </svg>
-
-                    {/* Gilded keystone crest centered at arch apex */}
-                    <div className="tk27-door-keystone" aria-hidden="true">
-                        <span className="tk27-door-keystone-gem" />
-                    </div>
-
-                    {/* Swinging Grand Luxury Walnut & Champagne-Gold Door Leaf */}
-                    <div
-                        ref={doorLeafRef}
-                        className="tk27-door-leaf"
-                        style={{
-                            "--door-scroll-deg": `${initialMotion.doorRotateY.toFixed(2)}deg`,
-                            opacity: initialMotion.doorLeafOpacity,
-                        }}
-                    >
-                        {/* 3D thickness edge visible as the leaf swings open */}
-                        <div className="tk27-door-edge-bevel" aria-hidden="true" />
-
-                        {/* Recessed architectural arched inlay frame, subtle gold shimmer & lower wainscoting panel */}
-                        <div className="tk27-door-inlay-frame" aria-hidden="true">
-                            <span className="tk27-door-sheen" />
-                        </div>
-                        <div className="tk27-door-mid-rail" aria-hidden="true" />
-                        <div className="tk27-door-lower-panel" aria-hidden="true" />
-
-                        {/* Subtle brushed-brass hinges on right pivot edge */}
-                        <span className="tk27-door-hinge tk27-door-hinge--top" aria-hidden="true" />
-                        <span className="tk27-door-hinge tk27-door-hinge--bottom" aria-hidden="true" />
-
-                        {/* Sculpted brushed-gold architectural door pull handle & lock plate on left stile */}
-                        <div className="tk27-door-handle" aria-hidden="true">
-                            <span className="tk27-door-handle-plate" />
-                            <span className="tk27-door-handle-grip" />
-                            <span className="tk27-door-handle-keyhole" />
-                        </div>
-
-                        {/* Typography & Invitational Copy Mounted Directly On The Door */}
-                        <div className="tk27-door-content">
-                            <div className="tk27-door-upper-group">
-                                <div className="tk27-door-top-block">
+                                {/* Circuit Board Micro-Trace & IC Chip Decoration + Countdown Timer + Hero CTA Pills */}
+                                <div className="tk27-hero-cta-zone">
                                     <svg
-                                        className="tk27-door-crest-svg"
-                                        viewBox="0 0 120 28"
+                                        className="tk27-cta-pcb-svg"
+                                        viewBox="0 0 460 150"
                                         fill="none"
                                         xmlns="http://www.w3.org/2000/svg"
                                         aria-hidden="true"
                                     >
-                                        {/* Delicate PCB-inspired gilded architectural wings matching the hero circuit tree */}
-                                        <path d="M6 14 H36 L42 10" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
-                                        <path d="M18 14 L24 18 H38" stroke="rgba(232, 184, 112, 0.32)" strokeWidth="0.9" />
-                                        <circle cx="5" cy="14" r="1.8" fill="#f0c378" fillOpacity="0.9" />
-                                        <circle cx="38" cy="18" r="1.2" fill="#e8be76" fillOpacity="0.7" />
-
-                                        <path d="M114 14 H84 L78 10" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
-                                        <path d="M102 14 L96 18 H82" stroke="rgba(232, 184, 112, 0.32)" strokeWidth="0.9" />
-                                        <circle cx="115" cy="14" r="1.8" fill="#f0c378" fillOpacity="0.9" />
-                                        <circle cx="82" cy="18" r="1.2" fill="#e8be76" fillOpacity="0.7" />
-
-                                        {/* Center faceted royal double-diamond emblem */}
-                                        <polygon
-                                            points="60,2 72,14 60,26 48,14"
-                                            stroke="#f0c378"
-                                            strokeWidth="1.25"
-                                            fill="rgba(240, 195, 120, 0.08)"
+                                        {/* Upper horizontal PCB trace leading to IC microchip */}
+                                        <path
+                                            d="M0 58 H165 L188 35 H270"
+                                            stroke="rgba(212, 146, 78, 0.34)"
+                                            strokeWidth="1.2"
                                         />
-                                        <polygon
-                                            points="60,6.5 67.5,14 60,21.5 52.5,14"
-                                            stroke="rgba(255, 226, 168, 0.55)"
-                                            strokeWidth="0.8"
-                                            fill="rgba(240, 195, 120, 0.14)"
+                                        <path
+                                            d="M110 58 L132 82 H242 L262 62 H276"
+                                            stroke="rgba(212, 146, 78, 0.25)"
+                                            strokeWidth="1.1"
                                         />
-                                        <polygon points="60,10 64,14 60,18 56,14" fill="#ffe1a3" />
+                                        <path
+                                            d="M210 105 H285 L312 78 H345"
+                                            stroke="rgba(212, 146, 78, 0.22)"
+                                            strokeWidth="1.1"
+                                        />
+                                        <path
+                                            d="M20 132 H155 L176 112 H240"
+                                            stroke="rgba(212, 146, 78, 0.2)"
+                                            strokeWidth="1"
+                                        />
+                                        {/* Solder dots */}
+                                        <circle cx="165" cy="58" r="2.2" fill="#d99752" fillOpacity="0.65" />
+                                        <circle cx="132" cy="82" r="2.2" fill="#d99752" fillOpacity="0.55" />
+                                        <circle cx="345" cy="78" r="2.6" stroke="#e4a964" strokeWidth="1.2" />
+                                        <circle cx="240" cy="112" r="2.2" fill="#d99752" fillOpacity="0.5" />
+
+                                        {/* Crisp Miniature IC Microchip (Exact detail from 00:00!) */}
+                                        <g transform="translate(278, 16)">
+                                            <rect
+                                                x="6"
+                                                y="6"
+                                                width="28"
+                                                height="28"
+                                                rx="2"
+                                                stroke="rgba(232, 174, 112, 0.72)"
+                                                strokeWidth="1.3"
+                                                fill="rgba(18, 12, 6, 0.85)"
+                                            />
+                                            <rect
+                                                x="13"
+                                                y="13"
+                                                width="14"
+                                                height="14"
+                                                rx="1"
+                                                stroke="rgba(232, 174, 112, 0.45)"
+                                                strokeWidth="1"
+                                            />
+                                            {/* IC Pins on all 4 sides */}
+                                            {[11, 16, 21, 26, 30].map((pos, idx) => (
+                                                <g key={idx}>
+                                                    <line x1={pos} y1="0" x2={pos} y2="6" stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
+                                                    <line x1={pos} y1="34" x2={pos} y2="40" stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
+                                                    <line x1="0" y1={pos} x2="6" y2={pos} stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
+                                                    <line x1="34" y1={pos} x2="40" y2={pos} stroke="rgba(232, 174, 112, 0.65)" strokeWidth="1.1" />
+                                                </g>
+                                            ))}
+                                        </g>
                                     </svg>
-                                    <span className="tk27-door-eyebrow">NAVONMESH &apos;27 &bull; SSGMCE</span>
-                                </div>
 
-                                <div className="tk27-door-title-block">
-                                    <span className="tk27-door-lead">STEP INSIDE</span>
-                                    <h2 className="tk27-door-heading">NAVONMESH</h2>
-                                    <div className="tk27-door-divider" aria-hidden="true">
-                                        <span className="tk27-door-divider-line" />
-                                        <span className="tk27-door-divider-diamond" />
-                                        <span className="tk27-door-divider-line" />
+                                    <HeroCountdownTimer />
+
+                                    <div className="tk27-hero-cta-group">
+                                        <button
+                                            type="button"
+                                            className="tk27-hero-register-btn"
+                                            onClick={() => jumpToProgress(0.36)}
+                                        >
+                                            <span className="tk27-btn-label">EXPLORE EVENTS</span>
+                                            <span className="tk27-btn-arrow-circle" aria-hidden="true">
+                                                →
+                                            </span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="tk27-hero-register-btn tk27-hero-cta-secondary"
+                                            onClick={() => handleAccommodation("hero")}
+                                        >
+                                            <span className="tk27-btn-label">REGISTER ACCOMMODATION</span>
+                                            <span className="tk27-btn-arrow-circle" aria-hidden="true">
+                                                →
+                                            </span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="tk27-hero-register-btn tk27-hero-cta-secondary"
+                                            onClick={() => handleGallery("hero")}
+                                        >
+                                            <span className="tk27-btn-label">EXPLORE GALLERY</span>
+                                            <span className="tk27-btn-arrow-circle" aria-hidden="true">
+                                                →
+                                            </span>
+                                        </button>
                                     </div>
                                 </div>
-
-                                <div className="tk27-door-story-block">
-                                    <p className="tk27-door-story">
-                                        Beyond this doorway unfolds the living world of Navonmesh &mdash;
-                                        wander through grand halls of innovation, flagship competitions,
-                                        hands-on workshops, and timeless vision.
-                                    </p>
-                                    <span className="tk27-door-motto">
-                                        Where Bold Ideas Come Alive.
-                                    </span>
-                                </div>
                             </div>
 
-                            <div className="tk27-door-cta-block">
-                                <div className="tk27-door-scroll-icon" aria-hidden="true">
-                                    <span className="tk27-door-scroll-wheel" />
-                                </div>
-                                <span className="tk27-door-cta-kicker">SCROLL TO VISIT</span>
-                                <span className="tk27-door-cta-brand">NAVONMESH &apos;27</span>
-                                <div className="tk27-door-scan-line" aria-hidden="true" />
-                                <span className="tk27-door-cta-sub">OR CLICK TO OPEN</span>
+                            {/* Right-Center of Hero Panel: Dense Symmetrical Golden PCB Circuit Tree */}
+                            <div className="tk27-hero-tree-col">
+                                <TechTreeCanvas activeRef={heroActiveRef} />
                             </div>
                         </div>
-                    </div>
-                </div>
-            </aside>
+                    </section>
+
+                    {/* Right 23.5%: Grand Arched Entrance Doorway (zooms & opens to enter Room 1) */}
+                    <aside
+                        ref={doorStageRef}
+                        className="tk27-hero-door-stage"
+                        data-scrolling={initialMotion.isScrolling ? "true" : "false"}
+                        onClick={() => jumpToProgress(0.088)}
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Scroll or click to open the door and visit Navonmesh"
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                jumpToProgress(0.088);
+                            }
+                        }}
+                    >
+                        {/* Solid dark architectural header lintel cleanly framing top-right navbar button */}
+                        <div className="tk27-door-lintel" aria-hidden="true">
+                            <div className="tk27-door-cornice-bar" />
+                            <div className="tk27-door-overhead-wash" />
+                        </div>
+
+                        {/* Sculpted vertical architectural jambs flanking the doorway opening */}
+                        <div className="tk27-door-jamb tk27-door-jamb--left" aria-hidden="true" />
+                        <div className="tk27-door-jamb tk27-door-jamb--right" aria-hidden="true" />
+
+                        {/* Polished dark stone & brushed-gold floor threshold sill */}
+                        <div className="tk27-door-threshold" aria-hidden="true" />
+
+                        {/* Transparent arched portal aperture — live gallery peeks through as the door opens */}
+                        <div className="tk27-door-aperture">
+                            {/* Warm golden interior reveal light along opening seam */}
+                            <div
+                                ref={doorGlowRef}
+                                className="tk27-door-reveal-glow"
+                                style={{ "--door-spill": initialMotion.lightSpill.toFixed(3) }}
+                                aria-hidden="true"
+                            />
+
+                            {/* Exact mathematical elliptical arch spandrels & gilded arch trim */}
+                            <svg
+                                className="tk27-door-spandrels"
+                                viewBox="0 0 200 100"
+                                preserveAspectRatio="none"
+                                aria-hidden="true"
+                            >
+                                <defs>
+                                    <linearGradient id="tk27DoorSpandrelBg" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stopColor="#090605" />
+                                        <stop offset="100%" stopColor="#120a07" />
+                                    </linearGradient>
+                                    <linearGradient id="tk27DoorArchGold" x1="0" y1="1" x2="1" y2="0">
+                                        <stop offset="0%" stopColor="#8f5d28" />
+                                        <stop offset="35%" stopColor="#e8be76" />
+                                        <stop offset="50%" stopColor="#fff0c9" />
+                                        <stop offset="65%" stopColor="#e8be76" />
+                                        <stop offset="100%" stopColor="#8f5d28" />
+                                    </linearGradient>
+                                </defs>
+                                <path
+                                    d="M 0 0 H 200 V 100 A 100 100 0 0 0 0 100 Z"
+                                    fill="url(#tk27DoorSpandrelBg)"
+                                />
+                                <path
+                                    d="M 1 100 A 99 99 0 0 1 199 100"
+                                    fill="none"
+                                    stroke="url(#tk27DoorArchGold)"
+                                    strokeWidth="2.2"
+                                    vectorEffect="non-scaling-stroke"
+                                />
+                                <path
+                                    d="M 6 100 A 94 94 0 0 1 194 100"
+                                    fill="none"
+                                    stroke="rgba(232, 184, 112, 0.28)"
+                                    strokeWidth="1"
+                                    vectorEffect="non-scaling-stroke"
+                                />
+                            </svg>
+
+                            {/* Gilded keystone crest centered at arch apex */}
+                            <div className="tk27-door-keystone" aria-hidden="true">
+                                <span className="tk27-door-keystone-gem" />
+                            </div>
+
+                            {/* Swinging Grand Luxury Walnut & Champagne-Gold Door Leaf */}
+                            <div
+                                ref={doorLeafRef}
+                                className="tk27-door-leaf"
+                                style={{
+                                    "--door-scroll-deg": `${initialMotion.doorRotateY.toFixed(2)}deg`,
+                                    opacity: initialMotion.doorLeafOpacity,
+                                }}
+                            >
+                                {/* 3D thickness edge visible as the leaf swings open */}
+                                <div className="tk27-door-edge-bevel" aria-hidden="true" />
+
+                                {/* Recessed architectural arched inlay frame, subtle gold shimmer & lower wainscoting panel */}
+                                <div className="tk27-door-inlay-frame" aria-hidden="true">
+                                    <span className="tk27-door-sheen" />
+                                </div>
+                                <div className="tk27-door-mid-rail" aria-hidden="true" />
+                                <div className="tk27-door-lower-panel" aria-hidden="true" />
+
+                                {/* Subtle brushed-brass hinges on right pivot edge */}
+                                <span className="tk27-door-hinge tk27-door-hinge--top" aria-hidden="true" />
+                                <span className="tk27-door-hinge tk27-door-hinge--bottom" aria-hidden="true" />
+
+                                {/* Sculpted brushed-gold architectural door pull handle & lock plate on left stile */}
+                                <div className="tk27-door-handle" aria-hidden="true">
+                                    <span className="tk27-door-handle-plate" />
+                                    <span className="tk27-door-handle-grip" />
+                                    <span className="tk27-door-handle-keyhole" />
+                                </div>
+
+                                {/* Typography & Invitational Copy Mounted Directly On The Door */}
+                                <div className="tk27-door-content">
+                                    <div className="tk27-door-upper-group">
+                                        <div className="tk27-door-top-block">
+                                            <svg
+                                                className="tk27-door-crest-svg"
+                                                viewBox="0 0 120 28"
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                aria-hidden="true"
+                                            >
+                                                {/* Delicate PCB-inspired gilded architectural wings matching the hero circuit tree */}
+                                                <path d="M6 14 H36 L42 10" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
+                                                <path d="M18 14 L24 18 H38" stroke="rgba(232, 184, 112, 0.32)" strokeWidth="0.9" />
+                                                <circle cx="5" cy="14" r="1.8" fill="#f0c378" fillOpacity="0.9" />
+                                                <circle cx="38" cy="18" r="1.2" fill="#e8be76" fillOpacity="0.7" />
+
+                                                <path d="M114 14 H84 L78 10" stroke="rgba(232, 184, 112, 0.55)" strokeWidth="1" />
+                                                <path d="M102 14 L96 18 H82" stroke="rgba(232, 184, 112, 0.32)" strokeWidth="0.9" />
+                                                <circle cx="115" cy="14" r="1.8" fill="#f0c378" fillOpacity="0.9" />
+                                                <circle cx="82" cy="18" r="1.2" fill="#e8be76" fillOpacity="0.7" />
+
+                                                {/* Center faceted royal double-diamond emblem */}
+                                                <polygon
+                                                    points="60,2 72,14 60,26 48,14"
+                                                    stroke="#f0c378"
+                                                    strokeWidth="1.25"
+                                                    fill="rgba(240, 195, 120, 0.08)"
+                                                />
+                                                <polygon
+                                                    points="60,6.5 67.5,14 60,21.5 52.5,14"
+                                                    stroke="rgba(255, 226, 168, 0.55)"
+                                                    strokeWidth="0.8"
+                                                    fill="rgba(240, 195, 120, 0.14)"
+                                                />
+                                                <polygon points="60,10 64,14 60,18 56,14" fill="#ffe1a3" />
+                                            </svg>
+                                            <span className="tk27-door-eyebrow">NAVONMESH &apos;27 &bull; SSGMCE</span>
+                                        </div>
+
+                                        <div className="tk27-door-title-block">
+                                            <span className="tk27-door-lead">STEP INSIDE</span>
+                                            <h2 className="tk27-door-heading">NAVONMESH</h2>
+                                            <div className="tk27-door-divider" aria-hidden="true">
+                                                <span className="tk27-door-divider-line" />
+                                                <span className="tk27-door-divider-diamond" />
+                                                <span className="tk27-door-divider-line" />
+                                            </div>
+                                        </div>
+
+                                        <div className="tk27-door-story-block">
+                                            <p className="tk27-door-story">
+                                                Beyond this doorway unfolds the living world of Navonmesh &mdash;
+                                                wander through grand halls of innovation, flagship competitions,
+                                                hands-on workshops, and timeless vision.
+                                            </p>
+                                            <span className="tk27-door-motto">
+                                                Where Bold Ideas Come Alive.
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="tk27-door-cta-block">
+                                        <div className="tk27-door-scroll-icon" aria-hidden="true">
+                                            <span className="tk27-door-scroll-wheel" />
+                                        </div>
+                                        <span className="tk27-door-cta-kicker">SCROLL TO VISIT</span>
+                                        <span className="tk27-door-cta-brand">NAVONMESH &apos;27</span>
+                                        <div className="tk27-door-scan-line" aria-hidden="true" />
+                                        <span className="tk27-door-cta-sub">OR CLICK TO OPEN</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
                 </div>
             </div>
 

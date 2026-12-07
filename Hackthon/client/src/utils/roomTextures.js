@@ -29,7 +29,6 @@ import ajinkyaImg from "../assets/ajinkya.png";
 import prarthnaImg from "../assets/prarthna.jpeg";
 import chakradharImg from "../assets/chakradhar.png";
 import hanzalaImg from "../assets/hanzala_khan.png";
-import ashishImg from "../assets/ashishIngle.png";
 import omKondeImg from "../assets/om_konde_latest.png";
 import shrinitImg from "../assets/shrinit_latest.png";
 import sushantAkhareImg from "../assets/sushant_akhare.png";
@@ -173,30 +172,28 @@ export const DEFAULT_CENTER_WALL_STAFF = {
 };
 
 export const DEFAULT_LEFT_WALL_CORE_TEAM = {
-  // Unified Executive Council (17 members: 6 + 6 + 5)
-  // Rutuja Deshmukh & Atharva Tayade -> Institute Coordinator; Nihal Kankal -> Executive Head
+  // Unified Executive Council (16 members: 6 + 5 + 5)
   row1: [
     { name: "Rutuja Deshmukh", role: "Institute Coordinator", image: rutujaImg },
     { name: "Atharva Tayade", role: "Institute Coordinator", image: atharvaTayadeImg },
     { name: "Nihal Kankal", role: "Executive Head", image: nihalImg },
-    { name: "Vedant Darokar", role: "Executive Council", image: vedantImg },
+    { name: "Vedant Darokar", role: "Executive Head", image: vedantImg },
     { name: "Abhishek Kanherkar", role: "Executive Council", image: abhishekImg },
-    { name: "Sanskruti Kakade", role: "Executive Council", image: sanskrutiImg },
+    { name: "Sanskruti Kakade", role: "Decoration and Management Head", image: sanskrutiImg },
   ],
   row2: [
-    { name: "Shrinit Chavan", role: "Executive Council", image: shrinitImg },
-    { name: "Gayatri Rode", role: "Executive Council", image: rutujaImg },
-    { name: "Krushna Kokate", role: "Executive Council", image: krushnaImg },
-    { name: "Tanmay Kurhekar", role: "Executive Council", image: tanmayImg },
-    { name: "Ajinkya Surange", role: "Executive Council", image: ajinkyaImg },
-    { name: "Prarthna Kale", role: "Executive Council", image: prarthnaImg },
+    { name: "Shrinit Chavan", role: "Coordinators President", image: shrinitImg },
+    { name: "Gayatri Rode", role: "Srijan Head", image: rutujaImg },
+    { name: "Om Konde", role: "Srijan Head", image: omKondeImg },
+    { name: "Krushna Kokate", role: "Ankur Head", image: krushnaImg },
+    { name: "Tanmay Kurhekar", role: "Udbhav Head", image: tanmayImg },
   ],
   row3: [
-    { name: "Chakradhar Mahale", role: "Executive Council", image: chakradharImg },
-    { name: "Hanzala Khan", role: "Executive Council", image: hanzalaImg },
-    { name: "Ashish Ingle", role: "Executive Council", image: ashishImg },
-    { name: "Om Konde", role: "Executive Council", image: omKondeImg },
-    { name: "Sushant Akhare", role: "Executive Council", image: sushantAkhareImg },
+    { name: "Ajinkya Surange", role: "Accommodation and Logistics Head", image: ajinkyaImg },
+    { name: "Prarthna Kale", role: "Documentation Head", image: prarthnaImg },
+    { name: "Chakradhar Mahale", role: "Treasurer", image: chakradharImg },
+    { name: "Hanzala Khan", role: "Logistics", image: hanzalaImg },
+    { name: "Sushant Akhare", role: "Kalaspandan Head", image: sushantAkhareImg },
   ],
 };
 
@@ -237,6 +234,204 @@ function finalizeCanvasTexture(canvas, repeatX = 1, repeatY = 1) {
     tex.repeat.set(repeatX, repeatY);
   }
   tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Helper: render a standalone 3D emblem/logo texture with custom high-quality
+ * browser-downsampled power-of-two mipmaps (eliminates GPU box-filter blur),
+ * interior-only unsharp contrast enhancement, and optional dark-wall edge/caption lift.
+ */
+export function createCrispLogoTexture(
+  logoSrc,
+  {
+    baseSize = 1024,
+    padRatio = 0.06,
+    sharpen = 0.45,
+    keylineAlpha = 0,
+    bottomCaptionColor = null,
+    shadowAlpha = 0.46,
+    shadowBlur = 14,
+    shadowOffsetY = 6,
+    anisotropy = 16,
+  } = {}
+) {
+  const mipSizes = [];
+  for (let s = baseSize; s >= 1; s = s >> 1) {
+    mipSizes.push(s);
+  }
+
+  const mipCanvases = mipSizes.map((s) => {
+    const c = document.createElement("canvas");
+    c.width = s;
+    c.height = s;
+    return c;
+  });
+
+  const tex = new THREE.CanvasTexture(mipCanvases[0]);
+  tex.mipmaps = mipCanvases;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = anisotropy;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+
+  const applyInteriorSharpen = (ctx, size, amount) => {
+    if (amount <= 0 || size < 128) return;
+    const imgData = ctx.getImageData(0, 0, size, size);
+    const src = imgData.data;
+    const out = new Uint8ClampedArray(src);
+    const stride = size * 4;
+    for (let y = 1; y < size - 1; y++) {
+      const rowOffset = y * stride;
+      for (let x = 1; x < size - 1; x++) {
+        const i = rowOffset + x * 4;
+        if (src[i + 3] < 210) continue;
+        const iL = i - 4;
+        const iR = i + 4;
+        const iU = i - stride;
+        const iD = i + stride;
+        if (
+          src[iL + 3] < 210 ||
+          src[iR + 3] < 210 ||
+          src[iU + 3] < 210 ||
+          src[iD + 3] < 210
+        ) {
+          continue;
+        }
+        for (let c = 0; c < 3; c++) {
+          const avg =
+            (src[iL + c] + src[iR + c] + src[iU + c] + src[iD + c]) * 0.25;
+          out[i + c] = src[i + c] + (src[i + c] - avg) * amount;
+        }
+      }
+    }
+    imgData.data.set(out);
+    ctx.putImageData(imgData, 0, 0);
+  };
+
+  // Draws ONLY the blurred shadow/halo (image shifted off-canvas) so foreground anti-aliased edges never thicken
+  const drawPureShadowBehind = (
+    targetCtx,
+    srcImg,
+    x,
+    y,
+    w,
+    h,
+    color,
+    blur,
+    offX,
+    offY
+  ) => {
+    const shift = targetCtx.canvas.width * 4;
+    targetCtx.save();
+    targetCtx.globalCompositeOperation = "destination-over";
+    targetCtx.shadowColor = color;
+    targetCtx.shadowBlur = blur;
+    targetCtx.shadowOffsetX = shift + offX;
+    targetCtx.shadowOffsetY = offY;
+    targetCtx.drawImage(srcImg, x - shift, y, w, h);
+    targetCtx.restore();
+  };
+
+  const renderMipLevel = (img, targetCanvas, size, levelIdx) => {
+    const ctx = targetCanvas.getContext("2d");
+    ctx.clearRect(0, 0, size, size);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    const pad = size * padRatio;
+    const drawW = size - pad * 2;
+    const drawH = size - pad * 2;
+
+    // 1. Crisp foreground logo pass (drawn ONCE onto isolated canvas for interior-only unsharp mask)
+    const fgCanvas = document.createElement("canvas");
+    fgCanvas.width = size;
+    fgCanvas.height = size;
+    const fgCtx = fgCanvas.getContext("2d");
+    fgCtx.imageSmoothingEnabled = true;
+    fgCtx.imageSmoothingQuality = "high";
+    fgCtx.drawImage(img, pad, pad, drawW, drawH);
+
+    // Optional clean dark-wall recoloring strictly for the detached bottom caption ("EST.1983", y >= 94.4%)
+    if (bottomCaptionColor && size >= 64) {
+      const stripY = pad + drawH * 0.944;
+      fgCtx.save();
+      fgCtx.beginPath();
+      fgCtx.rect(0, stripY, size, size - stripY);
+      fgCtx.clip();
+      fgCtx.globalCompositeOperation = "source-atop";
+      fgCtx.fillStyle = bottomCaptionColor;
+      fgCtx.fillRect(0, stripY, size, size - stripY);
+      fgCtx.restore();
+    }
+
+    if (size <= 64) {
+      ctx.drawImage(fgCanvas, 0, 0);
+      return;
+    }
+
+    const levelSharpen =
+      levelIdx === 0
+        ? sharpen * 0.65
+        : levelIdx === 1
+          ? sharpen
+          : levelIdx === 2
+            ? sharpen * 0.95
+            : sharpen * 0.55;
+    applyInteriorSharpen(fgCtx, size, levelSharpen);
+
+    ctx.drawImage(fgCanvas, 0, 0);
+
+    const scale = size / baseSize;
+
+    // 2. Optional tight subtle warm-ivory keyline strictly behind dark crest silhouette
+    if (keylineAlpha > 0) {
+      drawPureShadowBehind(
+        ctx,
+        img,
+        pad,
+        pad,
+        drawW,
+        drawH,
+        `rgba(244, 232, 212, ${keylineAlpha})`,
+        Math.max(1, 5.0 * scale),
+        0,
+        0
+      );
+    }
+
+    // 3. Soft dark drop shadow strictly behind everything for grounded architectural depth
+    if (shadowAlpha > 0) {
+      drawPureShadowBehind(
+        ctx,
+        img,
+        pad,
+        pad,
+        drawW,
+        drawH,
+        `rgba(0, 0, 0, ${shadowAlpha})`,
+        Math.max(1, shadowBlur * scale),
+        0,
+        shadowOffsetY * scale
+      );
+    }
+  };
+
+  const paintAllMips = (img) => {
+    mipCanvases.forEach((canvas, idx) => {
+      renderMipLevel(img, canvas, mipSizes[idx], idx);
+    });
+    tex.needsUpdate = true;
+  };
+
+  if (logoSrc) {
+    loadImageCached(logoSrc, (img) => {
+      paintAllMips(img);
+    });
+  }
+
   return tex;
 }
 
@@ -1072,34 +1267,19 @@ export function createChapter1IntroTexture(logoSrc = null) {
 
     // 3. Top-Center SSGMCE Official College Emblem (clean, refined presentation with natural soft shadow)
     if (loadedLogo) {
-      const logoH = h * 0.19;
+      const logoH = h * 0.21;
       const ratio = loadedLogo.width / Math.max(1, loadedLogo.height);
       const logoW = logoH * ratio;
       const logoX = cx - logoW / 2;
-      const logoY = h * 0.072;
-
-      // Subtle soft tonal lift behind dark navy crest rings so detail stays crisp without any glaring halo
-      const crestLift = ctx.createRadialGradient(
-        cx,
-        logoY + logoH * 0.5,
-        24,
-        cx,
-        logoY + logoH * 0.5,
-        logoW * 0.6
-      );
-      crestLift.addColorStop(0.0, "rgba(246, 232, 212, 0.14)");
-      crestLift.addColorStop(0.55, "rgba(232, 206, 172, 0.05)");
-      crestLift.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-      ctx.fillStyle = crestLift;
-      ctx.beginPath();
-      ctx.arc(cx, logoY + logoH * 0.5, logoW * 0.6, 0, Math.PI * 2);
-      ctx.fill();
+      const logoY = h * 0.064;
 
       ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = 14;
       ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 8;
+      ctx.shadowOffsetY = 6;
       ctx.drawImage(loadedLogo, logoX, logoY, logoW, logoH);
       ctx.restore();
     }
@@ -1520,7 +1700,8 @@ export function createRoom1NavonmeshAlcoveTexture() {
  */
 export function createRoom1GravityWallTexture(
   collegeLogoSrc = null,
-  navonmeshLogoSrc = null
+  navonmeshLogoSrc = null,
+  { renderLogosInWall = true } = {}
 ) {
   const w = 3200;
   const h = 1360;
@@ -1555,43 +1736,43 @@ export function createRoom1GravityWallTexture(
       ctx.fillRect(gx, gy, 2, 2);
     }
 
-    // 2. Overhead warm golden architectural spotlight cones + ceiling linear cove bounce
-    const topCoveWash = ctx.createLinearGradient(0, 0, 0, h * 0.14);
-    topCoveWash.addColorStop(0.0, "rgba(255, 224, 174, 0.24)");
-    topCoveWash.addColorStop(0.42, "rgba(222, 164, 96, 0.08)");
+    // 2. Restrained, softly dimmed overhead architectural lighting (keeps header & both logos calm and glare-free)
+    const topCoveWash = ctx.createLinearGradient(0, 0, 0, h * 0.085);
+    topCoveWash.addColorStop(0.0, "rgba(255, 224, 174, 0.055)");
+    topCoveWash.addColorStop(0.45, "rgba(222, 164, 96, 0.018)");
     topCoveWash.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
     ctx.fillStyle = topCoveWash;
-    ctx.fillRect(0, 0, w, h * 0.14);
+    ctx.fillRect(0, 0, w, h * 0.085);
 
-    // Three warm ceiling downlight scallops (aligned symmetrically at u = 0.22, 0.50, 0.78)
+    // Three gentle, low-glare ceiling downlight scallops (softened so neither top logo is washed out)
     [
-      { x: w * 0.22, r: h * 0.72, a0: 0.34, a1: 0.15 },
-      { x: w * 0.50, r: h * 0.82, a0: 0.42, a1: 0.19 },
-      { x: w * 0.78, r: h * 0.72, a0: 0.34, a1: 0.15 },
+      { x: w * 0.22, r: h * 0.54, a0: 0.065, a1: 0.026 },
+      { x: w * 0.50, r: h * 0.62, a0: 0.085, a1: 0.034 },
+      { x: w * 0.78, r: h * 0.54, a0: 0.065, a1: 0.026 },
     ].forEach(({ x, r, a0, a1 }) => {
       const cone = ctx.createRadialGradient(x, -45, 24, x, h * 0.18, r);
       cone.addColorStop(0.0, `rgba(255, 222, 166, ${a0})`);
       cone.addColorStop(0.32, `rgba(226, 164, 88, ${a1})`);
-      cone.addColorStop(0.68, "rgba(146, 90, 38, 0.055)");
+      cone.addColorStop(0.68, "rgba(146, 90, 38, 0.010)");
       cone.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
       ctx.fillStyle = cone;
       ctx.fillRect(0, 0, w, h);
     });
 
-    // Broad warm ambient museum center bloom behind events & hero prize pool
+    // Broad warm ambient museum center bloom focused on the 5 event columns & hero prize pool (not the top logos)
     const centerGlow = ctx.createRadialGradient(
       w * 0.5,
-      h * 0.48,
+      h * 0.58,
       60,
       w * 0.5,
-      h * 0.48,
-      w * 0.44
+      h * 0.58,
+      w * 0.40
     );
-    centerGlow.addColorStop(0.0, "rgba(246, 192, 114, 0.14)");
-    centerGlow.addColorStop(0.55, "rgba(192, 130, 62, 0.055)");
+    centerGlow.addColorStop(0.0, "rgba(246, 192, 114, 0.11)");
+    centerGlow.addColorStop(0.55, "rgba(192, 130, 62, 0.040)");
     centerGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
     ctx.fillStyle = centerGlow;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, h * 0.20, w, h * 0.80);
 
     // Soft warm glow cast behind & below the bench base
     const bottomGlow = ctx.createRadialGradient(
@@ -1730,50 +1911,37 @@ export function createRoom1GravityWallTexture(
     // --- 4A. LEFT HEADER: Official SSGMCE College Logo + 3-Line Institution Name ---
     const collegeLogoCX = 842;
     const collegeLogoCY = 186;
-    if (loadedCollegeLogo) {
-      const logoH = 186;
-      const aspect =
-        loadedCollegeLogo.width / Math.max(1, loadedCollegeLogo.height);
-      const logoW = logoH * aspect;
+    if (renderLogosInWall) {
+      if (loadedCollegeLogo) {
+        const logoH = 186;
+        const aspect =
+          loadedCollegeLogo.width / Math.max(1, loadedCollegeLogo.height);
+        const logoW = logoH * aspect;
 
-      // Soft warm radial champagne lift behind the dark navy crest so every detail stays crystal-clear
-      const crestLift = ctx.createRadialGradient(
-        collegeLogoCX,
-        collegeLogoCY,
-        14,
-        collegeLogoCX,
-        collegeLogoCY,
-        logoW * 0.64
-      );
-      crestLift.addColorStop(0.0, "rgba(255, 232, 188, 0.28)");
-      crestLift.addColorStop(0.55, "rgba(238, 196, 134, 0.11)");
-      crestLift.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-      ctx.fillStyle = crestLift;
-      ctx.beginPath();
-      ctx.arc(collegeLogoCX, collegeLogoCY, logoW * 0.64, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 5;
-      ctx.drawImage(
-        loadedCollegeLogo,
-        collegeLogoCX - logoW / 2,
-        collegeLogoCY - logoH / 2,
-        logoW,
-        logoH
-      );
-      ctx.restore();
-    } else {
-      // Graceful golden crest placeholder if image not yet decoded
-      ctx.save();
-      ctx.strokeStyle = "#e6c07c";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(collegeLogoCX, collegeLogoCY, 68, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 4;
+        ctx.drawImage(
+          loadedCollegeLogo,
+          collegeLogoCX - logoW / 2,
+          collegeLogoCY - logoH / 2,
+          logoW,
+          logoH
+        );
+        ctx.restore();
+      } else {
+        // Graceful golden crest placeholder if image not yet decoded
+        ctx.save();
+        ctx.strokeStyle = "#e6c07c";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(collegeLogoCX, collegeLogoCY, 68, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // 3-Line College Name directly beside the logo (EXACT Image 1 phrasing & rhythm)
@@ -1781,8 +1949,8 @@ export function createRoom1GravityWallTexture(
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.font = '500 26px "Montserrat", "Space Grotesk", "Inter", sans-serif';
-    ctx.fillStyle = "#ebd7b4";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.fillStyle = "#dfd0b6";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
     ctx.shadowBlur = 8;
     const collegeTextX = 984;
     drawTrackedLeft("SHRI SANT GAJANAN", collegeTextX, 152, 1.5);
@@ -1792,42 +1960,32 @@ export function createRoom1GravityWallTexture(
 
     // --- 4B. RIGHT HEADER: Official Navonmesh Logo + Tagline ---
     const navonmeshCX = 2022;
-    if (loadedNavonmeshLogo) {
-      const nLogoH = 186;
-      const nAspect =
-        loadedNavonmeshLogo.width / Math.max(1, loadedNavonmeshLogo.height);
-      const nLogoW = Math.min(525, nLogoH * nAspect);
-      const drawH = nLogoW / Math.max(0.1, nAspect);
-      const nX = navonmeshCX - nLogoW / 2;
-      const nY = 52 + (182 - drawH) * 0.5;
+    if (renderLogosInWall) {
+      if (loadedNavonmeshLogo) {
+        const nLogoH = 186;
+        const nAspect =
+          loadedNavonmeshLogo.width / Math.max(1, loadedNavonmeshLogo.height);
+        const nLogoW = Math.min(525, nLogoH * nAspect);
+        const drawH = nLogoW / Math.max(0.1, nAspect);
+        const nX = navonmeshCX - nLogoW / 2;
+        const nY = 52 + (182 - drawH) * 0.5;
 
-      // Subtle warm golden aura behind official Navonmesh emblem
-      const navGlow = ctx.createRadialGradient(
-        navonmeshCX,
-        nY + drawH * 0.5,
-        18,
-        navonmeshCX,
-        nY + drawH * 0.5,
-        nLogoW * 0.56
-      );
-      navGlow.addColorStop(0.0, "rgba(255, 222, 162, 0.16)");
-      navGlow.addColorStop(0.6, "rgba(232, 174, 96, 0.05)");
-      navGlow.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-      ctx.fillStyle = navGlow;
-      ctx.fillRect(nX - 60, nY - 30, nLogoW + 120, drawH + 60);
-
-      ctx.save();
-      ctx.shadowColor = "rgba(255, 212, 138, 0.32)";
-      ctx.shadowBlur = 18;
-      ctx.drawImage(loadedNavonmeshLogo, nX, nY, nLogoW, drawH);
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.textAlign = "left";
-      ctx.font = '700 66px "Montserrat", "Space Grotesk", sans-serif';
-      ctx.fillStyle = makeGoldTextGrad(120, 200, true);
-      drawTrackedCenter("NAVONMESH", navonmeshCX, 198, 9.0);
-      ctx.restore();
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.drawImage(loadedNavonmeshLogo, nX, nY, nLogoW, drawH);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.font = '700 66px "Montserrat", "Space Grotesk", sans-serif';
+        ctx.fillStyle = makeGoldTextGrad(120, 200, true);
+        drawTrackedCenter("NAVONMESH", navonmeshCX, 198, 9.0);
+        ctx.restore();
+      }
     }
 
     // Tagline centered cleanly under the Navonmesh logo (EXACT Image 1 wording)
@@ -1835,7 +1993,7 @@ export function createRoom1GravityWallTexture(
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.font = '500 20px "Montserrat", "Space Grotesk", "Inter", sans-serif';
-    ctx.fillStyle = "#dcc090";
+    ctx.fillStyle = "#cfb488";
     ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
     ctx.shadowBlur = 6;
     drawTrackedCenter(

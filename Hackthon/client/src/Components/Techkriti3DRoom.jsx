@@ -17,6 +17,7 @@ import {
     createParquetFloorMaps,
     createWalnutFrameMaps,
     createChapter1IntroTexture,
+    createCrispLogoTexture,
     createRoom1PlasterWallTexture,
     createRoom1GravityWallTexture,
     createRoom1NavonmeshAlcoveTexture,
@@ -140,48 +141,6 @@ const portalHackathonPhotoImg = resolveTechkritiAsset("portal_hackathon_photo");
 
 // Room 3 Sanctuary — Photorealistic Studio Pink Rose Haar Garland
 const shrinePinkRoseHaarImg = resolveTechkritiAsset("shrine_pink_rose_haar");
-
-// ============================================================================
-// EXACT 6 FAQ ITEMS FROM refrence_video_01.mp4 (01:11 - 01:14)
-// ============================================================================
-const FAQ_ITEMS = [
-    {
-        num: "01",
-        question: "What is Techkriti?",
-        answer:
-            "Techkriti is the annual technical and entrepreneurial festival of IIT Kanpur, bringing together students, startups, and industry leaders through competitions, hackathons, workshops, exhibitions, entrepreneurship events, and tech-focused talks.",
-    },
-    {
-        num: "02",
-        question: "Who is eligible to interface with Techkriti '27?",
-        answer:
-            "Undergraduate, postgraduate, and doctoral students from recognized colleges and universities across India and abroad, as well as startup founders and high-school innovators for eligible tracks, can participate in Techkriti '27.",
-    },
-    {
-        num: "03",
-        question: "What are the official dates of Techkriti '27?",
-        answer:
-            "Techkriti '27 spans four unforgettable days at the IIT Kanpur campus in March 2027, featuring flagship summits, national competitions, overnight hackathons, and pro-nights.",
-    },
-    {
-        num: "04",
-        question: "Can I participate in multiple events?",
-        answer:
-            "Yes. Participants are welcome to register for and compete across multiple competitions, hackathons, workshops, and summits provided their individual event schedules do not overlap.",
-    },
-    {
-        num: "05",
-        question: "What is the Festival Pass fee and what does it include?",
-        answer:
-            "The Festival Pass grants access to campus exhibitions, flagship summits, keynote talks, cultural nights, and general competitions. Specialized workshops and campus accommodation are registered separately.",
-    },
-    {
-        num: "06",
-        question: "What is the payment process?",
-        answer:
-            "Sign in on the Techkriti '27 portal, choose your pass and desired events, and complete registration securely online via UPI, debit/credit card, or net banking to receive instant confirmation.",
-    },
-];
 
 // ============================================================================
 // PIECEWISE CAMERA KEYFRAMES — EXACT MATCH TO refrence_video_01.mp4 (00:00 -> 01:10)
@@ -1278,8 +1237,7 @@ function computeDiscreteUIState(p) {
         activeRoom2Event,
         showAccommodationBtn: p >= 0.76 && p <= 0.783,
         showGalleryVideo: p >= 0.804 && p <= 0.828,
-        showRoomRegisterBtn: p >= 0.868 && p < 0.958,
-        faqVisible: p >= 0.958,
+        showRoomRegisterBtn: p >= 0.868,
         chapterLabel,
         chapterTheme,
     };
@@ -1474,7 +1432,6 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
     // Discrete UI state only updates when crossing zone boundaries (zero React re-renders while scrolling!)
     const [uiState, setUiState] = useState(() => computeDiscreteUIState(initialProgress));
     const [lastRoom2Event, setLastRoom2Event] = useState(() => getActiveRoom2Event(initialProgress));
-    const [openFaqIndex, setOpenFaqIndex] = useState(0); // "01 What is Techkriti?" expanded by default
 
     const syncDirectScrollDOM = useCallback((p) => {
         const motion = computeHeroDoorMotion(p);
@@ -1529,7 +1486,6 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 prev.showAccommodationBtn === next.showAccommodationBtn &&
                 prev.showGalleryVideo === next.showGalleryVideo &&
                 prev.showRoomRegisterBtn === next.showRoomRegisterBtn &&
-                prev.faqVisible === next.faqVisible &&
                 prev.chapterLabel === next.chapterLabel &&
                 prev.chapterTheme === next.chapterTheme
             ) {
@@ -1573,7 +1529,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
 
     const handleRegister = useCallback(() => {
         const p = stateRef.current.currentProgress;
-        const returnP = p < 0.1 ? 0.0 : p >= 0.855 && p <= 0.96 ? p : 0.954;
+        const returnP = p < 0.1 ? 0.0 : p >= 0.855 ? p : 0.954;
         const returnLbl = p < 0.1 ? "HERO · ENTRY" : "REGISTER · ROOM 4";
         saveRoomReturnTarget(returnP, returnLbl);
         if (onRegisterClick) {
@@ -1757,7 +1713,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
         };
 
         const onWheel = (e) => {
-            if (e.ctrlKey || e.target?.closest?.(".tk27-faq-overlay.visible")) return;
+            if (e.ctrlKey) return;
 
             const deltaPx =
                 e.deltaMode === 1
@@ -1845,7 +1801,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             if (e.touches.length !== 1) return;
             const ss = scrollStopRef.current;
             ss.touchInteractive = Boolean(
-                e.target?.closest?.(".tk27-faq-overlay.visible, .tk27-navbar")
+                e.target?.closest?.(".tk27-navbar")
             );
             ss.touchActive = true;
             ss.lastTouchY = e.touches[0].clientY;
@@ -1934,8 +1890,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                 tag === "SELECT" ||
                 tag === "BUTTON" ||
                 tag === "A" ||
-                e.target?.isContentEditable ||
-                e.target?.closest?.(".tk27-faq-overlay.visible")
+                e.target?.isContentEditable
             ) {
                 return;
             }
@@ -2349,18 +2304,54 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             zoneBaseIndex = scene.children.length;
             const r1DisposableAssets = [];
             const parquetMaps = createParquetFloorMaps();
-            const chapter1IntroTex = createChapter1IntroTexture(ssgmceLogoImg);
+            const chapter1IntroTex = createChapter1IntroTexture(null);
+            const entrySsgmceLogoTex = createCrispLogoTexture(ssgmceLogoImg, {
+                baseSize: 1024,
+                padRatio: 0.06,
+                sharpen: 0.48,
+                keylineAlpha: 0.28,
+                bottomCaptionColor: "#ebe0cc",
+                shadowAlpha: 0.46,
+                shadowBlur: 14,
+                shadowOffsetY: 6,
+                anisotropy: 16,
+            });
             const r1PlasterWallTex = createRoom1PlasterWallTexture(5, 1, true);
             const r1PlasterSoffitTex = createRoom1PlasterWallTexture(3, 3, false);
-            const r1GravityWallTex = createRoom1GravityWallTexture(
-                ssgmceLogoImg,
-                navonmeshLogoImg
-            );
+            const r1GravityWallTex = createRoom1GravityWallTexture(null, null, {
+                renderLogosInWall: false,
+            });
+            const navWallCollegeLogoTex = createCrispLogoTexture(ssgmceLogoImg, {
+                baseSize: 1024,
+                padRatio: 0.06,
+                sharpen: 0.42,
+                keylineAlpha: 0.0,
+                bottomCaptionColor: "#c9baa0",
+                shadowAlpha: 0.46,
+                shadowBlur: 12,
+                shadowOffsetY: 5,
+                anisotropy: 16,
+            });
+            const navWallBrandLogoTex = createCrispLogoTexture(navonmeshLogoImg, {
+                baseSize: 1024,
+                padRatio: 0.06,
+                sharpen: 0.35,
+                keylineAlpha: 0.0,
+                bottomCaptionColor: null,
+                shadowAlpha: 0.48,
+                shadowBlur: 12,
+                shadowOffsetY: 5,
+                anisotropy: 16,
+            });
             const r1NavonmeshAlcoveTex = createRoom1NavonmeshAlcoveTexture();
             r1DisposableAssets.push(
+                chapter1IntroTex,
+                entrySsgmceLogoTex,
                 r1PlasterWallTex,
                 r1PlasterSoffitTex,
                 r1GravityWallTex,
+                navWallCollegeLogoTex,
+                navWallBrandLogoTex,
                 r1NavonmeshAlcoveTex
             );
 
@@ -3045,6 +3036,30 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             );
             entryCenterMesh.position.set(partitionCX, entryCenterY, partitionFrontZ + 0.008);
             scene.add(entryCenterMesh);
+
+            // 2B. Dedicated High-Clarity Standalone SSGMCE Emblem Mesh (full native resolution, zero ACES washout)
+            const entryLogoInnerFrac = 1 - 2 * 0.06;
+            const entryLogoVisH = entryCenterH * 0.212;
+            const entryLogoVisW = entryLogoVisH * (600 / 466);
+            const entryLogoGeo = new THREE.PlaneGeometry(
+                entryLogoVisW / entryLogoInnerFrac,
+                entryLogoVisH / entryLogoInnerFrac
+            );
+            const entryLogoMat = new THREE.MeshBasicMaterial({
+                map: entrySsgmceLogoTex,
+                color: 0xf7f4ef,
+                transparent: true,
+                depthWrite: false,
+                toneMapped: false,
+            });
+            const entryLogoMesh = new THREE.Mesh(entryLogoGeo, entryLogoMat);
+            entryLogoMesh.position.set(
+                partitionCX,
+                entryPlinthH + entryCenterH * (1 - (0.064 + 0.212 * 0.5)),
+                partitionFrontZ + 0.015
+            );
+            scene.add(entryLogoMesh);
+            r1DisposableAssets.push(entryLogoGeo, entryLogoMat);
 
             // 3. Sleek Matte-Charcoal Architectural Baseboard Plinth & Subtle Ceiling Shadow Reveal
             const entryPlinth = new THREE.Mesh(
@@ -4297,6 +4312,60 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             const outerWingFace = new THREE.Mesh(outerWingFaceGeo, navFaceMat);
             outerWingFace.position.z = 0.200;
             navWallGroup.add(outerWingFace);
+
+            // 4B. Dedicated Calmly-Lit, Crisp Header Logo Meshes (SSGMCE Left + Navonmesh Right)
+            // Softly attenuated luminance & toneMapped:false eliminate bright glare while keeping detail sharp
+            const navLogoInnerFrac = 1 - 2 * 0.06;
+            const navCollegeVisH = (186 / 1360) * navWallH;
+            const navCollegeVisW = navCollegeVisH * (600 / 466);
+            const navCollegeLogoGeo = new THREE.PlaneGeometry(
+                navCollegeVisW / navLogoInnerFrac,
+                navCollegeVisH / navLogoInnerFrac
+            );
+            const navCollegeLogoMat = new THREE.MeshBasicMaterial({
+                map: navWallCollegeLogoTex,
+                color: 0xc8c1b6,
+                transparent: true,
+                depthWrite: false,
+                toneMapped: false,
+            });
+            const navCollegeLogoMesh = new THREE.Mesh(navCollegeLogoGeo, navCollegeLogoMat);
+            navCollegeLogoMesh.position.set(
+                navU2X(842 / 3200),
+                navV2Y(1 - 186 / 1360),
+                0.204
+            );
+            navWallGroup.add(navCollegeLogoMesh);
+
+            const navBrandVisH = (186 / 1360) * navWallH;
+            const navBrandVisW = Math.min(
+                (525 / 3200) * navWallW,
+                navBrandVisH * (701 / 356)
+            );
+            const navBrandLogoGeo = new THREE.PlaneGeometry(
+                navBrandVisW / navLogoInnerFrac,
+                navBrandVisH / navLogoInnerFrac
+            );
+            const navBrandLogoMat = new THREE.MeshBasicMaterial({
+                map: navWallBrandLogoTex,
+                color: 0xbeb5a8,
+                transparent: true,
+                depthWrite: false,
+                toneMapped: false,
+            });
+            const navBrandLogoMesh = new THREE.Mesh(navBrandLogoGeo, navBrandLogoMat);
+            navBrandLogoMesh.position.set(
+                navU2X(2022 / 3200),
+                navV2Y(1 - 143 / 1360),
+                0.204
+            );
+            navWallGroup.add(navBrandLogoMesh);
+            r1DisposableAssets.push(
+                navCollegeLogoGeo,
+                navCollegeLogoMat,
+                navBrandLogoGeo,
+                navBrandLogoMat
+            );
 
             // 5. Raised 3D Sculptural Outer Curved Cheek Frame (steps 3.4cm forward around recessed inner panel!)
             // Forms continuous beveled matte charcoal curved side wings + bottom apron framing the 5 events
@@ -8645,7 +8714,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
             buildLuxuryPottedPlant(-5.38, 0.42, 0.3);
             buildLuxuryPottedPlant(5.26, 0.42, 1.9);
 
-            // 4F. 17 Individual 3D Smoked-Glass Beveled Core Team Plaques (Unified Executive Council: 6 + 6 + 5)
+            // 4F. 16 Individual 3D Smoked-Glass Beveled Core Team Plaques (Unified Executive Council: 6 + 5 + 5)
             const ctCardW = 1.24;
             const ctCardH = 1.14;
             const ctRowGap = 0.22;
@@ -9773,7 +9842,6 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
         showAccommodationBtn,
         showGalleryVideo,
         showRoomRegisterBtn,
-        faqVisible,
         chapterLabel,
         chapterTheme,
     } = uiState;
@@ -10163,8 +10231,7 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
           4. BOTTOM-LEFT CHAPTER INDICATOR & THIN PROGRESS BAR (00:00 - 01:10)
           ==================================================================== */}
             <div
-                className={`tk27-chapter-indicator tk27-theme-${chapterTheme} ${faqVisible ? "hidden" : ""
-                    }`}
+                className={`tk27-chapter-indicator tk27-theme-${chapterTheme}`}
             >
                 <span className="tk27-chapter-name">{chapterLabel}</span>
                 <div className="tk27-chapter-bar-track">
@@ -10275,64 +10342,6 @@ const Techkriti3DRoom = ({ onRegisterClick }) => {
                     </span>
                 </button>
             </div>
-
-            {/* ====================================================================
-          6. JET-BLACK MINIMALIST FAQ SECTION (01:11 - 01:14)
-          ==================================================================== */}
-            <section className={`tk27-faq-overlay ${faqVisible ? "visible" : ""}`}>
-                <div className="tk27-faq-container">
-                    <div className="tk27-faq-list">
-                        {FAQ_ITEMS.map((item, idx) => {
-                            const isOpen = openFaqIndex === idx;
-                            return (
-                                <div
-                                    key={item.num}
-                                    className={`tk27-faq-item ${isOpen ? "open" : ""}`}
-                                >
-                                    <button
-                                        type="button"
-                                        className="tk27-faq-trigger"
-                                        onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                                        aria-expanded={isOpen}
-                                    >
-                                        <span className="tk27-faq-num">{item.num}</span>
-                                        <span className="tk27-faq-q">{item.question}</span>
-                                        <span className="tk27-faq-icon" aria-hidden="true">
-                                            {isOpen ? "×" : "+"}
-                                        </span>
-                                    </button>
-                                    {isOpen && (
-                                        <div className="tk27-faq-answer">
-                                            <p>{item.answer}</p>
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    <div className="tk27-faq-footer">
-                        <button
-                            type="button"
-                            className="tk27-faq-register-btn"
-                            onClick={handleRegister}
-                        >
-                            <span>REGISTER NOW</span>
-                            <span className="tk27-faq-arrow-circle" aria-hidden="true">
-                                →
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            className="tk27-terms-link"
-                            onClick={() => jumpToProgress(0.0)}
-                        >
-                            TERMS &amp; CONDITIONS
-                        </button>
-                    </div>
-                </div>
-            </section>
         </div>
     );
 };

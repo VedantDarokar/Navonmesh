@@ -1,14 +1,23 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "../Styles/navbar.css";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { FaBars, FaTimes } from "react-icons/fa";
+import { FaBars, FaTimes, FaArrowRight } from "react-icons/fa";
 import navonmeshLogo from "../assets/navonmesh_official_logo.png";
 import { clearRoomReturnTarget } from "../utils/roomNavigation";
+import authStorage from "../utils/authStorage";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [, setSessionVersion] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
+  const teamSession = authStorage.getTeamSession();
+
+  useEffect(() => {
+    const syncSession = () => setSessionVersion((v) => v + 1);
+    window.addEventListener("storage", syncSession);
+    return () => window.removeEventListener("storage", syncSession);
+  }, []);
 
   const jumpToChapter = (progress) => {
     setIsMenuOpen(false);
@@ -107,15 +116,35 @@ const Navbar = () => {
         </li>
       </ul>
 
-      {/* Right-aligned group: SIGN IN button + Mobile toggle */}
+      {/* Right-aligned group: SIGN IN / Team Portal button + Mobile toggle */}
       <div className="tk27-nav-right">
-        <NavLink
-          to="/team-login"
-          className="tk27-signin-btn"
-          onClick={() => setIsMenuOpen(false)}
-        >
-          SIGN IN
-        </NavLink>
+        {teamSession?.teamData ? (
+          <NavLink
+            to="/team-dashboard"
+            className="tk27-signin-btn tk27-signin-btn--signed-in"
+            onClick={() => setIsMenuOpen(false)}
+            title="Open Team Dashboard"
+          >
+            <span className="tk27-signin-status-dot" aria-hidden="true" />
+            <span className="tk27-signin-label">
+              {teamSession.teamId || "PORTAL"}
+            </span>
+            <span className="tk27-signin-arrow" aria-hidden="true">
+              <FaArrowRight />
+            </span>
+          </NavLink>
+        ) : (
+          <NavLink
+            to="/team-login"
+            className="tk27-signin-btn"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <span className="tk27-signin-label">SIGN IN</span>
+            <span className="tk27-signin-arrow" aria-hidden="true">
+              <FaArrowRight />
+            </span>
+          </NavLink>
+        )}
 
         <button
           type="button"
